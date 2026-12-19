@@ -1,0 +1,89 @@
+# Plan
+
+Status marks: [x] done, [ ] open. Every milestone ends with a README section that reports what was
+measured, including failures. Order when time is short: 1, 2, 3, 5, 4.
+
+## Hardware and where things run
+
+| Work | Where |
+|---|---|
+| Solver, tests, dataset generation, small trainings | Laptop CPU (i7-1355U, 8 GB RAM) |
+| PyTorch trainings beyond a few minutes, CUDA kernels | A rented or free GPU: Google Colab, Kaggle, or a cloud GPU by the hour |
+
+The laptop's GPU is most likely an Intel Iris Xe. It cannot run CUDA. (PyTorch can use Intel GPUs
+through its `xpu` backend, but the postings ask for CUDA, so that is no substitute for milestone 5.)
+
+## Milestone 1: solver [x]
+
+- [x] 2D leapfrog solver, rigid walls, uniform damping from a target RT60
+- [x] Tests: arrival time, CFL stability, reciprocity, RT60 target, measured RT60 within 10 %
+- [x] Valid bandwidth `fs / (10 sqrt 2)`, source and RIRs limited to it
+- [x] Random room sampler, RIR generation script, SI-SDR, reverberation helpers
+
+## Milestone 2: speech dereverberation (for the audio position)
+
+**The bandwidth problem comes first.** At 16 kHz the solver is accurate up to about 1.1 kHz, speech
+carries information up to 8 kHz. Two steps, in this order:
+
+- [ ] 2.1 **Band-limited pipeline.** Clean speech low-passed to the solver band, convolved with simulated
+      RIRs. This proves the pipeline end to end but is not realistic speech.
+      - Dataset class: random utterance, random train-split RIR and microphone, 3 s crop, target =
+        `early_target` (50 ms), on-the-fly, nothing stored.
+      - Speech: LibriSpeech `dev-clean` or `train-clean-100` (CC BY 4.0), a few hundred utterances are enough.
+      - Baselines: unprocessed input; a classical method (for example spectral-subtraction of the late
+        reverberation using the known RT60, or WPE from a library, state which).
+      - Metrics: SI-SDR (done), STOI (`pystoi`), ViSQOL (used in the codec project).
+- [ ] 2.2 **Model.** Mask estimation on the STFT magnitude, a small U-Net or convolutional recurrent
+      network of about 1 M parameters, loss on SI-SDR or on the magnitude. Train on GPU (Colab) if it
+      takes more than ten minutes on CPU.
+- [ ] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
+      noise tail with the same RT60 gives the high band, joined at the valid bandwidth. This is a modelling
+      choice, name it as one.
+- [ ] 2.4 **Sim-to-real check.** Evaluate on measured RIRs (for example the MIT IR Survey, BUT ReverbDB or
+      the ACE challenge set; check each licence). Report how much of the gain survives. A large drop is a
+      result, not a failure of the project.
+
+Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
+simulated rooms and on measured rooms, with the model's failure cases listed.
+
+## Milestone 3: neural surrogate as world model (for the simulation position)
+
+- [ ] 3.0 **Obstacles in the solver.** A mask for rigid obstacles, so that rooms are not only rectangles
+      (otherwise a network that learns the stencil is a toy). Tests: reflection from a wall, energy not
+      created.
+- [ ] 3.1 **One-step model.** Input the pressure at t and t-1, the damping and obstacle mask; output t+1.
+      A small residual CNN. Compare with the solver.
+- [ ] 3.2 **Rollouts.** Error against rollout length (1, 10, 100, 1000 steps), receiver traces compared
+      with the solver, stability.
+- [ ] 3.3 **Hybrid.** Surrogate on a coarse grid or with a larger step, the solver as corrector every N
+      steps. Speed against error.
+
+Acceptance: a plot of error against rollout length, the speed-up (measured, with hardware named), and
+the cases where the surrogate drifts.
+
+## Milestone 4: RL on the surrogate
+
+- [ ] 4.1 Environment (`gymnasium`): a room with obstacles, an agent that places an absorbing patch; reward
+      = reduction of RT60 or gain of the dereverberation score.
+- [ ] 4.2 Baselines: random search and grid search with the same number of evaluations. RL must be compared
+      with these, otherwise it shows nothing.
+- [ ] 4.3 PPO (own small implementation or `stable-baselines3`), trained on the surrogate, checked on the true solver.
+
+Acceptance: the policy's result on the true solver next to random/grid search, and the gap between
+surrogate and solver.
+
+## Milestone 5: fast kernels (for the simulation position)
+
+- [ ] 5.1 C++ stencil in float32 with OpenMP, Python binding (pybind11), results equal to the numpy solver
+      within 1e-5 relative. CMake, builds on Windows (MSVC) and Linux, CI on CPU.
+- [ ] 5.2 CUDA kernel, first naive, then with shared memory tiling. Correctness against 5.1.
+- [ ] 5.3 Benchmark on a named GPU: time per step against grid size, effective memory bandwidth against the
+      GPU's peak, and the speed-up over numpy and over a PyTorch implementation.
+- [ ] 5.4 Use the fast solver for a 48 kHz run (valid bandwidth about 3.4 kHz), which removes part of the
+      milestone 2 limit. State the cost: about 27 times more work than at 16 kHz.
+
+Acceptance: a bandwidth-against-grid-size plot and a correctness test that runs in CI.
+
+## Milestone 6: write-up
+
+- [ ] README with the results of all milestones, the limits, and what did not work. Link it from the CV.
