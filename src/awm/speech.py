@@ -1,0 +1,171 @@
+"""Reverberant speech for dereverberation (milestone 2).
+
+Clean utterances are convolved with simulated RIRs on the fly; nothing is stored. In step 2.1, the
+band-limited pipeline, the RIRs carry nothing above the solver's valid bandwidth (about 1.1 kHz at
+16 kHz), so the clean speech is low-passed to the same band first. This checks the pipeline end to
+end. It is not realistic speech.
+
+Splits: rooms come from `scripts/generate_rirs.py`, which splits by room; utterances are split by
+speaker, so a test item has a room and a voice that training never saw.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Sequence, Union
+
+import numpy as np
+
+from .audio import band_limit, early_target, reverberate
+from .fdtd import Room
+
+
+@dataclass(frozen=True)
+class Utterance:
+    speaker: str
+    path: Path
+
+
+Signal = Union[np.ndarray, Utterance, Path, str]
+
+
+def list_librispeech(root) -> list[Utterance]:
+    """All .flac files of a LibriSpeech subset folder, laid out as root/<speaker>/<chapter>/<id>.flac."""
+    root = Path(root)
+    return sorted(
+        (Utterance(p.relative_to(root).parts[0], p) for p in root.rglob("*.flac")),
+        key=lambda u: str(u.path),
+    )
+
+
+def split_by_speaker(utterances: Sequence[Utterance], fractions=(0.8, 0.1, 0.1), seed: int = 0):
+    """Train/val/test lists of utterances, split by speaker so that no voice is in two splits."""
+    speakers = sorted({u.speaker for u in utterances})
+    order = np.random.default_rng(seed).permutation(len(speakers))
+    n_train = int(round(fractions[0] * len(speakers)))
+    n_val = int(round(fractions[1] * len(speakers)))
+    parts = {
+        "train": order[:n_train],
+        "val": order[n_train : n_train + n_val],
+        "test": order[n_train + n_val :],
+    }
+    out = {}
+    for name, idx in parts.items():
+        chosen = {speakers[j] for j in idx}
+        out[name] = [u for u in utterances if u.speaker in chosen]
+    return out
+
+
+@dataclass(frozen=True)
+class RirSet:
+    """RIRs as rows, one per (room, microphone)."""
+
+    rirs: np.ndarray  # (n, n_samples)
+    rt60: np.ndarray  # (n,) target RT60 of the room in s
+    room: np.ndarray  # (n,) room index in the source file
+    fs: int
+
+
+def load_rirs(path, split: str) -> RirSet:
+    """The RIRs of one split of a `scripts/generate_rirs.py` file."""
+    d = np.load(path)
+    rooms = np.flatnonzero(d["split"] == split)
+    if len(rooms) == 0:
+        raise ValueError(f"no rooms in split {split!r}")
+    n_mics = d["rirs"].shape[1]
+    return RirSet(
+        rirs=d["rirs"][rooms].reshape(len(rooms) * n_mics, -1),
+        rt60=np.repeat(d["meta"][rooms, 2], n_mics),
+        room=np.repeat(rooms, n_mics),
+        fs=int(d["fs"]),
+    )
+
+
+class ReverbSpeechDataset:
+    """Map-style dataset of (reverberant, target) pairs, float32, `crop_s` seconds long.
+
+    Item i is a random utterance, a random RIR and a random crop. The draw depends only on
+    (seed, epoch, i): an evaluation set stays fixed, and `set_epoch` gives training new pairs.
+    The target is the clean speech through the direct path and the first `early_ms` of the RIR.
+    Both signals get the same gain, chosen so that the reverberant crop has RMS `level`.
+    Works with a PyTorch DataLoader without importing torch.
+    """
+
+    def __init__(
+        self,
+        utterances: Sequence[Signal],
+        rirs: RirSet,
+        n_items: int = 1000,
+        crop_s: float = 3.0,
+        early_ms: float = 50.0,
+        f_hi: float | str | None = "solver",
+        seed: int = 0,
+        level: float = 0.05,
+    ):
+        if len(utterances) == 0 or len(rirs.rirs) == 0:
+            raise ValueError("need at least one utterance and one RIR")
+        self.utterances = list(utterances)
+        self.rirs = rirs
+        self.fs = rirs.fs
+        self.n_items = n_items
+        self.crop = int(round(crop_s * self.fs))
+        self.early_ms = early_ms
+        self.f_hi = Room(fs=self.fs).valid_bandwidth if f_hi == "solver" else f_hi
+        self.seed = seed
+        self.level = level
+        self.epoch = 0
+
+    def __len__(self) -> int:
+        return self.n_items
+
+    def set_epoch(self, epoch: int) -> None:
+        self.epoch = epoch
+
+    def draw(self, i: int) -> dict:
+        """The random choices behind item i."""
+        if not 0 <= i < self.n_items:
+            raise IndexError(i)
+        rng = np.random.default_rng([self.seed, self.epoch, i])
+        r = int(rng.integers(len(self.rirs.rirs)))
+        return {
+            "utterance": int(rng.integers(len(self.utterances))),
+            "rir": r,
+            "rt60": float(self.rirs.rt60[r]),
+            "room": int(self.rirs.room[r]),
+            "position": float(rng.random()),  # crop start as a fraction of the free range
+        }
+
+    def clean(self, k: int) -> np.ndarray:
+        """Utterance k, band-limited if `f_hi` is set, zero-padded to at least one crop."""
+        u = self.utterances[k]
+        if isinstance(u, Utterance):
+            u = u.path
+        if isinstance(u, (str, Path)):
+            import soundfile as sf
+
+            x, fs = sf.read(u, dtype="float64")
+            if fs != self.fs:
+                raise ValueError(f"{u}: sample rate {fs}, expected {self.fs}")
+        else:
+            x = np.asarray(u, dtype=np.float64)
+        if self.f_hi is not None:
+            x = band_limit(x, self.fs, self.f_hi)
+        if len(x) < self.crop:
+            x = np.pad(x, (0, self.crop - len(x)))
+        return x
+
+    def crop_start(self, d: dict, n_clean: int) -> int:
+        return int(d["position"] * (n_clean - self.crop + 1))
+
+    def __getitem__(self, i: int):
+        d = self.draw(i)
+        clean = self.clean(d["utterance"])
+        h = self.rirs.rirs[d["rir"]]
+        # Convolve the whole utterance, then crop, so the crop also hears the reverberation
+        # of the speech before it.
+        reverberant = reverberate(clean, h)
+        target = early_target(clean, h, self.fs, self.early_ms)
+        s = self.crop_start(d, len(clean))
+        x, y = reverberant[s : s + self.crop], target[s : s + self.crop]
+        g = self.level / (np.sqrt(np.mean(x**2)) + 1e-12)
+        return (g * x).astype(np.float32), (g * y).astype(np.float32)

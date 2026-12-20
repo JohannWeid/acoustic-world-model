@@ -3,7 +3,7 @@ name = "acoustic-world-model"
 version = "0.1.0"
 description = "A 2D acoustic solver coupled with learned models: speech dereverberation, a neural surrogate used as a world model, and RL on top of it."
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy"]
+dependencies = ["numpy", "scipy", "soundfile", "pystoi", "nara_wpe"]
 
 [project.optional-dependencies]
 ml = ["torch"]
