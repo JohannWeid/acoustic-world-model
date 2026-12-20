@@ -6,8 +6,8 @@ WPE defaults (40 taps, delay 6) were chosen on the validation split.
 
 Step 2.1, band-limited pipeline: LibriSpeech speech low-passed to the solver band (about 1.1 kHz),
 convolved with simulated RIRs, target = direct path + first 50 ms. Prints a markdown table and
-writes per-item scores to --out. Intervals are 95 % over rooms (items from one room are not
-independent): per-room means first, then mean +- 1.96 * std / sqrt(n_rooms).
+writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
+not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
 """
 import argparse
 import json
@@ -44,6 +44,7 @@ def main():
     ap.add_argument("--crop", type=float, default=3.0)
     ap.add_argument("--wpe-taps", type=int, nargs="+", default=[40])
     ap.add_argument("--wpe-delay", type=int, default=6, help="frames of 8 ms; 6 matches the 50 ms target")
+    ap.add_argument("--model", type=Path, nargs="*", default=[], help="checkpoints from train_dereverb.py")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
@@ -62,6 +63,12 @@ def main():
             lambda x, d, taps=taps: wpe(x, taps=taps, delay=args.wpe_delay)
         )
     methods["late-reverb subtraction, true RT60"] = lambda x, d: late_reverb_subtraction(x, fs, d["rt60"])
+    for path in args.model:
+        from awm.models import enhance_numpy, load_model, n_parameters
+
+        net = load_model(path)
+        print(f"{path}: {n_parameters(net)} parameters")
+        methods[f"CRN mask ({path.stem})"] = lambda x, d, net=net: enhance_numpy(net, x)
 
     rows, seconds = [], {m: 0.0 for m in methods}
     t0 = time.time()
@@ -117,7 +124,12 @@ def main():
         args.out.parent.mkdir(parents=True, exist_ok=True)
         env = {"python": platform.python_version(), "cpu": platform.processor()}
         env.update({p: version(p) for p in ("numpy", "scipy", "pystoi", "nara_wpe")})
-        meta = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
+        if args.model:
+            env["torch"] = version("torch")
+        def plain(v):
+            return [plain(x) for x in v] if isinstance(v, list) else str(v) if isinstance(v, Path) else v
+
+        meta = {k: plain(v) for k, v in vars(args).items()}
         args.out.write_text(json.dumps({"args": meta, "env": env, "summary": summary, "rows": rows}, indent=1))
         print(f"wrote {args.out}")
 

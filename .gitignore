@@ -6,3 +6,4 @@ data/
 *.wav
 *.pt
 .venv/
+runs/
