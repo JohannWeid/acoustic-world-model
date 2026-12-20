@@ -5,8 +5,10 @@ rooms, a neural surrogate of the solver used as a world model, and reinforcement
 that surrogate.
 
 **Status: early. Milestone 1 (solver, room sampler, RIR generator, audio helpers) is done. Of milestone 2,
-step 2.1 is done: the band-limited speech pipeline and two classical dereverberation baselines, measured on
-held-out rooms and speakers.** The learned models and the fast kernels are planned, not done. See [PLAN.md](PLAN.md).
+steps 2.1 and 2.2 are done: the band-limited speech pipeline, two classical dereverberation baselines and
+a learned mask model, measured on held-out rooms and speakers. The learned model does not beat WPE.**
+The full-band and measured-room tests, the surrogate, RL and the fast kernels are planned, not done.
+See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
 ## Why this combination
@@ -33,15 +35,18 @@ The three parts share one object, the wave-equation solver:
   utterance with a random RIR on the fly (reverberant input, early-reflection target, 3 s crops).
 - `src/awm/dereverb.py`: classical baselines, WPE (`nara_wpe`) and spectral subtraction of the late
   reverberation with a known RT60 (Lebart et al. 2001).
+- `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of 1.05 M parameters that
+  estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
-- `scripts/fetch_librispeech.py`, `scripts/eval_dereverb.py`: speech download (MD5-checked) and the
-  evaluation behind the milestone 2 tables.
-- `tests/`: 36 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+- `scripts/fetch_librispeech.py`, `scripts/train_dereverb.py`, `scripts/eval_dereverb.py`: speech
+  download (MD5-checked), model training, and the evaluation behind the milestone 2 tables.
+- `tests/`: 44 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
-  bands are kept; both baselines reduce reverberation on a synthetic room; plus tests for the audio
-  helpers and the room sampler.
+  bands are kept; both baselines reduce reverberation on a synthetic room; the STFT round trip is
+  exact, the network is causal and a few training steps raise SI-SDR; plus tests for the audio helpers
+  and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -87,7 +92,8 @@ python scripts/eval_dereverb.py --split val --n-items 200 --wpe-taps 10 20 40 --
 python scripts/eval_dereverb.py --split test --n-items 300 --wpe-taps 40 --wpe-delay 6 --out results/dereverb_2_1_test.json
 ```
 
-Test rooms and speakers, 300 items. ± is a 95 % interval over the 20 rooms.
+Test rooms and speakers, 300 items. Means are over the 20 rooms (per-room means first); ± is a 95 %
+interval over rooms.
 
 | Method | SI-SDR [dB] | SI-SDR gain [dB] | STOI, bands below 1.1 kHz | STOI, 15 bands | Items worse than input |
 |---|---|---|---|---|---|
@@ -131,6 +137,85 @@ Limits of these numbers:
 - 20 test rooms and 4 test speakers. The intervals cover the variation between rooms, not between speakers.
 - ViSQOL is not computed yet (no Windows build; see PLAN.md).
 - Run time per 3 s item on the laptop: WPE 0.58 s, late-reverb subtraction 0.009 s.
+
+## Milestone 2.2: a learned mask model against the baselines
+
+**Model.** A causal convolutional recurrent network (`src/awm/models.py`, 1.05 M parameters). Input: the
+log power of a 512-point STFT (hop 128, 32 ms window) in the 49 bins up to 1.5 kHz. Three causal
+convolution layers, two GRU layers of 224 units, three decoder layers with skip connections, and a
+sigmoid mask in [0, 1]. The mask multiplies the magnitude, the phase of the input is kept, and bins above
+1.5 kHz are set to zero. Loss: negative SI-SDR against the same 50 ms early-reflection target as in 2.1.
+The network is causal: its look-ahead is one STFT window (32 ms), so it could run in real time. WPE and
+the subtraction method are offline: they estimate their filter from the whole 3 s item.
+
+**Training.** Same data pipeline and split as 2.1: training rooms and speakers only, with random
+utterance, RIR and crop drawn anew for every item. 20 epochs of 2000 items, batch 16, Adam at 1e-3,
+learning rate halved when the validation score stalls. The checkpoint with the best SI-SDR on 200
+validation items was kept. That was epoch 18 of 20 (validation 8.31 dB). The run took 70 minutes
+on the laptop CPU. PLAN.md says to move to a GPU above ten minutes. I kept the CPU because the
+run fits and needs no extra setup. Weights are not in the repository; the command below reproduces
+them. This is one training run: how much the result varies with the seed has not been measured.
+
+```bash
+pip install -e ".[dev,ml]"
+python scripts/train_dereverb.py --device cpu --out runs/crn_2_2.pt --log results/train_2_2.json
+python scripts/eval_dereverb.py --split test --n-items 300 --wpe-taps 40 --wpe-delay 6 --model runs/crn_2_2.pt --out results/dereverb_2_2_test.json
+```
+
+Validation SI-SDR during training (`results/train_2_2.json`; mean over items, untrained network 5.48 dB,
+unprocessed 5.74 dB):
+
+| Epoch | 1 | 5 | 10 | 15 | 18 | 20 |
+|---|---|---|---|---|---|---|
+| Validation SI-SDR [dB] | 7.41 | 7.87 | 8.08 | 8.24 | 8.31 | 8.31 |
+
+Test rooms and speakers, the same 300 items as in 2.1. Means and ± as in 2.1, over the 20 rooms:
+
+| Method | SI-SDR [dB] | SI-SDR gain [dB] | STOI, bands below 1.1 kHz | STOI, 15 bands | Items worse than input | Time per 3 s item |
+|---|---|---|---|---|---|---|
+| Unprocessed | 6.45 ± 2.12 | 0 | 0.861 ± 0.041 | 0.876 | - | - |
+| WPE, 40 taps, delay 6 frames | 8.92 ± 1.77 | +2.47 ± 0.49 | 0.915 ± 0.024 | 0.924 | 26 / 300 | 0.52 s |
+| Late-reverb subtraction, true RT60 | 7.48 ± 1.92 | +1.03 ± 0.21 | 0.881 ± 0.035 | 0.896 | 3 / 300 | 0.007 s |
+| Mask CRN (causal, learned) | 8.45 ± 1.72 | +2.00 ± 0.41 | 0.904 ± 0.026 | 0.913 | 12 / 300 | 0.044 s |
+
+SI-SDR in dB by the RT60 of the room:
+
+| Method | RT60 < 0.4 s | 0.4 to 0.7 s | 0.7 s and more |
+|---|---|---|---|
+| Unprocessed | 11.24 | 5.72 | 0.95 |
+| WPE | 13.04 | 7.80 | 4.67 |
+| Late-reverb subtraction | 11.80 | 6.81 | 2.50 |
+| Mask CRN | 12.31 | 7.87 | 4.01 |
+
+What the numbers show:
+
+- **The learned model does not beat WPE.** Paired over the 20 test rooms, it is 0.46 ± 0.31 dB below
+  WPE. It is ahead in 3 of 20 rooms and in 109 of 300 items. On the validation items the gap was
+  smaller (8.31 against 8.49 dB, item means), but in the same direction. It does beat the subtraction
+  method that is given the true RT60, by about 1 dB.
+- The model is more consistent than WPE. 12 items are worse than the input, against 26 for WPE.
+  The largest loss is 2.4 dB, against 8.1 dB for WPE. In the 0.69 s room where WPE lost 3 to 4.5 dB
+  on four items, the model is 1.75 dB ahead of WPE on average.
+- The model is about 12 times faster than WPE on the same CPU (0.044 against 0.52 s per 3 s item) and
+  causal, where WPE needs the whole item. A fair comparison for a real-time use would be online WPE.
+  That has not been run.
+- **WPE failure cases depend on the speaker as well as the room.** 13 of WPE's 26 failures come from
+  the one female test speaker. With the room effect removed, her WPE gain is 1.3 dB below the
+  average, while the model's gain for her is 0.3 dB above it. With one female speaker in the test set
+  this is an observation, not a finding about voices.
+- Model failure cases: all 12 items worse than the input are in rooms with RT60 0.2 to 0.47 s,
+  where the input already scores 7.4 to 17 dB. 11 of them lose at most 0.52 dB. One item in a 0.31 s
+  room drops from 11.6 to 9.2 dB (WPE: 13.7 dB).
+
+Limits of these numbers, in addition to those of 2.1:
+
+- The model was trained and tested on the same simulator, with the same RIR generator and the same
+  band limit. A gap to WPE on simulated rooms says nothing yet about measured rooms (step 2.4), where
+  WPE needs no retraining and the model may not transfer.
+- One architecture and one training run, with no tuning of size, loss or learning rate beyond the
+  first setting. The model has had 40 000 training items, that is 70 minutes on a laptop CPU. A longer
+  run on a GPU may close part of the gap. Whether it would has not been measured.
+- The model only changes magnitudes and keeps the reverberant phase.
 
 ## Roadmap
 
