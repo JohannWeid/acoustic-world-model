@@ -4,8 +4,9 @@ A 2D acoustic solver, with learned models coupled to it: speech dereverberation 
 rooms, a neural surrogate of the solver used as a world model, and reinforcement learning on top of
 that surrogate.
 
-**Status: early. The solver, the room sampler, a RIR generator and the audio helpers exist (milestone 1).**
-The learned models and the fast kernels are planned, not done. See [PLAN.md](PLAN.md).
+**Status: early. Milestone 1 (solver, room sampler, RIR generator, audio helpers) is done. Of milestone 2,
+step 2.1 is done: the band-limited speech pipeline and two classical dereverberation baselines, measured on
+held-out rooms and speakers.** The learned models and the fast kernels are planned, not done. See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
 ## Why this combination
@@ -26,11 +27,21 @@ The three parts share one object, the wave-equation solver:
 - `src/awm/rooms.py`: random rooms (size, RT60, source and microphone positions).
 - `src/awm/audio.py`: reverberating a signal, the early-reflection target for dereverberation,
   band limiting, SI-SDR.
-- `src/awm/metrics.py`: reverberation time from an impulse response (Schroeder).
+- `src/awm/metrics.py`: reverberation time from an impulse response (Schroeder); STOI, standard and
+  restricted to the bands below the solver's valid bandwidth.
+- `src/awm/speech.py`: LibriSpeech utterances split by speaker, and a dataset that pairs a random
+  utterance with a random RIR on the fly (reverberant input, early-reflection target, 3 s crops).
+- `src/awm/dereverb.py`: classical baselines, WPE (`nara_wpe`) and spectral subtraction of the late
+  reverberation with a known RT60 (Lebart et al. 2001).
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
-- `tests/`: 17 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+- `scripts/fetch_librispeech.py`, `scripts/eval_dereverb.py`: speech download (MD5-checked) and the
+  evaluation behind the milestone 2 tables.
+- `tests/`: 36 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
-  0.9 s, plus tests for the audio helpers and the room sampler.
+  0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
+  the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
+  bands are kept; both baselines reduce reverberation on a synthetic room; plus tests for the audio
+  helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -61,6 +72,66 @@ numpy, i7-1355U laptop on battery with the balanced power plan). 200 rooms take 
   rooms only (obstacles are milestone 3).
 - Nothing here has been checked against measured RIRs yet.
 
+## Milestone 2.1: band-limited dereverberation, classical baselines
+
+**Setup.** 200 simulated rooms (`generate_rirs.py`, seed 0), split by room into 160/20/20 for
+train/validation/test, 4 microphones per room. LibriSpeech `dev-clean`, split by speaker into 32/4/4
+(test speakers: 3 male, 1 female). An item is a random utterance low-passed to 1131 Hz (the solver
+band), convolved with a random RIR of the same split, cropped to 3 s. The target is the same speech
+through the direct path and the first 50 ms of the RIR. 300 fixed test items.
+
+```bash
+python scripts/fetch_librispeech.py --subset dev-clean --out data
+python scripts/eval_dereverb.py --split val --n-items 200 --wpe-taps 5 10 20 40 --wpe-delay 3 --out results/dereverb_2_1_val_delay3.json
+python scripts/eval_dereverb.py --split val --n-items 200 --wpe-taps 10 20 40 --wpe-delay 6 --out results/dereverb_2_1_val_delay6.json
+python scripts/eval_dereverb.py --split test --n-items 300 --wpe-taps 40 --wpe-delay 6 --out results/dereverb_2_1_test.json
+```
+
+Test rooms and speakers, 300 items. ± is a 95 % interval over the 20 rooms.
+
+| Method | SI-SDR [dB] | SI-SDR gain [dB] | STOI, bands below 1.1 kHz | STOI, 15 bands | Items worse than input |
+|---|---|---|---|---|---|
+| Unprocessed | 6.45 ± 2.12 | 0 | 0.861 ± 0.041 | 0.876 | - |
+| WPE, 40 taps, delay 6 frames (48 ms) | 8.92 ± 1.77 | +2.47 ± 0.49 | 0.915 ± 0.024 | 0.924 | 26 / 300 |
+| Late-reverb subtraction, true RT60 | 7.48 ± 1.92 | +1.03 ± 0.21 | 0.881 ± 0.035 | 0.896 | 3 / 300 |
+
+SI-SDR in dB by the RT60 of the room (121, 87 and 92 items):
+
+| Method | RT60 < 0.4 s | 0.4 to 0.7 s | 0.7 s and more |
+|---|---|---|---|
+| Unprocessed | 11.24 | 5.72 | 0.95 |
+| WPE | 13.04 | 7.80 | 4.67 |
+| Late-reverb subtraction | 11.80 | 6.81 | 2.50 |
+
+What the numbers show:
+
+- WPE is blind, yet it beats the subtraction method that is given the true RT60, on both metrics and
+  in every RT60 range. Its gain grows with the reverberation: +1.8 dB below 0.4 s, +3.7 dB above 0.7 s.
+- **WPE's delay mattered more than the choice of method.** With the library default of 3 frames
+  (24 ms), WPE also removes the reflections between 24 and 50 ms that the target keeps. On the
+  validation rooms this cost 1.3 dB (7.40 against 8.67 dB, both with 40 taps), and 29 of 200 items
+  ended up worse than the input instead of 1. I found this after a first test run with delay 3
+  (+0.60 ± 0.86 dB, 101 of 300 items worse; kept in `results/dereverb_2_1_test_delay3.json`). The
+  delay was then chosen on the validation rooms, not on the test rooms. More taps helped on validation
+  up to the largest value tried (40); larger values were not tried.
+- WPE failure cases: 26 items are worse than the input. 14 of them are in the three 0.2 s rooms,
+  where the input already scores 13.7 to 17.5 dB; there the loss is mostly below 2 dB, once 8.1 dB.
+  The other large losses (3 to 5 dB) are 4 items from one 0.69 s room and 2 from one 0.48 s room.
+- The subtraction method is safe (3 items worse, by at most 0.6 dB) but removes less.
+- Validation and test agree: WPE gained +2.79 ± 0.29 dB on the validation rooms, +2.47 ± 0.49 dB on
+  the test rooms.
+
+Limits of these numbers:
+
+- Speech limited to 1.1 kHz is not realistic speech. Nothing here predicts full-band results (step
+  2.3) or results in measured rooms (step 2.4).
+- "STOI, bands below 1.1 kHz" uses 9 of the 15 STOI bands. It is not standard STOI and cannot be
+  compared with published values. Standard STOI is listed as well, but 6 of its bands lie above the
+  speech band and compare filter leakage.
+- 20 test rooms and 4 test speakers. The intervals cover the variation between rooms, not between speakers.
+- ViSQOL is not computed yet (no Windows build; see PLAN.md).
+- Run time per 3 s item on the laptop: WPE 0.58 s, late-reverb subtraction 0.009 s.
+
 ## Roadmap
 
 | # | Milestone | Done when | Skills shown |
@@ -78,11 +149,21 @@ university cluster or a rented cloud GPU). The detailed plan with acceptance cri
 ## Layout
 
 ```text
-src/awm/       solver, room sampler, audio helpers, metrics
+src/awm/       solver, room sampler, audio helpers, metrics, speech dataset, baselines
 tests/         unit tests
-scripts/       demos, RIR generation, later training and evaluation
+scripts/       demos, RIR generation, speech download, evaluation
+results/       per-item scores behind the README tables (JSON)
 PLAN.md        milestones with acceptance criteria
 ```
+
+## Data
+
+Nothing is stored in the repository; scripts fetch or generate it into `data/` (ignored by git).
+
+| Data | Source | Licence | Script |
+|---|---|---|---|
+| Simulated RIRs | this solver | - | `scripts/generate_rirs.py` |
+| LibriSpeech `dev-clean` (2703 utterances, 40 speakers, 16 kHz) | Panayotov et al. 2015, [openslr.org/12](https://www.openslr.org/12) | CC BY 4.0 | `scripts/fetch_librispeech.py` |
 
 ## License
 

@@ -25,14 +25,16 @@ through its `xpu` backend, but the postings ask for CUDA, so that is no substitu
 **The bandwidth problem comes first.** At 16 kHz the solver is accurate up to about 1.1 kHz, speech
 carries information up to 8 kHz. Two steps, in this order:
 
-- [ ] 2.1 **Band-limited pipeline.** Clean speech low-passed to the solver band, convolved with simulated
+- [x] 2.1 **Band-limited pipeline.** Clean speech low-passed to the solver band, convolved with simulated
       RIRs. This proves the pipeline end to end but is not realistic speech.
-      - Dataset class: random utterance, random train-split RIR and microphone, 3 s crop, target =
-        `early_target` (50 ms), on-the-fly, nothing stored.
-      - Speech: LibriSpeech `dev-clean` or `train-clean-100` (CC BY 4.0), a few hundred utterances are enough.
-      - Baselines: unprocessed input; a classical method (for example spectral-subtraction of the late
-        reverberation using the known RT60, or WPE from a library, state which).
-      - Metrics: SI-SDR (done), STOI (`pystoi`), ViSQOL (used in the codec project).
+      - [x] Dataset class: random utterance, random RIR and microphone of one split, 3 s crop, target =
+        `early_target` (50 ms), on-the-fly, nothing stored. Utterances split by speaker as well.
+      - [x] Speech: LibriSpeech `dev-clean` (CC BY 4.0), 2703 utterances, 40 speakers.
+      - [x] Baselines: unprocessed input; WPE (`nara_wpe`, taps and delay chosen on validation rooms);
+        spectral subtraction of the late reverberation with the true RT60 (Lebart et al. 2001).
+      - [x] Metrics: SI-SDR, STOI (`pystoi`, plus a variant restricted to the bands below the solver band).
+      - [ ] ViSQOL: not yet. Google's ViSQOL builds with Bazel and has no Windows package; try it on Linux
+        (Colab) together with 2.2.
 - [ ] 2.2 **Model.** Mask estimation on the STFT magnitude, a small U-Net or convolutional recurrent
       network of about 1 M parameters, loss on SI-SDR or on the magnitude. Train on GPU (Colab) if it
       takes more than ten minutes on CPU.
