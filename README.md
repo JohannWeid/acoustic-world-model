@@ -26,8 +26,10 @@ The three parts share one object, the wave-equation solver:
 
 ## What exists
 
-- `src/awm/fdtd.py`: leapfrog solver for the 2D wave equation, rigid walls, uniform damping set by a
-  target RT60, band-limited source, any number of receivers, RIRs for many microphones from one run.
+- `src/awm/fdtd.py`: leapfrog solver for the 2D wave equation, uniform damping set by a target RT60,
+  band-limited source, any number of receivers, RIRs for many microphones from one run. Walls are
+  pressure-release (p = 0) by default; rigid walls and rigid obstacles (a mask of solid cells) are
+  options since milestone 3.0.
 - `src/awm/rooms.py`: random rooms (size, RT60, source and microphone positions).
 - `src/awm/audio.py`: reverberating a signal, the early-reflection target for dereverberation,
   band limiting, SI-SDR.
@@ -49,7 +51,7 @@ The three parts share one object, the wave-equation solver:
   `scripts/analyse_dereverb.py` gives the breakdowns by room, speaker and band behind the lists below
   them; `scripts/check_hybrid.py` checks the hybrid RIRs; `scripts/fetch_measured_rirs.py` and
   `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs.
-- `tests/`: 62 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+- `tests/`: 71 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -57,7 +59,10 @@ The three parts share one object, the wave-equation solver:
   exact, the network is causal and a few training steps raise SI-SDR; the hybrid RIR keeps the solver's
   low band, and against a known full-band RIR its high band has the right direct and late levels
   (within 2 dB) and decay time (within 5 %); resampling a measured RIR keeps its decay time; C50 matches
-  the closed form for an exponential decay; plus tests for the audio helpers and the room sampler.
+  the closed form for an exponential decay; with rigid walls and obstacles and no damping the solver's
+  discrete energy stays constant (to 1e-9), a wall reflects like a mirror source (same sign if rigid,
+  opposite if pressure-release) and an obstacle shadows the space behind it; plus tests for the audio
+  helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -85,7 +90,11 @@ numpy, i7-1355U laptop on battery with the balanced power plan). 200 rooms take 
   results on this solver alone say little about real speech. Milestone 2 deals with this in two
   steps; a faster solver (milestone 5) widens the band at a cost of about 27 times more work at 48 kHz.
 - 2D instead of 3D, uniform damping instead of frequency-dependent wall absorption, rectangular
-  rooms only (obstacles are milestone 3).
+  rooms without obstacles for all RIRs of milestones 1 and 2.
+- **Correction (milestone 3.0).** Until then this README and the solver's docstring called the walls
+  rigid. They are pressure-release walls (p = 0), which reflect with a sign flip; a rigid wall keeps
+  the sign. The RIRs and results of milestones 1 and 2 are unchanged: they were made with these
+  walls, and the solver still reproduces them bit for bit. Rigid walls are now an option.
 - Measured RIRs are only used in step 2.4, to test the speech models; the solver itself has not been
   compared with a measured room.
 

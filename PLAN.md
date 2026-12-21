@@ -15,7 +15,7 @@ through its `xpu` backend, but the postings ask for CUDA, so that is no substitu
 
 ## Milestone 1: solver [x]
 
-- [x] 2D leapfrog solver, rigid walls, uniform damping from a target RT60
+- [x] 2D leapfrog solver, pressure-release walls (p = 0; called rigid until 3.0), uniform damping from a target RT60
 - [x] Tests: arrival time, CFL stability, reciprocity, RT60 target, measured RT60 within 10 %
 - [x] Valid bandwidth `fs / (10 sqrt 2)`, source and RIRs limited to it
 - [x] Random room sampler, RIR generation script, SI-SDR, reverberation helpers
@@ -68,9 +68,14 @@ simulated rooms and on measured rooms, with the model's failure cases listed.
 
 ## Milestone 3: neural surrogate as world model (for the simulation position)
 
-- [ ] 3.0 **Obstacles in the solver.** A mask for rigid obstacles, so that rooms are not only rectangles
+- [x] 3.0 **Obstacles in the solver.** A mask for rigid obstacles, so that rooms are not only rectangles
       (otherwise a network that learns the stencil is a toy). Tests: reflection from a wall, energy not
       created.
+  - [x] Rigid cells left out of the Laplacian (staircase), optional rigid outer walls, `step` and
+        a discrete `energy`. 9 tests: energy constant to 1e-9 over 3000 lossless steps, falling with
+        damping at the expected rate, reflections match a mirror source (sign and amplitude), shadowing.
+  - [x] Found on the way: the outer walls were called rigid but are pressure-release (p = 0). Docs
+        corrected; behaviour kept, milestone 1 and 2 RIRs reproduce bit for bit.
 - [ ] 3.1 **One-step model.** Input the pressure at t and t-1, the damping and obstacle mask; output t+1.
       A small residual CNN. Compare with the solver.
 - [ ] 3.2 **Rollouts.** Error against rollout length (1, 10, 100, 1000 steps), receiver traces compared
