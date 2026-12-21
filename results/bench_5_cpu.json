@@ -1,0 +1,315 @@
+{
+ "device": "cpu",
+ "env": {
+  "cpu": "13th Gen Intel(R) Core(TM) i7-1355U",
+  "kernels": {
+   "compiler": "MSVC 1944",
+   "openmp": 200203,
+   "max_threads": 12,
+   "native": true
+  },
+  "threads": 12,
+  "torch": "2.16.0+cpu",
+  "python": "3.12.10",
+  "numpy": "2.5.5",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "note": "laptop on mains power; a browser was open",
+  "seconds": 84.5,
+  "windows_power_throttling_off": true,
+  "cache_bytes": 12582912,
+  "cache_name": "L3"
+ },
+ "bytes_per_cell": {
+  "float32": 12,
+  "float64": 24,
+  "general": 17
+ },
+ "attainable_gbs": {
+  "triad, 1 thread": 16.11044495924908,
+  "triad, 12 threads": 10.905833389760272
+ },
+ "spec_peak_gbs": 25.6,
+ "spec_note": "one DDR4-3200 module on one channel (Win32_PhysicalMemory): 3200 MT/s x 8 bytes",
+ "rows": [
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 64,
+   "seconds_per_step": 9.336280002025888e-07,
+   "steps_timed": 100000,
+   "cells_per_second": 4387186330.220608,
+   "effective_gbs": 52.646235962647296
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 64,
+   "seconds_per_step": 3.3700895787619195e-06,
+   "steps_timed": 86963,
+   "cells_per_second": 1215397960.2835248,
+   "effective_gbs": 14.584775523402296
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 64,
+   "seconds_per_step": 3.939181932679685e-06,
+   "steps_timed": 78771,
+   "cells_per_second": 1039809805.6907052,
+   "effective_gbs": 17.67676669674199
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 64,
+   "seconds_per_step": 7.581362256084256e-05,
+   "steps_timed": 1314,
+   "cells_per_second": 54027229.69361931,
+   "effective_gbs": 0.6483267563234317
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 64,
+   "seconds_per_step": 2.6734922312008195e-05,
+   "steps_timed": 10426,
+   "cells_per_second": 153207851.22163045,
+   "effective_gbs": 3.676988429319131
+  },
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 128,
+   "seconds_per_step": 3.4585636883570653e-06,
+   "steps_timed": 79913,
+   "cells_per_second": 4737226628.254735,
+   "effective_gbs": 56.846719539056814
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 128,
+   "seconds_per_step": 4.081167202737975e-06,
+   "steps_timed": 73372,
+   "cells_per_second": 4014537799.139495,
+   "effective_gbs": 48.174453589673945
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 128,
+   "seconds_per_step": 6.616065636629354e-06,
+   "steps_timed": 41013,
+   "cells_per_second": 2476396230.002799,
+   "effective_gbs": 42.09873591004758
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 128,
+   "seconds_per_step": 8.494232082143489e-05,
+   "steps_timed": 1172,
+   "cells_per_second": 192883828.00891823,
+   "effective_gbs": 2.3146059361070184
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 128,
+   "seconds_per_step": 5.989829521468669e-05,
+   "steps_timed": 4634,
+   "cells_per_second": 273530322.3785699,
+   "effective_gbs": 6.564727737085677
+  },
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 256,
+   "seconds_per_step": 1.2317797876862582e-05,
+   "steps_timed": 22778,
+   "cells_per_second": 5320431513.420191,
+   "effective_gbs": 63.84517816104229
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 256,
+   "seconds_per_step": 6.475569002523011e-06,
+   "steps_timed": 44288,
+   "cells_per_second": 10120500603.802671,
+   "effective_gbs": 121.44600724563206
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 256,
+   "seconds_per_step": 1.870715748914152e-05,
+   "steps_timed": 16109,
+   "cells_per_second": 3503258046.4477334,
+   "effective_gbs": 59.55538678961147
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 256,
+   "seconds_per_step": 0.000348863931842748,
+   "steps_timed": 646,
+   "cells_per_second": 187855476.0700818,
+   "effective_gbs": 2.2542657128409815
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 256,
+   "seconds_per_step": 0.000308830916098646,
+   "steps_timed": 524,
+   "cells_per_second": 212206733.79431564,
+   "effective_gbs": 5.092961611063575
+  },
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 512,
+   "seconds_per_step": 4.653203338522614e-05,
+   "steps_timed": 5872,
+   "cells_per_second": 5633624428.783944,
+   "effective_gbs": 67.60349314540733
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 512,
+   "seconds_per_step": 1.5982736878217926e-05,
+   "steps_timed": 18554,
+   "cells_per_second": 16401696530.289688,
+   "effective_gbs": 196.82035836347626
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 512,
+   "seconds_per_step": 6.696775289112038e-05,
+   "steps_timed": 4419,
+   "cells_per_second": 3914481055.176022,
+   "effective_gbs": 66.54617793799238
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 512,
+   "seconds_per_step": 0.0004140451400697268,
+   "steps_timed": 607,
+   "cells_per_second": 633129035.051236,
+   "effective_gbs": 7.5975484206148325
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 512,
+   "seconds_per_step": 0.007841766666388139,
+   "steps_timed": 30,
+   "cells_per_second": 33429201.754193693,
+   "effective_gbs": 0.8023008421006487
+  },
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 1024,
+   "seconds_per_step": 0.00022763152248302663,
+   "steps_timed": 1399,
+   "cells_per_second": 4606462183.102023,
+   "effective_gbs": 55.277546197224275
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 1024,
+   "seconds_per_step": 8.220972370380569e-05,
+   "steps_timed": 3764,
+   "cells_per_second": 12754890209.556305,
+   "effective_gbs": 153.05868251467567
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 1024,
+   "seconds_per_step": 0.00027813649021422865,
+   "steps_timed": 1077,
+   "cells_per_second": 3770005148.164331,
+   "effective_gbs": 64.09008751879362
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 1024,
+   "seconds_per_step": 0.007133151219998736,
+   "steps_timed": 41,
+   "cells_per_second": 147000388.42022276,
+   "effective_gbs": 1.7640046610426732
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 1024,
+   "seconds_per_step": 0.04834472000366077,
+   "steps_timed": 5,
+   "cells_per_second": 21689566.09781998,
+   "effective_gbs": 0.5205495863476794
+  },
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 2048,
+   "seconds_per_step": 0.0034886086424295274,
+   "steps_timed": 81,
+   "cells_per_second": 1202285618.6812098,
+   "effective_gbs": 14.42742742417452
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 2048,
+   "seconds_per_step": 0.004445028357527483,
+   "steps_timed": 67,
+   "cells_per_second": 943594430.1451101,
+   "effective_gbs": 11.323133161741321
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 2048,
+   "seconds_per_step": 0.007208472499041818,
+   "steps_timed": 40,
+   "cells_per_second": 581857529.5331328,
+   "effective_gbs": 9.891578002063257
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 2048,
+   "seconds_per_step": 0.07357242499710992,
+   "steps_timed": 4,
+   "cells_per_second": 57009185.16910053,
+   "effective_gbs": 0.6841102220292063
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 2048,
+   "seconds_per_step": 0.23647366665924588,
+   "steps_timed": 3,
+   "cells_per_second": 17736875.565277692,
+   "effective_gbs": 0.42568501356666455
+  },
+  {
+   "impl": "C++ (OpenMP, 1 thread)",
+   "size": 4096,
+   "seconds_per_step": 0.01740327857468011,
+   "steps_timed": 14,
+   "cells_per_second": 964026170.5865604,
+   "effective_gbs": 11.568314047038724
+  },
+  {
+   "impl": "C++ (OpenMP, 12 threads)",
+   "size": 4096,
+   "seconds_per_step": 0.0203477499973295,
+   "steps_timed": 14,
+   "cells_per_second": 824524382.4109247,
+   "effective_gbs": 9.894292588931098
+  },
+  {
+   "impl": "C++ general (12 threads)",
+   "size": 4096,
+   "seconds_per_step": 0.05040460000357901,
+   "steps_timed": 3,
+   "cells_per_second": 332850890.56968457,
+   "effective_gbs": 5.658465139684637
+  },
+  {
+   "impl": "PyTorch CPU (12 threads)",
+   "size": 4096,
+   "seconds_per_step": 0.30606173333944753,
+   "steps_timed": 3,
+   "cells_per_second": 54816444.437347196,
+   "effective_gbs": 0.6577973332481664
+  },
+  {
+   "impl": "numpy (float64)",
+   "size": 4096,
+   "seconds_per_step": 0.7512739999995878,
+   "steps_timed": 3,
+   "cells_per_second": 22331687.24061954,
+   "effective_gbs": 0.535960493774869
+  }
+ ]
+}
