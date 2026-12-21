@@ -1,0 +1,277 @@
+{
+ "device": "cuda",
+ "env": {
+  "gpu": "Tesla T4",
+  "cuda_runtime": 13000,
+  "host_cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "cache_bytes": 4194304,
+  "cache_name": "L2",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "note": "Google Colab",
+  "seconds": 67.0,
+  "windows_power_throttling_off": false
+ },
+ "bytes_per_cell": {
+  "float32": 12,
+  "float64": 24,
+  "general": 17
+ },
+ "attainable_gbs": {
+  "triad": 212.20507017480784
+ },
+ "spec_peak_gbs": 320.064,
+ "spec_note": "2 x memory clock x bus width, from the CUDA device attributes",
+ "rows": [
+  {
+   "impl": "CUDA naive",
+   "size": 64,
+   "seconds_per_step": 3.1454663044464007e-06,
+   "steps_timed": 67108,
+   "cells_per_second": 1302191663.668415,
+   "effective_gbs": 15.626299964020982
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 64,
+   "seconds_per_step": 4.2985199253089025e-06,
+   "steps_timed": 62793,
+   "cells_per_second": 952886126.1950881,
+   "effective_gbs": 11.434633514341058
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 64,
+   "seconds_per_step": 0.00041976533339038724,
+   "steps_timed": 3,
+   "cells_per_second": 9757832.946606543,
+   "effective_gbs": 0.11709399535927852
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 64,
+   "seconds_per_step": 5.320675969414382e-05,
+   "steps_timed": 3662,
+   "cells_per_second": 76982699.63338558,
+   "effective_gbs": 1.847584791201254
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 128,
+   "seconds_per_step": 2.9346157956132337e-06,
+   "steps_timed": 63688,
+   "cells_per_second": 5583013634.86538,
+   "effective_gbs": 66.99616361838457
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 128,
+   "seconds_per_step": 3.017370870004205e-06,
+   "steps_timed": 91552,
+   "cells_per_second": 5429892680.039416,
+   "effective_gbs": 65.158712160473
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 128,
+   "seconds_per_step": 0.00024333038165429163,
+   "steps_timed": 1221,
+   "cells_per_second": 67332323.60304825,
+   "effective_gbs": 0.8079878832365791
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 128,
+   "seconds_per_step": 0.0001269782712088372,
+   "steps_timed": 2275,
+   "cells_per_second": 129029950.1168491,
+   "effective_gbs": 3.096718802804378
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 256,
+   "seconds_per_step": 3.006883322621306e-06,
+   "steps_timed": 48828,
+   "cells_per_second": 21795325248.22672,
+   "effective_gbs": 261.54390297872067
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 256,
+   "seconds_per_step": 3.84417317441666e-06,
+   "steps_timed": 73242,
+   "cells_per_second": 17048139359.62832,
+   "effective_gbs": 204.57767231553984
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 256,
+   "seconds_per_step": 0.0002450499420702456,
+   "steps_timed": 1053,
+   "cells_per_second": 267439361.3250215,
+   "effective_gbs": 3.209272335900258
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 256,
+   "seconds_per_step": 0.0008853457915402554,
+   "steps_timed": 331,
+   "cells_per_second": 74023054.75015089,
+   "effective_gbs": 1.7765533140036214
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 512,
+   "seconds_per_step": 6.543542301793797e-06,
+   "steps_timed": 23502,
+   "cells_per_second": 40061481673.02866,
+   "effective_gbs": 480.737780076344
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 512,
+   "seconds_per_step": 1.116335557295816e-05,
+   "steps_timed": 23222,
+   "cells_per_second": 23482545036.459396,
+   "effective_gbs": 281.79054043751273
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 512,
+   "seconds_per_step": 0.00025253832277909296,
+   "steps_timed": 1137,
+   "cells_per_second": 1038036513.0931418,
+   "effective_gbs": 12.4564381571177
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 512,
+   "seconds_per_step": 0.00628130982608641,
+   "steps_timed": 46,
+   "cells_per_second": 41733970.66186905,
+   "effective_gbs": 1.0016152958848572
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 1024,
+   "seconds_per_step": 5.557556277467072e-05,
+   "steps_timed": 4878,
+   "cells_per_second": 18867573221.9108,
+   "effective_gbs": 226.41087866292963
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 1024,
+   "seconds_per_step": 7.634330606291223e-05,
+   "steps_timed": 3942,
+   "cells_per_second": 13735009054.17824,
+   "effective_gbs": 164.82010865013885
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 1024,
+   "seconds_per_step": 0.0005633970056496833,
+   "steps_timed": 531,
+   "cells_per_second": 1861167151.2006543,
+   "effective_gbs": 22.334005814407853
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 1024,
+   "seconds_per_step": 0.02663971599998728,
+   "steps_timed": 11,
+   "cells_per_second": 39361380.579301246,
+   "effective_gbs": 0.9446731339032299
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 2048,
+   "seconds_per_step": 0.0002067580289127424,
+   "steps_timed": 1444,
+   "cells_per_second": 20286051390.875427,
+   "effective_gbs": 243.4326166905051
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 2048,
+   "seconds_per_step": 0.0002974501528219488,
+   "steps_timed": 1017,
+   "cells_per_second": 14100863489.926247,
+   "effective_gbs": 169.21036187911497
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 2048,
+   "seconds_per_step": 0.002165666811595037,
+   "steps_timed": 138,
+   "cells_per_second": 1936726359.54136,
+   "effective_gbs": 23.240716314496318
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 2048,
+   "seconds_per_step": 0.14515208266667892,
+   "steps_timed": 3,
+   "cells_per_second": 28895927.10585918,
+   "effective_gbs": 0.6935022505406203
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 4096,
+   "seconds_per_step": 0.0008034437333030262,
+   "steps_timed": 348,
+   "cells_per_second": 20881631537.565704,
+   "effective_gbs": 250.57957845078846
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 4096,
+   "seconds_per_step": 0.0011719708162195542,
+   "steps_timed": 272,
+   "cells_per_second": 14315387181.840027,
+   "effective_gbs": 171.7846461820803
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 4096,
+   "seconds_per_step": 0.008567805470587539,
+   "steps_timed": 34,
+   "cells_per_second": 1958169575.3474545,
+   "effective_gbs": 23.498034904169458
+  },
+  {
+   "impl": "numpy (float64, host CPU)",
+   "size": 4096,
+   "seconds_per_step": 0.5914121346666737,
+   "steps_timed": 3,
+   "cells_per_second": 28368061.824527524,
+   "effective_gbs": 0.6808334837886606
+  },
+  {
+   "impl": "CUDA naive",
+   "size": 8192,
+   "seconds_per_step": 0.003291161310105097,
+   "steps_timed": 84,
+   "cells_per_second": 20390633480.63514,
+   "effective_gbs": 244.6876017676217
+  },
+  {
+   "impl": "CUDA tiled",
+   "size": 8192,
+   "seconds_per_step": 0.0047699255174206145,
+   "steps_timed": 62,
+   "cells_per_second": 14069163921.932642,
+   "effective_gbs": 168.8299670631917
+  },
+  {
+   "impl": "PyTorch CUDA",
+   "size": 8192,
+   "seconds_per_step": 0.03409247300001539,
+   "steps_timed": 8,
+   "cells_per_second": 1968436375.9698427,
+   "effective_gbs": 23.621236511638113
+  }
+ ]
+}

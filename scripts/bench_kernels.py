@@ -29,7 +29,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from awm import kernels  # noqa: E402
+from awm import fdtd, kernels  # noqa: E402
 
 LAM2 = 0.5
 S = 1e-5  # weak damping: with s = 1e-3 the field of a small grid decayed into float32 denormals (below 1e-38)
@@ -129,6 +129,7 @@ def torch_steps(p, q, n_steps):
 
 def best_seconds_per_step(fn, target: float, repeats: int, sync=lambda: None) -> tuple[float, int]:
     """fn(n) runs n steps. Calibrate n so that a run takes about `target` seconds, then the best of `repeats`."""
+    fn(1)  # the first call may include one-off set-up (CUDA initialisation), which would spoil the calibration
     n = 1
     while True:
         sync()
@@ -197,6 +198,16 @@ def measure_cpu(sizes, threads, target, repeats, numpy_max, skip_torch):
     return rows, triad, env
 
 
+def accuracy(device: str, kernel: str = "tiled") -> float:
+    """Relative error of the receiver traces against the numpy solver (float64): the pressure-release room of
+    scripts/check_kernels.py, 3000 steps. Goes into the GPU result file, so that it shows what was timed."""
+    room = fdtd.Room(width=1.2, height=0.9, rt60=0.3)
+    source, receivers, n = (0.3, 0.3), [(0.9, 0.6), (0.5, 0.7)], 3000
+    ref = fdtd.simulate(room, source, receivers, n)
+    got = kernels.simulate(room, source, receivers, n, device=device, kernel=kernel)
+    return float(np.linalg.norm(got - ref) / np.linalg.norm(ref))
+
+
 def measure_cuda(sizes, target, repeats, numpy_max, skip_torch):
     rows = []
     mod = kernels.module("cuda")
@@ -229,7 +240,9 @@ def measure_cuda(sizes, target, repeats, numpy_max, skip_torch):
     dev = mod.device()
     triad = {"triad": mod.triad(1 << 26, 20)}
     env = {"gpu": dev["name"], "cuda_runtime": dev["cuda_runtime"], "host_cpu": cpu_name(),
-           "cache_bytes": dev["l2_cache_bytes"], "cache_name": "L2"}
+           "cache_bytes": dev["l2_cache_bytes"], "cache_name": "L2",
+           "error_against_numpy": {k: accuracy("cuda", k) for k in kernels.CUDA_KERNELS}}
+    print("relative error against the numpy solver:", env["error_against_numpy"])
     if torch is not None:
         env["torch"] = torch.__version__
     return rows, triad, env, dev["spec_peak_gbs"]
@@ -269,20 +282,19 @@ def plot(results: list[dict], path: Path) -> None:
             ax.plot(x, y, "-o", color=color_of(impl), lw=2, ms=4, mec="white", mew=1, zorder=3)
             ends.append([x[-1], y[-1], impl])
         ends.sort(key=lambda e: e[1])  # spread the end labels so they do not overlap (log axis)
+        values = [r["effective_gbs"] for r in res["rows"]]
+        gap = (5 * max(values) / min(values)) ** 0.047  # one line of text as a factor on this panel's axis
         for k in range(1, len(ends)):
-            if ends[k][1] < ends[k - 1][1] * 1.4:
-                ends[k][1] = ends[k - 1][1] * 1.4
+            ends[k][1] = max(ends[k][1], ends[k - 1][1] * gap)
         for x, y, impl in ends:
-            ax.text(x * 1.12, y, impl, color=INK, fontsize=8, va="center")
+            ax.text(x * 1.12, y, impl, color=INK, fontsize=8, va="center",
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.3})
         sizes = sorted({r["size"] for r in res["rows"]})
-        x_text = sizes[min(1, len(sizes) - 1)]
         key, val = max(res["attainable_gbs"].items(), key=lambda kv: kv[1])
-        ax.axhline(val, color=INK2, lw=1, ls="--", zorder=1)
-        ax.text(x_text, val / 1.08, f"memory, triad: {val:.0f} GB/s", color=INK2, fontsize=8, va="top")
+        ax.axhline(val, color=INK2, lw=1, ls="--", zorder=1, label=f"memory, triad: {val:.0f} GB/s")
         if res.get("spec_peak_gbs"):
             v = res["spec_peak_gbs"]
-            ax.axhline(v, color=INK2, lw=1, ls=":", zorder=1)
-            ax.text(x_text, v * 1.08, f"memory, spec peak: {v:.0f} GB/s", color=INK2, fontsize=8, va="bottom")
+            ax.axhline(v, color=INK2, lw=1, ls=":", zorder=1, label=f"memory, spec peak: {v:.0f} GB/s")
         cache = res["env"].get("cache_bytes")
         if cache:  # two float32 grids of this side fill the cache
             side = (cache / 8) ** 0.5
@@ -292,6 +304,8 @@ def plot(results: list[dict], path: Path) -> None:
                         fontsize=8, color=INK2, va="top")
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
+        ax.set_ylim(top=5 * max(r["effective_gbs"] for r in res["rows"]))  # room for the cache label
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, frameon=False, fontsize=8, labelcolor=INK2)
         ax.set_xticks(sizes, [str(s) for s in sizes])
         ax.set_xlim(sizes[0] / 1.3, sizes[-1] * 9)
         ax.set_xlabel("grid side (cells); the grid is side x side")

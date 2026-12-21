@@ -149,12 +149,14 @@ beat it; the surrogate is not cheaper than the solver here, which the README sta
         with float32 coefficients was off by up to 1e-2 with rigid walls; p + D - d D + c L p fixes it.
 - [ ] 5.2 CUDA kernel, first naive, then with shared memory tiling. Correctness against 5.1.
   - [x] Written (`kernels/fdtd_cuda.cu`), tests in `tests/test_kernels.py`, Colab notebook.
-  - [ ] Built, tested and timed on a GPU.
-- [ ] 5.3 Benchmark on a named GPU: time per step against grid size, effective memory bandwidth against the
+  - [x] Built and timed on a Tesla T4 (Colab). The tiled version is 1.4 to 1.5 times slower than the naive.
+  - [ ] Result of the correctness tests on the GPU (not recorded in the first run).
+- [x] 5.3 Benchmark on a named GPU: time per step against grid size, effective memory bandwidth against the
       GPU's peak, and the speed-up over numpy and over a PyTorch implementation.
   - [x] CPU half on the laptop: 29 to 590 times faster than numpy; beyond the 12 MB L3 cache bound by the
         single memory channel (14 GB/s, triad 16 GB/s, spec 25.6 GB/s).
-  - [ ] GPU half.
+  - [x] GPU half on a Tesla T4: 243 to 251 GB/s on large grids (spec 320 GB/s), 10 to 11 times faster than
+        PyTorch on the same GPU, 480 to 740 times faster than numpy on Colab's CPU (1024 to 4096).
 - [ ] 5.4 Use the fast solver for a 48 kHz run (valid bandwidth about 3.4 kHz), which removes part of the
       milestone 2 limit. State the cost: about 27 times more work than at 16 kHz.
 

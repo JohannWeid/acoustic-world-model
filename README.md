@@ -21,8 +21,10 @@ tile); neither adapts to the room. On this CPU training on the surrogate cost ab
 simulation time than training on the solver.** Milestone 5 is in progress: **the C++ kernel (5.1) stays
 within 1e-5 of the numpy solver (with rigid walls apart from the room's mean pressure, which float32 cannot
 hold that closely) and is 29 to 590 times faster on the laptop; on large grids it runs at the
-bandwidth of the laptop's single memory channel.** The CUDA kernels are written but have not run on a GPU
-yet. ViSQOL and the 48 kHz run (5.4) are not done.
+bandwidth of the laptop's single memory channel. On a Tesla T4 the CUDA kernel takes 0.80 ms per step at
+4096 x 4096, 22 times less than the laptop's best and 11 times less than PyTorch on the same GPU; the
+version with shared-memory tiles is slower than the naive one.** The result of the correctness tests on the
+GPU is not recorded yet. ViSQOL and the 48 kHz run (5.4) are not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -65,8 +67,7 @@ The three parts share one object, the wave-equation solver:
 - `src/awm/placement.py`: the absorber placement task of milestone 4, rewards from the solver or the
   surrogate in batches, and a `gymnasium` environment; `src/awm/rl.py`: a small PPO with a fully
   convolutional policy over the tiles.
-- `kernels/` and `src/awm/kernels.py`: the solver in C++ with OpenMP (and in CUDA, not yet run on a
-  GPU), bound to Python with pybind11 and built with CMake by `scripts/build_kernels.py`; milestone 5.
+- `kernels/` and `src/awm/kernels.py`: the solver in C++ with OpenMP and in CUDA, bound to Python with pybind11 and built with CMake by `scripts/build_kernels.py`; milestone 5.
 - `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of about 1 M parameters that
   estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
@@ -99,7 +100,7 @@ The three parts share one object, the wave-equation solver:
   one; the placement rewards agree with the numpy solver, are equal for mirror-image tiles in a
   mirror-symmetric room, are zero for a patch on solid cells, and come out the same through the
   surrogate path when the network computes the solver's update exactly; the environment passes the
-  `gymnasium` checker; the policy never picks a tile without air, and PPO learns a 64-armed bandit whose
+  `gymnasium` checker; the policy never picks a tile without air, and PPO learns a 16-armed bandit whose
   best arm depends on the observation; the C++ kernel equals one numpy solver step to 1e-6, its
   simulations stay within 1e-5 of the numpy solver (with rigid walls, apart from the room's mean pressure),
   it gives the same bits for any number of threads and for a run split in two, keeps the
@@ -855,16 +856,20 @@ oracle.
 
 ## Milestone 5: fast kernels
 
-So far: the C++ kernel (5.1) and its speed on the laptop CPU, the CPU half of 5.3. The CUDA kernels (5.2) are
-written but have not run: the laptop has no NVIDIA GPU, and they are to be built, tested and timed on Google
-Colab with `notebooks/colab_cuda.ipynb`. The 48 kHz run (5.4) is open.
+So far: the C++ kernel (5.1), the CUDA kernels (5.2) and the speed of both (5.3). The laptop has no NVIDIA
+GPU, so the CUDA kernels are built, tested and timed on Google Colab with `notebooks/colab_cuda.ipynb`. They
+were built and timed there on a Tesla T4; **the result of their correctness tests (against the C++ kernel,
+1e-5) was not recorded**, so the GPU timings below stand without that check for now. The 48 kHz run (5.4) is
+open.
 
 ```bash
 pip install -e ".[kernels]"       # CMake and pybind11; needs a C++ compiler (Windows: Visual Studio 2022 Build Tools)
 python scripts/build_kernels.py   # writes the module into src/awm/ (a build product, not tracked)
 python scripts/check_kernels.py --out results/kernels_accuracy_5_1.json   # 20 s, 20 runs per room
 python scripts/bench_kernels.py --device cpu --spec-peak-gbs 25.6 --spec-note "one DDR4-3200 module on one channel (Win32_PhysicalMemory): 3200 MT/s x 8 bytes" --note "laptop on mains power; a browser was open" --out results/bench_5_cpu.json   # 1.5 min
-python scripts/bench_kernels.py --replot results/bench_5_cpu.json --figure results/bench_5.svg
+python scripts/build_kernels.py --cuda   # on a machine with an NVIDIA GPU; the notebook runs this and the next line
+python scripts/bench_kernels.py --device cuda --note "Google Colab" --out results/bench_5_gpu.json   # 1 min on a T4
+python scripts/bench_kernels.py --replot results/bench_5_cpu.json results/bench_5_gpu.json --figure results/bench_5.svg
 ```
 
 **The kernel** (`kernels/fdtd_cpu.cpp`, used through `src/awm/kernels.py`): float32, OpenMP threads over
@@ -918,7 +923,7 @@ L3 cache, and one DDR4-3200 memory module on one channel, 25.6 GB/s by its data 
 of 5 timed runs. The effective bandwidth counts the least traffic a step needs: 12 bytes per cell in
 float32, 24 in float64, 17 for the general kernel, which also reads the damping map and the air mask.
 
-![Effective bandwidth against grid size on the laptop](results/bench_5.svg)
+![Effective bandwidth against grid size, on the laptop CPU and on a Tesla T4](results/bench_5.svg)
 
 Time per step (`results/bench_5_cpu.json`):
 
@@ -951,6 +956,35 @@ Time per step (`results/bench_5_cpu.json`):
   made the kernel many times slower; the benchmark uses a weak damping (s = 1e-5). The RIRs of this
   project end about 80 dB below their peak, far above that range.
 
+**Speed on a GPU**: a Tesla T4 on Google Colab, timed on the device with CUDA events, best of 5
+(`results/bench_5_gpu.json`; right half of the figure). Both kernels start one launch per step and cover the
+plain case. *Naive* reads the five values of p[n] from global memory; *tiled* first loads a block of 32 x 8
+cells with its halo into shared memory.
+
+| Grid | numpy, float64, Colab's CPU | the same loop in PyTorch on the T4 | CUDA naive | CUDA tiled |
+|---|---|---|---|---|
+| 64 x 64 | 53 µs | - | **3.1 µs** | 4.3 µs |
+| 512 x 512 | 6.3 ms | 0.25 ms | **0.0065 ms** | 0.011 ms |
+| 1024 x 1024 | 27 ms | 0.56 ms | **0.056 ms** | 0.076 ms |
+| 4096 x 4096 | 591 ms | 8.6 ms | **0.80 ms** | 1.17 ms |
+| 8192 x 8192 | - | 34 ms | **3.3 ms** | 4.8 ms |
+
+- **Speed-up**: from 1024 x 1024 on, the naive kernel is 10 to 11 times faster than PyTorch on the same GPU
+  and 480 to 740 times faster than numpy on Colab's CPU. Against the laptop's fastest C++ variant it is 1.5
+  times faster at 1024 and 22 times at 4096, where the laptop is limited by its memory channel.
+- **Small grids** belong on the CPU: up to 256 x 256 a step takes about 3 µs whatever its size, the cost of
+  a launch. At 64 x 64 one laptop core is 3.4 times faster.
+- **Bandwidth.** While two grids fit in the 4 MB L2 cache the kernel reaches 480 GB/s effective. From 2048
+  on it holds 243 to 251 GB/s, 76 to 78 % of the 320 GB/s that memory clock and bus width allow. The triad
+  reached only 212 GB/s, less than the stencil, so on this GPU it is not the upper bound it was meant to be;
+  why was not looked into.
+- **Tiling does not pay here**: 1.4 to 1.5 times slower than the naive kernel from 1024 on. At 78 % of the
+  peak the naive kernel can move at most 15 bytes per cell against a minimum of 12, so the caches already
+  catch nearly all repeated reads and there is little left for the tiles to save.
+- PyTorch at 64 x 64 is left out of the table (0.42 ms in the file): the set-up of the first GPU call spoiled
+  the calibration, and only 3 steps were timed. The script now makes a warm-up call first; it also writes
+  the CUDA kernels' error against the numpy solver into the file. Both apply from the next run.
+
 ## Roadmap
 
 | # | Milestone | Done when | Skills shown |
@@ -959,7 +993,7 @@ Time per step (`results/bench_5_cpu.json`):
 | 2 | **Dereverberation of speech.** Random rooms (size, RT60, positions) from the solver, clean speech convolved with the RIRs, a small PyTorch mask-estimation network on STFT frames. Baselines: unprocessed input and a classical method. Metrics: SI-SDR, STOI, ViSQOL. Test on held-out rooms *and* on a measured RIR dataset to show the sim-to-real gap. | a table with all metrics, including the cases where the model fails | speech and audio deep learning in PyTorch, evaluation |
 | 3 | **Neural surrogate as world model.** Predict the next pressure field from the last two, plus room parameters. Report the rollout error against the number of steps. Hybrid variant: the surrogate runs on a coarse grid and the solver corrects it. | **done** (no speed-up; see 3.3) | world models, coupling AI with numerical solvers |
 | 4 | **RL on the surrogate.** An agent places an absorber or picks a microphone position to reduce RT60 or raise the milestone 2 score. Trained on the surrogate, checked on the true solver. | **done** (RL matches a corner rule; see milestone 4) | reinforcement learning |
-| 5 | **Fast kernels.** The stencil in C++ (CPU, multi-threaded) and in CUDA, with a benchmark against numpy and PyTorch and a short analysis of memory bandwidth. | C++ **done**; CUDA written, GPU run pending | C/C++, CUDA, GPU performance |
+| 5 | **Fast kernels.** The stencil in C++ (CPU, multi-threaded) and in CUDA, with a benchmark against numpy and PyTorch and a short analysis of memory bandwidth. | C++ and benchmark **done**; CUDA timed, its GPU test result and 48 kHz pending | C/C++, CUDA, GPU performance |
 | 6 | Write-up with honest limits | README with results and failures | scientific communication |
 
 Suggested order when time is short: 1, 2, 3, 5, 4. Milestone 5 needs a CUDA-capable GPU (Google Colab, Kaggle, a
