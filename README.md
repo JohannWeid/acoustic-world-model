@@ -8,11 +8,14 @@ that surrogate.
 steps 2.1 to 2.4 are done: the speech pipeline, two classical dereverberation baselines and a learned mask
 model, measured on held-out simulated rooms (in the solver band, then in the full band through a hybrid
 RIR) and on measured rooms. The learned model does not beat WPE on simulated rooms, and on measured rooms
-it keeps only part of its gain while WPE keeps all of it.** Of milestone 3, the solver has obstacles
-(3.0), a one-step neural surrogate exists (3.1), and its rollouts are measured (3.2): **run on its own
-output it diverges within a few hundred steps; a correction that enforces a quantity the solver
-conserves keeps it bounded for most worlds, but it still drifts.** The hybrid with the solver is next.
-ViSQOL, RL and the fast kernels are planned, not done.
+it keeps only part of its gain while WPE keeps all of it.** Milestone 3 is done: the solver has
+obstacles (3.0), a one-step neural surrogate exists (3.1), its rollouts are measured (3.2), and it is
+made stable and timed against the solver (3.3). **Run on its own output it diverges within a few hundred
+steps; with a quantity the solver conserves and the solver's energy balance built in (no retraining)
+its energy falls like the solver's over 2000 steps, but its error still grows. On the laptop CPU every
+surrogate tried is 3.5 to 50 times slower than the solver, and the faster ones, which take 4 or 20 solver
+steps per call, are not accurate enough to be useful.** ViSQOL, RL and the fast kernels are
+planned, not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -48,8 +51,10 @@ The three parts share one object, the wave-equation solver:
   ones, and selected by decay time.
 - `src/awm/worlds.py`: small random rooms with obstacles and absorbing patches, and a stream of solver
   states from them for training the surrogate.
-- `src/awm/surrogate.py` (PyTorch): a convolutional network that predicts the solver's next state,
-  rollouts on its own output, and an optional correction that keeps a quantity the solver conserves.
+- `src/awm/surrogate.py` (PyTorch): a convolutional network that predicts the solver's next state, or
+  the state 4 or 20 steps ahead; rollouts on its own output; corrections that keep a quantity the solver
+  conserves, put each step on the solver's energy balance, or cap the energy of a larger step; the solver
+  step itself in PyTorch.
 - `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of about 1 M parameters that
   estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
@@ -58,8 +63,8 @@ The three parts share one object, the wave-equation solver:
   `scripts/analyse_dereverb.py` gives the breakdowns by room, speaker and band behind the lists below
   them; `scripts/check_hybrid.py` checks the hybrid RIRs; `scripts/fetch_measured_rirs.py` and
   `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs. `scripts/train_surrogate.py`,
-  `scripts/eval_surrogate.py` and `scripts/rollout_surrogate.py`: milestone 3.
-- `tests/`: 81 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+  `scripts/eval_surrogate.py`, `scripts/rollout_surrogate.py` and `scripts/speed_error.py`: milestone 3.
+- `tests/`: 87 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -73,7 +78,11 @@ The three parts share one object, the wave-equation solver:
   data obey the solver and start inside its valid band, and the surrogate scales with the field as the
   solver does; a network that computed the solver's update exactly would reproduce the solver's
   trajectory through the rollout code, and the conservation correction leaves that update unchanged but
-  makes any network keep the conserved quantity; plus tests for the audio helpers and the room sampler.
+  makes any network keep the conserved quantity; the solver's discrete energy obeys the balance the
+  energy correction enforces, and with it a random network's rollout follows that balance to rounding
+  where without it the energy grows; a random jump model keeps the conserved quantity with its
+  correction and stays below its input energy with the cap; the PyTorch solver step equals the numpy
+  one; plus tests for the audio helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -575,7 +584,7 @@ steps 1000 to 2000 are outside its range.
 
 ```bash
 pip install -e ".[dev,ml,plot]"   # matplotlib for the figure
-python scripts/rollout_surrogate.py --model runs/step_3_1.pt --out results/rollout_3_2.json --figure results/rollout_3_2.svg
+python scripts/rollout_surrogate.py --model runs/step_3_1.pt --variants plain conserve --out results/rollout_3_2.json --figure results/rollout_3_2.svg
 ```
 
 ![Rollout error, a receiver trace and the energy of the rollouts](results/rollout_3_2.svg)
@@ -622,13 +631,124 @@ keeps the error below 1 up to step 1000 in 19 of 20 worlds. It is not stable eit
   cells (the field has 1.9 % there).
 
 What this means for the world model: a surrogate that has to run for hundreds of steps needs the
-solver's conservation laws built in, not only learned, and even then it has to be corrected from time
-to time. That is what the hybrid of 3.3 tests: the surrogate takes larger steps, and the solver resets
-it every N steps.
+solver's conservation laws built in, not only learned. Step 3.3 builds in the energy balance as well,
+and tries larger steps.
 
 Limits: one trained network, 20 test worlds, rollouts of 2000 steps (125 ms, much shorter than an RT60
 of 0.2 to 1 s), rigid walls only (with pressure-release walls the uniform mode is not free and the
 correction does not apply).
+
+## Milestone 3.3: the energy balance, larger steps, and speed against the solver
+
+3.2 left two questions: can the one-step surrogate be kept stable, and can a surrogate be faster than
+the solver at all? Same 20 test worlds, same start states, 2000 steps.
+
+```bash
+python scripts/rollout_surrogate.py --model runs/step_3_1.pt --out results/rollout_3_3.json --figure results/rollout_3_3.svg
+python scripts/train_surrogate.py --jump 4 --dilations 1 2 4 8 --steps 4000 --threads 8 --out runs/jump4_3_3.pt --log results/train_3_3_jump4.json     # 52 min
+python scripts/train_surrogate.py --jump 20 --dilations 1 2 4 8 --steps 4000 --threads 8 --out runs/jump20_3_3.pt --log results/train_3_3_jump20.json  # 44 min
+python scripts/speed_error.py --jump-models runs/jump4_3_3.pt runs/jump20_3_3.pt --threads 8 --note "laptop on mains power" --out results/speed_error_3_3.json --figure results/speed_error_3_3.svg
+```
+
+### The energy balance as a hard constraint
+
+The solver's discrete energy E[n] = sum (p[n+1] - p[n])^2 - lam^2 sum p[n+1] L p[n] changes by exactly
+-sum s (p[n+1] - p[n-1])^2 per step: it is constant without damping and falls by what the damping takes
+(a test checks this to rounding). Given the last two states, the next states that meet this balance lie
+on an ellipsoid. `conserve_energy` keeps the network's prediction, including the mean that `conserve_mean`
+fixes, and scales the rest of the predicted update so that the step lands on that ellipsoid. It is solved
+in closed form, in float64, and costs 6 % more time per step with 20 worlds in a batch (54 % with one
+world). Same trained network, no retraining.
+
+![Rollout error, a receiver trace and the energy for the three variants](results/rollout_3_3.svg)
+
+Relative field error against the solver in float64; mean ± 95 % interval over the 20 worlds, then median
+and the number of worlds above 1. The plain and conserving columns are the 3.2 runs, reproduced exactly.
+The last column is a new reference, explained below; only its median is given:
+
+| Rollout step | Surrogate | Conserving A | Conserving A and the energy balance | Solver in float32 | Solver's own air mean only |
+|---|---|---|---|---|---|
+| 1 | 0.0033 ± 0.0012 | 0.0033 ± 0.0012 | 0.0032 ± 0.0012 | 7e-08 | 0.97 |
+| 10 | 0.035 ± 0.014 | 0.035 ± 0.013 | 0.031 ± 0.013 | 1e-06 | 0.93 |
+| 100 | 0.22 ± 0.07 | 0.12 ± 0.021 | 0.11 ± 0.023 | 3e-05 | 0.95 |
+| 1000 | median 7.3; 16 above 1 | median 0.44; 1 above 1 | 0.39 ± 0.07 (median 0.36; 0 above 1) | 0.003 | 0.80 |
+| 2000 | median 2940; 19 above 1 | median 0.94; 9 above 1 | 0.59 ± 0.22 (median 0.43; 3 above 1) | 0.01 | 0.47 |
+
+- **No rollout gains energy any more** (with A only: 5 of 20). At step 2000 the median rollout keeps
+  3.0 % of its energy, the solver 3.1 % (A only: 16 %). At the receivers the last 62 ms are +0.05 dB
+  louder than the solver's (median; at most +2.6 dB), against +1.0 dB (at most +8.2 dB) with A only.
+- The error still grows. With the energy right, what is left is waves in the wrong place: at step 300,
+  6.5 % of the error lies at wavelengths shorter than 10 cells (the field has 1.9 % there) and 13.5 %
+  next to walls and obstacles (8.3 % of the area). Neither correction can fix phase.
+- **A caveat on the error measure, also for 3.2.** With rigid walls and absorbing patches the field
+  settles towards a uniform pressure, fixed by the conserved A, which carries no energy. Late in a
+  rollout that offset is a large part of ||p||: a field that is only the solver's own mean over the air
+  cells has an error of 0.80 at step 1000 and 0.47 at step 2000 (median). Late errors have to be read
+  against that, not against 1. At step 1000 the surrogate with both corrections (0.36) is well below it;
+  at step 2000 (0.43) it is about level with it.
+
+### Larger steps
+
+A surrogate can only be faster than the solver if one call covers many solver steps. Two jump models
+take the same inputs and predict the pair (p[n+K-1], p[n+K]) as a residual over carrying the field on,
+for K = 4 and K = 20. In K steps a wave travels at most K / sqrt 2 cells (14 for K = 20), so the
+hidden convolutions are dilated (1, 2, 4, 8) and the network sees 16 cells in each direction; 29 500
+parameters. Training as in 3.1, 4000
+batches of 32 fresh states, 52 and 44 minutes on the laptop CPU. Their validation error on the residual
+is 5.6 % (K = 4) and 6.2 % (K = 20), but for K = 20 the residual is a large part of the state: after one
+call the field error is 2.7 % (K = 4, step 4) and 24 % (K = 20, step 20), against 0.95 % and 3.6 % for
+the one-step surrogate with both corrections after as many steps.
+
+Run on their own output (`scripts/speed_error.py`), both diverge, with or without the A correction: K =
+4 has an error of 118 at step 100 and overflows before step 1000; K = 20 reaches 1.05 at step 100 and
+1e9 at step 1000. The energy balance of a single step does not apply over K steps, because the
+dissipation in between is unknown; what does apply is that the solver's energy can only fall. A cap that
+scales the varying part of the predicted pair down to the input's energy (`cap_energy_jump`) keeps both
+bounded (no rollout's energy ever rises more than 0.006 % above its start) but not useful: K = 20 has errors of
+0.90, 0.92 and 0.89 at steps 100, 1000 and 2000, worse than the air-mean field at 1000 and 2000, and K =
+4 has 1.07, 1.78 and 2.53. A cap gives no damping: they end with 94 to 97 % of their energy where the
+solver keeps 3 %.
+
+### Speed against error
+
+![Error against rollout length, and time per step against error at step 1000](results/speed_error_3_3.svg)
+
+Time per simulated step and world on the laptop CPU (i7-1355U, on mains power, PyTorch with 8 threads),
+median of 5 timings after a warm-up; a jump model's time per call is divided by K:
+
+| | 20 worlds in one batch | One world | Error at step 1000 (median) |
+|---|---|---|---|
+| Solver, numpy, float64 | 0.050 ms | 0.14 ms | reference |
+| Solver, PyTorch, float32 | 0.063 ms | 0.13 ms | 0.0002 |
+| One-step surrogate | 2.3 ms | 1.6 ms | 7.3 |
+| One-step, conserving A | 2.4 ms | 1.7 ms | 0.44 |
+| One-step, conserving A and the energy balance | 2.5 ms | 2.6 ms | 0.36 |
+| Jump 4, conserving A | 0.89 ms | 0.81 ms | diverged |
+| Jump 4, conserving A, energy capped | 0.93 ms | 0.90 ms | 1.78 |
+| Jump 20, conserving A | 0.18 ms | 0.16 ms | 1e9 |
+| Jump 20, conserving A, energy capped | 0.19 ms | 0.22 ms | 0.92 |
+
+Timings move between runs: in three runs on mains power the numpy solver took 0.042 to 0.050 ms per
+world-step with 20 worlds and 0.09 to 0.14 ms with one; the table is the last run. The 3.1 timings were
+taken on battery.
+
+- **No surrogate here is faster than the solver.** The best one, one-step with both corrections, is 50
+  times slower. The jump model with K = 20 comes closest (3.5 times slower) at an error that makes it
+  useless.
+- **Break-even.** A call of these small networks costs 2.3 to 3.7 ms per world on a 64 x 64 grid,
+  whatever K is; a solver step costs 0.05 ms. A surrogate would have to cover 50 to 75 solver steps per
+  call to break even, at useful accuracy, and the model that covers 20 is already 24 % off after one
+  call.
+- **Why there is no "solver corrects every N steps" hybrid.** Resetting the surrogate to the solver's
+  state every N steps needs the solver's state, so the solver has to run all N steps anyway; this can
+  only add cost. The schemes that do gain, such as Parareal, let a cheap coarse model propagate and run
+  the fine solver in parallel on time slices; they need many cores or a GPU and a coarse model that is
+  much cheaper than the solver. Neither is the case here.
+- On a GPU both the solver and the networks get faster, by different factors; that ratio is not
+  measured here (milestone 5 times the solver on a GPU). A coarse-grid surrogate was not tried.
+
+Limits: 64 x 64 worlds, smooth initial fields, one training run per model, small networks (20 000 to
+30 000 parameters), one CPU.
 
 ## Roadmap
 
@@ -636,7 +756,7 @@ correction does not apply).
 |---|---|---|---|
 | 1 | Solver and tests | **done** | numerical methods, testing |
 | 2 | **Dereverberation of speech.** Random rooms (size, RT60, positions) from the solver, clean speech convolved with the RIRs, a small PyTorch mask-estimation network on STFT frames. Baselines: unprocessed input and a classical method. Metrics: SI-SDR, STOI, ViSQOL. Test on held-out rooms *and* on a measured RIR dataset to show the sim-to-real gap. | a table with all metrics, including the cases where the model fails | speech and audio deep learning in PyTorch, evaluation |
-| 3 | **Neural surrogate as world model.** Predict the next pressure field from the last two, plus room parameters. Report the rollout error against the number of steps. Hybrid variant: the surrogate runs on a coarse grid and the solver corrects it. | error curve over rollout length, speed against the solver | world models, coupling AI with numerical solvers |
+| 3 | **Neural surrogate as world model.** Predict the next pressure field from the last two, plus room parameters. Report the rollout error against the number of steps. Hybrid variant: the surrogate runs on a coarse grid and the solver corrects it. | **done** (no speed-up; see 3.3) | world models, coupling AI with numerical solvers |
 | 4 | **RL on the surrogate.** An agent places an absorber or picks a microphone position to reduce RT60 or raise the milestone 2 score. Trained on the surrogate, checked on the true solver. | policy evaluated on the true solver, with the gap between surrogate and solver reported | reinforcement learning |
 | 5 | **Fast kernels.** The stencil in C++ (CPU, multi-threaded) and in CUDA, with a benchmark against numpy and PyTorch and a short analysis of memory bandwidth. | a bandwidth-vs-grid-size plot, results identical to the reference within tolerance | C/C++, CUDA, GPU performance |
 | 6 | Write-up with honest limits | README with results and failures | scientific communication |

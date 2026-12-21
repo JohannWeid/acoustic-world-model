@@ -1,0 +1,130 @@
+{
+ "args": {
+  "steps": 4000,
+  "batch": 32,
+  "lr": 0.002,
+  "channels": 32,
+  "layers": 4,
+  "dilations": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "jump": 20,
+  "workers": 2,
+  "threads": 8,
+  "seed": 1,
+  "val_batches": 20,
+  "val_every": 250,
+  "device": "cpu",
+  "out": "runs\\jump20_3_3.pt",
+  "log": "results\\train_3_3_jump20.json"
+ },
+ "env": {
+  "python": "3.12.10",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "torch": "2.16.0+cpu",
+  "threads": 8
+ },
+ "parameters": 29506,
+ "best_val_relative_update_error": 0.06179788128758723,
+ "history": [
+  {
+   "step": 250,
+   "train_loss": 0.419380247592926,
+   "val_relative_update_error": 0.19902774908368243,
+   "minutes": 3.561026155948639
+  },
+  {
+   "step": 500,
+   "train_loss": 0.2207859456539154,
+   "val_relative_update_error": 0.14083507363172104,
+   "minutes": 6.930409038066864
+  },
+  {
+   "step": 750,
+   "train_loss": 0.15820835530757904,
+   "val_relative_update_error": 0.13327310869247555,
+   "minutes": 10.428021570046743
+  },
+  {
+   "step": 1000,
+   "train_loss": 0.09774009883403778,
+   "val_relative_update_error": 0.10589022841524935,
+   "minutes": 13.853835745652516
+  },
+  {
+   "step": 1250,
+   "train_loss": 0.08689314872026443,
+   "val_relative_update_error": 0.09393614293549173,
+   "minutes": 17.174975287914275
+  },
+  {
+   "step": 1500,
+   "train_loss": 0.08579376339912415,
+   "val_relative_update_error": 0.08706871197642511,
+   "minutes": 20.51830001672109
+  },
+  {
+   "step": 1750,
+   "train_loss": 0.07403424382209778,
+   "val_relative_update_error": 0.07903578265586626,
+   "minutes": 23.87208688656489
+  },
+  {
+   "step": 2000,
+   "train_loss": 0.06280682981014252,
+   "val_relative_update_error": 0.07544363674705491,
+   "minutes": 27.245902037620546
+  },
+  {
+   "step": 2250,
+   "train_loss": 0.051375146955251694,
+   "val_relative_update_error": 0.06952583227136402,
+   "minutes": 30.628376932938895
+  },
+  {
+   "step": 2500,
+   "train_loss": 0.0478828102350235,
+   "val_relative_update_error": 0.06684551067885877,
+   "minutes": 33.99425384998322
+  },
+  {
+   "step": 2750,
+   "train_loss": 0.049608975648880005,
+   "val_relative_update_error": 0.06492952713855689,
+   "minutes": 35.8021865606308
+  },
+  {
+   "step": 3000,
+   "train_loss": 0.03875278681516647,
+   "val_relative_update_error": 0.06354014219071906,
+   "minutes": 37.5510821779569
+  },
+  {
+   "step": 3250,
+   "train_loss": 0.032140765339136124,
+   "val_relative_update_error": 0.06268431695935335,
+   "minutes": 39.3039138118426
+  },
+  {
+   "step": 3500,
+   "train_loss": 0.033516477793455124,
+   "val_relative_update_error": 0.06211192193938759,
+   "minutes": 41.036872601509096
+  },
+  {
+   "step": 3750,
+   "train_loss": 0.0304512120783329,
+   "val_relative_update_error": 0.061874535856957055,
+   "minutes": 42.74371978839238
+  },
+  {
+   "step": 4000,
+   "train_loss": 0.04125213623046875,
+   "val_relative_update_error": 0.06179788128758723,
+   "minutes": 44.46514444351196
+  }
+ ]
+}

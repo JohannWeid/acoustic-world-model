@@ -92,11 +92,26 @@ simulated rooms and on measured rooms, with the model's failure cases listed.
         1000, 19 of 20 worlds below 1; still under-damped (16 % of the energy left at step 2000 against
         3.1 %) and 5 of 20 rollouts end above their start energy.
   - [ ] Not done: training with the correction inside, or on rollouts (unrolled loss).
-- [ ] 3.3 **Hybrid.** Surrogate on a coarse grid or with a larger step, the solver as corrector every N
+- [x] 3.3 **Hybrid.** Surrogate on a coarse grid or with a larger step, the solver as corrector every N
       steps. Speed against error.
+  - [x] Cost first: a network call costs 2.3 to 3.7 ms per world on 64 x 64, a numpy solver step 0.05 ms
+        (i7-1355U, mains). Break-even needs 50 to 75 solver steps per call.
+  - [x] The solver's energy balance as a hard constraint on the one-step surrogate (no retraining): no
+        rollout gains energy, 3.0 % left at step 2000 against 3.1 % for the solver; median error 0.36 at
+        step 1000 (0 of 20 worlds above 1), 0.43 at step 2000 (3 above 1). Remaining error is phase.
+  - [x] Found on the way: late in a rollout the field is mostly a uniform offset; a field that is only
+        the solver's air mean has error 0.80 at step 1000 and 0.47 at 2000. Late errors are read against
+        that, not against 1 (applies to 3.2 too).
+  - [x] Jump surrogates (K = 4 and 20 steps per call, dilated CNN, 29.5 k parameters): 2.7 % and 24 %
+        field error after one call; free rollouts diverge; an energy cap keeps them bounded at errors
+        near 1. K = 20 is 3.5 times slower than the solver, the one-step surrogate 50 times.
+  - [ ] Not done: the "solver corrects every N steps" hybrid (it needs the solver's state, so it cannot
+        be faster than the solver alone), Parareal, a coarse-grid surrogate, GPU timings.
 
 Acceptance: a plot of error against rollout length, the speed-up (measured, with hardware named), and
 the cases where the surrogate drifts.
+Met: `results/rollout_3_3.svg` and `results/speed_error_3_3.svg`; the speed-up is a slow-down (3.5 to
+50 times on the laptop CPU), reported as such; drift cases in 3.2 and 3.3 of the README.
 
 ## Milestone 4: RL on the surrogate
 
