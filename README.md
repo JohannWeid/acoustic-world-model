@@ -24,7 +24,9 @@ hold that closely) and is 29 to 590 times faster on the laptop; on large grids i
 bandwidth of the laptop's single memory channel. On a Tesla T4 the CUDA kernel takes 0.80 ms per step at
 4096 x 4096, 22 times less than the laptop's best and 11 times less than PyTorch on the same GPU; the
 version with shared-memory tiles is slower than the naive one.** The result of the correctness tests on the
-GPU is not recorded yet. ViSQOL and the 48 kHz run (5.4) are not done.
+GPU is not recorded yet. With the C++ kernel the test rooms were simulated again at 48 kHz (5.4), valid up to
+3.4 kHz: **WPE stays ahead of the learned model. The comparison also showed a flaw in milestone 2: in 26 % of the
+RIRs a later reflection was taken for the direct sound; see 5.4.** ViSQOL is not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -45,7 +47,8 @@ The three parts share one object, the wave-equation solver:
   band-limited source, any number of receivers, RIRs for many microphones from one run. Walls are
   pressure-release (p = 0) by default; rigid walls and rigid obstacles (a mask of solid cells) are
   options since milestone 3.0.
-- `src/awm/rooms.py`: random rooms (size, RT60, source and microphone positions).
+- `src/awm/rooms.py`: random rooms (size, RT60, source and microphone positions), and their RIRs from the
+  numpy solver or the fast kernels, on the grid of the sample rate or on a finer one.
 - `src/awm/audio.py`: reverberating a signal, the early-reflection target for dereverberation,
   band limiting, SI-SDR.
 - `src/awm/metrics.py`: reverberation time from an impulse response (Schroeder); STOI, standard and
@@ -78,8 +81,8 @@ The three parts share one object, the wave-equation solver:
   `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs. `scripts/train_surrogate.py`,
   `scripts/eval_surrogate.py`, `scripts/rollout_surrogate.py` and `scripts/speed_error.py`: milestone 3.
   `scripts/placement_table.py`, `scripts/train_placement.py` and `scripts/eval_placement.py`: milestone 4.
-  `scripts/check_kernels.py` and `scripts/bench_kernels.py`: milestone 5.
-- `tests/`: 114 tests (2 need a GPU). Arrival-time difference matches the speed of sound, stability at the CFL limit,
+  `scripts/check_kernels.py`, `scripts/bench_kernels.py` and `scripts/compare_bandwidth.py`: milestone 5.
+- `tests/`: 115 tests (2 need a GPU). Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -105,7 +108,8 @@ The three parts share one object, the wave-equation solver:
   simulations stay within 1e-5 of the numpy solver (with rigid walls, apart from the room's mean pressure),
   it gives the same bits for any number of threads and for a run split in two, keeps the
   discrete energy without damping and damps at the solver's rate; the CUDA kernels equal the C++ kernel
-  (run only on a GPU); plus tests for the audio helpers and the room sampler.
+  (run only on a GPU); a grid three times finer has the same geometry and gives the same RIR well below the
+  coarse grid's valid bandwidth; plus tests for the audio helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -131,7 +135,9 @@ numpy, i7-1355U laptop on battery with the balanced power plan). 200 rooms take 
 - **Bandwidth.** The grid disperses waves above about `fs / (10 sqrt 2)`, which is 1.1 kHz at 16 kHz.
   The solver's RIRs are low-passed to that band. Speech carries information up to 8 kHz, so
   results on this solver alone say little about real speech. Milestone 2 deals with this in two
-  steps; a faster solver (milestone 5) widens the band at a cost of about 27 times more work at 48 kHz.
+  steps; the fast kernels (step 5.4) widen the band to 3.4 kHz for 27 times more work at 48 kHz.
+- **Direct sound.** Milestone 2 takes the largest peak early in a RIR as the direct sound. In 26 % of the
+  simulated RIRs that is a later reflection. This affects every number of milestone 2; see step 5.4.
 - 2D instead of 3D, uniform damping instead of frequency-dependent wall absorption, rectangular
   rooms without obstacles for all RIRs of milestones 1 and 2.
 - **Correction (milestone 3.0).** Until then this README and the solver's docstring called the walls
@@ -388,7 +394,8 @@ What the numbers show:
   exponentially decaying noise, it is 0.89 ± 0.78 dB ahead (13 of 20 rooms). By construction that band
   is the simplest case for a mask model: noise with a known decay and no early reflections. The lead
   there says as much about the hybrid RIR as about the model, and it is not a result for real
-  high-frequency reverberation.
+  high-frequency reverberation. (Step 5.4 repeats this with the solver up to 3.4 kHz: between 1.1 and 3.4 kHz
+  the lead is about the same, so the missing reflections are not its cause.)
 - Standard STOI is the same for both (0.927, paired difference 0.000 ± 0.005). In the bands below
   1.1 kHz WPE is ahead (0.919 against 0.909), as in 2.2.
 - The model is again the more consistent method. 8 items are worse than the input (largest loss
@@ -859,8 +866,8 @@ oracle.
 So far: the C++ kernel (5.1), the CUDA kernels (5.2) and the speed of both (5.3). The laptop has no NVIDIA
 GPU, so the CUDA kernels are built, tested and timed on Google Colab with `notebooks/colab_cuda.ipynb`. They
 were built and timed there on a Tesla T4; **the result of their correctness tests (against the C++ kernel,
-1e-5) was not recorded**, so the GPU timings below stand without that check for now. The 48 kHz run (5.4) is
-open.
+1e-5) was not recorded**, so the GPU timings below stand without that check for now. Step 5.4 uses
+the C++ kernel for a 48 kHz run.
 
 ```bash
 pip install -e ".[kernels]"       # CMake and pybind11; needs a C++ compiler (Windows: Visual Studio 2022 Build Tools)
@@ -985,6 +992,78 @@ cells with its halo into shared memory.
   the calibration, and only 3 steps were timed. The script now makes a warm-up call first; it also writes
   the CUDA kernels' error against the numpy solver into the file. Both apply from the next run.
 
+### 48 kHz: the solver up to 3.4 kHz (step 5.4)
+
+The 20 test rooms of milestone 2 again, with the solver at 48 kHz on a grid three times finer. Its valid
+bandwidth is then 3394 Hz instead of 1131. Walls, sources and microphones sit on the same points as on the
+16 kHz grid, so below 1.1 kHz every difference is the numerical error of the coarser grid. The RIRs are
+resampled to 16 kHz.
+
+```bash
+python scripts/generate_rirs.py --oversample 3 --engine cpu --only-split test --out data/rirs_48k.npz   # 21 s
+python scripts/eval_dereverb.py --split test --n-items 300 --full-band --band-edges 1131.37 3394.11 --model runs/crn_2_3.pt --rirs data/rirs_48k.npz --out results/dereverb_5_4_48k.json   # 5 min
+python scripts/eval_dereverb.py --split test --n-items 300 --full-band --band-edges 1131.37 3394.11 --model runs/crn_2_3.pt --rirs data/rirs.npz --out results/dereverb_5_4_16k.json   # 5 min
+python scripts/compare_bandwidth.py --out results/bandwidth_5_4.json   # 2.5 min
+```
+
+**Cost** (laptop on mains power, mean of 4 test rooms, 1.2 s RIRs, 4 microphones from one run):
+
+| Solver | Cell updates per room | Time per room |
+|---|---|---|
+| numpy, 16 kHz | 4.6e8 | 1.98 s |
+| C++, 16 kHz | 4.6e8 | 0.10 s |
+| C++, 48 kHz | 1.23e10 | 0.86 s |
+
+The 48 kHz run is 27 times the work and still takes less than half the time of the numpy solver at 16 kHz. Its
+float32 error against numpy is 5.8e-6 over the first 100 ms of the smallest room.
+
+**How good was the 16 kHz solver below 1.1 kHz?** Against the 48 kHz solver, 80 RIRs:
+
+| Band | Waveform error, first 50 ms | Waveform error, 1.2 s | Level |
+|---|---|---|---|
+| 100 to 300 Hz | 4.5 % | 4.3 % | +0.02 dB |
+| 300 to 500 Hz | 8.1 % | 9.0 % | +0.05 dB |
+| 500 to 700 Hz | 13 % | 20 % | +0.06 dB |
+| 700 to 900 Hz | 23 % | 43 % | +0.19 dB |
+| 900 to 1100 Hz | 42 % | 66 % | +0.23 dB |
+
+(Median relative L2 error; mean level difference.) Levels, decay times (1.008 and 1.004 times the target on
+average) and C50 (0.04 ± 0.15 dB apart, standard deviation) agree. The waveform does not, near the limit: the
+grid delays high frequencies, and the delay grows with the path. The rule of ten points per wavelength
+therefore holds for the statistics of a room up to 1.1 kHz, but for the waveform only up to a few hundred hertz.
+
+**How good was the synthetic band of the hybrid RIRs?** Step 2.3 put a direct impulse and decaying noise above
+1131 Hz. In 1.2 to 3.3 kHz, relative to the band below the crossover, that is 5.0 dB louder than the solver in
+the late part and 6.6 dB louder in the direct sound. A point impulse in 2D has an energy spectrum that falls as
+1/f, which alone predicts 4.8 dB; the hybrid continues it flat, as a point source in 3D would. C50 in that band is
+0.7 dB too high. The solver's decay time there is right (1.009 times the target at 1.5 to 3 kHz).
+
+**Does it change the dereverberation results?** Same 300 items, WPE settings and model (`crn_2_3`, trained on the
+16 kHz hybrid RIRs and not retrained). SI-SDR gain in dB, ± as in 2.1; above 3.4 kHz both sets are synthetic:
+
+| RIRs, band | WPE | Mask CRN | CRN minus WPE, paired |
+|---|---|---|---|
+| 16 kHz hybrid (2.3), full band | +2.44 ± 0.48 | +2.09 ± 0.43 | -0.34 ± 0.32 |
+| 48 kHz hybrid, full band | +2.50 ± 0.51 | +2.05 ± 0.42 | -0.45 ± 0.32 |
+| 16 kHz hybrid, 1.1 to 3.4 kHz (synthetic) | +2.07 ± 0.28 | +2.66 ± 0.51 | +0.59 ± 0.76 |
+| 48 kHz hybrid, 1.1 to 3.4 kHz (solver) | +2.22 ± 0.22 | +2.74 ± 0.43 | +0.52 ± 0.62 |
+
+- **No.** WPE stays ahead over the full band, and standard STOI is again the same for both (0.927).
+- Step 2.3 suspected that the model leads above 1.1 kHz because that band is only decaying noise. Between 1.1 and
+  3.4 kHz it now has discrete reflections from the solver, and the lead is about the same (though not
+  distinguishable from zero in either set). The missing reflections do not explain it, nor why the
+  lead turns into a deficit on measured rooms (2.4).
+
+**A flaw in milestone 2, found on the way.** Training and evaluation take the largest peak in the first quarter of a
+RIR as the direct sound and cut everything before it. Checked against the distance from source to
+microphone, that peak is a later reflection in 21 of the 80 test RIRs (3 to 27 ms late), 21 of 80 for
+validation and 168 of 640 for training; at 48 kHz still in 10 of 80. In a 2D room with fully reflecting walls,
+reflections that arrive together can exceed the direct sound. For those RIRs the methods were given a room whose
+true direct sound had been removed. All methods saw the same data. On the 212 test items whose RIR is right in both
+sets, WPE is further ahead: the model is 0.63 ± 0.23 dB behind at 16 kHz and 0.68 ± 0.24 dB at 48 kHz. So the
+conclusion of milestone 2 holds, but its numbers contain this error and the models were trained with it. It is
+not corrected yet: that needs new training runs.
+
 ## Roadmap
 
 | # | Milestone | Done when | Skills shown |
@@ -993,7 +1072,7 @@ cells with its halo into shared memory.
 | 2 | **Dereverberation of speech.** Random rooms (size, RT60, positions) from the solver, clean speech convolved with the RIRs, a small PyTorch mask-estimation network on STFT frames. Baselines: unprocessed input and a classical method. Metrics: SI-SDR, STOI, ViSQOL. Test on held-out rooms *and* on a measured RIR dataset to show the sim-to-real gap. | a table with all metrics, including the cases where the model fails | speech and audio deep learning in PyTorch, evaluation |
 | 3 | **Neural surrogate as world model.** Predict the next pressure field from the last two, plus room parameters. Report the rollout error against the number of steps. Hybrid variant: the surrogate runs on a coarse grid and the solver corrects it. | **done** (no speed-up; see 3.3) | world models, coupling AI with numerical solvers |
 | 4 | **RL on the surrogate.** An agent places an absorber or picks a microphone position to reduce RT60 or raise the milestone 2 score. Trained on the surrogate, checked on the true solver. | **done** (RL matches a corner rule; see milestone 4) | reinforcement learning |
-| 5 | **Fast kernels.** The stencil in C++ (CPU, multi-threaded) and in CUDA, with a benchmark against numpy and PyTorch and a short analysis of memory bandwidth. | C++ and benchmark **done**; CUDA timed, its GPU test result and 48 kHz pending | C/C++, CUDA, GPU performance |
+| 5 | **Fast kernels.** The stencil in C++ (CPU, multi-threaded) and in CUDA, with a benchmark against numpy and PyTorch and a short analysis of memory bandwidth. | **done**, except that the result of the correctness tests on the GPU is not recorded | C/C++, CUDA, GPU performance |
 | 6 | Write-up with honest limits | README with results and failures | scientific communication |
 
 Suggested order when time is short: 1, 2, 3, 5, 4. Milestone 5 needs a CUDA-capable GPU (Google Colab, Kaggle, a

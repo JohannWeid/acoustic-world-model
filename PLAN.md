@@ -157,8 +157,11 @@ beat it; the surrogate is not cheaper than the solver here, which the README sta
         single memory channel (14 GB/s, triad 16 GB/s, spec 25.6 GB/s).
   - [x] GPU half on a Tesla T4: 243 to 251 GB/s on large grids (spec 320 GB/s), 10 to 11 times faster than
         PyTorch on the same GPU, 480 to 740 times faster than numpy on Colab's CPU (1024 to 4096).
-- [ ] 5.4 Use the fast solver for a 48 kHz run (valid bandwidth about 3.4 kHz), which removes part of the
+- [x] 5.4 Use the fast solver for a 48 kHz run (valid bandwidth about 3.4 kHz), which removes part of the
       milestone 2 limit. State the cost: about 27 times more work than at 16 kHz.
+  - [x] 20 test rooms, 0.86 s per room (numpy at 16 kHz: 1.98 s). WPE stays ahead of the model.
+  - [ ] Milestone 2 takes a later reflection for the direct sound in 26 % of the RIRs. Align by the geometric
+        arrival time, then retrain and re-evaluate 2.1 to 2.3.
 
 Acceptance: a bandwidth-against-grid-size plot and a correctness test that runs in CI.
 

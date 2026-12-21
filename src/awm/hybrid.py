@@ -20,7 +20,6 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
 from .audio import band_limit
-from .fdtd import Room
 from .speech import RirSet
 
 
@@ -80,11 +79,11 @@ def hybrid_rirs(rirs: RirSet, f_cross: float | None = None, seed: int = 0) -> Ri
     (seed, room, i): rooms differ between splits, so no two splits share a noise sequence.
     `f_cross` defaults to the solver's valid bandwidth."""
     if f_cross is None:
-        f_cross = Room(fs=rirs.fs).valid_bandwidth
+        f_cross = rirs.f_solver
     out = np.stack(
         [
             hybrid_rir(h, rt, rirs.fs, f_cross, np.random.default_rng([seed, int(room), i]))
             for i, (h, rt, room) in enumerate(zip(rirs.rirs, rirs.rt60, rirs.room))
         ]
     ).astype(np.float32)
-    return RirSet(rirs=out, rt60=rirs.rt60, room=rirs.room, fs=rirs.fs)
+    return RirSet(rirs=out, rt60=rirs.rt60, room=rirs.room, fs=rirs.fs, bandwidth=rirs.bandwidth)

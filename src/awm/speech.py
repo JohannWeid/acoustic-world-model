@@ -64,6 +64,11 @@ class RirSet:
     rt60: np.ndarray  # (n,) target RT60 of the room in s
     room: np.ndarray  # (n,) room index in the source file
     fs: int
+    bandwidth: float | None = None  # highest frequency the solver covers; None: its valid bandwidth at fs
+
+    @property
+    def f_solver(self) -> float:
+        return Room(fs=self.fs).valid_bandwidth if self.bandwidth is None else self.bandwidth
 
 
 def load_rirs(path, split: str) -> RirSet:
@@ -78,6 +83,7 @@ def load_rirs(path, split: str) -> RirSet:
         rt60=np.repeat(d["meta"][rooms, 2], n_mics),
         room=np.repeat(rooms, n_mics),
         fs=int(d["fs"]),
+        bandwidth=float(d["meta"][rooms[0], 3]),
     )
 
 
@@ -110,7 +116,7 @@ class ReverbSpeechDataset:
         self.n_items = n_items
         self.crop = int(round(crop_s * self.fs))
         self.early_ms = early_ms
-        self.f_hi = Room(fs=self.fs).valid_bandwidth if f_hi == "solver" else f_hi
+        self.f_hi = rirs.f_solver if f_hi == "solver" else f_hi
         self.seed = seed
         self.level = level
         self.epoch = 0

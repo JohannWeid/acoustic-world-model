@@ -9,7 +9,8 @@ convolved with simulated RIRs, target = direct path + first 50 ms. Step 2.3, --f
 not low-passed and the RIRs are hybrid (solver below the crossover, decaying noise above, see
 awm.hybrid); SI-SDR is also reported below and above the crossover. Step 2.4, --measured FILE: the RIRs
 come from a file of measured RIRs (scripts/prepare_measured_rirs.py) instead of the simulation, and are
-used as they are in both modes; --split then only selects the speakers. Prints a markdown table and
+used as they are in both modes; --split then only selects the speakers. Step 5.4: --rirs with the 48 kHz
+file moves the crossover to 3.4 kHz; --band-edges reports SI-SDR in more than two bands. Prints a markdown table and
 writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
 not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
 """
@@ -26,10 +27,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from awm.audio import band_limit, si_sdr  # noqa: E402
 from awm.dereverb import late_reverb_subtraction, wpe  # noqa: E402
-from awm.fdtd import Room  # noqa: E402
 from awm.hybrid import hybrid_rirs  # noqa: E402
 from awm.measured import load_measured  # noqa: E402
 from awm.metrics import stoi  # noqa: E402
+from awm.process import no_power_throttling  # noqa: E402
 from awm.speech import ReverbSpeechDataset, list_librispeech, load_rirs, split_by_speaker  # noqa: E402
 
 RT60_BINS = [(0.0, 0.4), (0.4, 0.7), (0.7, 10.0)]
@@ -54,15 +55,17 @@ def main():
     ap.add_argument("--model", type=Path, nargs="*", default=[], help="checkpoints from train_dereverb.py")
     ap.add_argument("--full-band", action="store_true", help="step 2.3: hybrid RIRs, speech not low-passed")
     ap.add_argument("--measured", type=Path, default=None, help="step 2.4: measured RIRs instead of simulated ones")
+    ap.add_argument("--band-edges", type=float, nargs="*", default=[], help="Hz; SI-SDR per band between them")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
+    no_power_throttling()
 
     rir_names = None
     if args.measured:
         rirs, rir_names, places = load_measured(args.measured)
     else:
         rirs = load_rirs(args.rirs, args.split)
-    f_solver = Room(fs=rirs.fs).valid_bandwidth
+    f_solver = rirs.f_solver
     if args.full_band and not args.measured:
         rirs = hybrid_rirs(rirs, f_cross=f_solver)
     utterances = split_by_speaker(list_librispeech(args.speech))[args.split]
@@ -90,6 +93,12 @@ def main():
         print(f"{path}: {n_parameters(net)} parameters")
         methods[f"CRN mask ({path.stem})"] = lambda x, d, net=net: enhance_numpy(net, x)
 
+    def bands(x):
+        lows = [band_limit(x, fs, f) for f in args.band_edges] + [x]
+        return [lows[0]] + [b - a for a, b in zip(lows, lows[1:])]
+
+    band_keys = tuple(f"si_sdr_band_{k}" for k in range(len(args.band_edges) + 1)) if args.band_edges else ()
+    keys += band_keys
     rows, seconds = [], {m: 0.0 for m in methods}
     t0 = time.time()
     for i in range(len(ds)):
@@ -98,6 +107,7 @@ def main():
         if args.full_band:
             y_low = band_limit(y, fs, f_solver)
             y_high = y - y_low
+        y_bands = bands(y) if band_keys else []
         for name, method in methods.items():
             t = time.perf_counter()
             est = method(x, d)
@@ -114,6 +124,8 @@ def main():
                 est_low = band_limit(est, fs, f_solver)
                 rows[-1]["si_sdr_low"] = si_sdr(est_low, y_low)
                 rows[-1]["si_sdr_high"] = si_sdr(est - est_low, y_high)
+            if band_keys:
+                rows[-1].update({k: si_sdr(e, r) for k, e, r in zip(band_keys, bands(est), y_bands)})
         if (i + 1) % 50 == 0:
             print(f"{i + 1}/{len(ds)} items, {time.time() - t0:.0f} s", flush=True)
 
@@ -150,6 +162,12 @@ def main():
                 f"  {name}: below {s['si_sdr_low'][0]:.2f} ({s['si_sdr_low_gain'][0]:+.2f} +- {s['si_sdr_low_gain'][1]:.2f}), "
                 f"above {s['si_sdr_high'][0]:.2f} ({s['si_sdr_high_gain'][0]:+.2f} +- {s['si_sdr_high_gain'][1]:.2f})"
             )
+    if band_keys:
+        edges = [0, *args.band_edges, fs / 2]
+        print("\nSI-SDR [dB] in " + ", ".join(f"{lo:.0f}-{hi:.0f}" for lo, hi in zip(edges, edges[1:])) + " Hz (gain):")
+        for name, s in summary.items():
+            print(f"  {name}: " + ", ".join(f"{s[k][0]:.2f} ({s[k + '_gain'][0]:+.2f} +- {s[k + '_gain'][1]:.2f})"
+                                               for k in band_keys))
     print("\nSI-SDR [dB] by RT60: " + ", ".join(f"{lo}-{hi} s" for lo, hi in RT60_BINS))
     for name, s in summary.items():
         print(f"  {name}: " + ", ".join(f"{v:.2f}" for v in s["si_sdr_by_rt60"].values()))
