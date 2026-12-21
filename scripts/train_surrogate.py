@@ -1,0 +1,117 @@
+"""Train the one-step surrogate of the solver (milestone 3.1).
+
+    python scripts/train_surrogate.py --steps 4000 --out runs/step_3_1.pt --log results/train_3_1.json
+
+Data come from `awm.worlds.FieldStream`: random 64 x 64 worlds (rigid walls, obstacles, damping
+patches), states at random ages, fresh at every step and generated in worker processes. Loss: mean
+squared error of the update (the part of the step beyond 2 p[n] - p[n-1]) in units of the field's RMS,
+over air cells. Validation: a fixed stream with another seed; the score is the relative error of the
+update, ||predicted - true|| / ||true||, where 1 is what carrying the field on without propagation gives.
+"""
+import argparse
+import json
+import platform
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from awm.surrogate import StepCNN, StepConfig, inputs, save_step_model, target_update  # noqa: E402
+from awm.worlds import FieldStream  # noqa: E402
+
+
+class StreamData(torch.utils.data.IterableDataset):
+    def __init__(self, batch, seed):
+        self.batch, self.seed = batch, seed
+
+    def __iter__(self):
+        info = torch.utils.data.get_worker_info()
+        stream = FieldStream(self.batch, seed=self.seed + (info.id if info else 0) * 7919)
+        while True:
+            yield {k: torch.from_numpy(v) for k, v in stream.next().items()}
+
+
+def relative_update_error(model, batches) -> float:
+    num = den = 0.0
+    with torch.no_grad():
+        for b in batches:
+            x, scale = inputs(b["p_prev"], b["p"], b["s"], b["air"])
+            y = target_update(b["p_prev"], b["p"], b["p_next"], scale)
+            num += float(((model(x) - y) * b["air"]).pow(2).sum())
+            den += float((y * b["air"]).pow(2).sum())
+    return (num / den) ** 0.5
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--steps", type=int, default=4000)
+    ap.add_argument("--batch", type=int, default=32)
+    ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--channels", type=int, default=32)
+    ap.add_argument("--layers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--val-batches", type=int, default=20)
+    ap.add_argument("--val-every", type=int, default=250)
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--out", type=Path, default=Path("runs/step_3_1.pt"))
+    ap.add_argument("--log", type=Path, default=None)
+    args = ap.parse_args()
+
+    torch.manual_seed(args.seed)
+    if args.threads:
+        torch.set_num_threads(args.threads)
+    dev = torch.device(args.device)
+    model = StepCNN(StepConfig(args.channels, args.layers)).to(dev)
+    opt = torch.optim.Adam(model.parameters(), lr=args.lr)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.lr, total_steps=args.steps, pct_start=0.05)
+    val_stream = FieldStream(args.batch, seed=10_000)
+    val = [{k: torch.from_numpy(v).to(dev) for k, v in val_stream.next().items()} for _ in range(args.val_batches)]
+    loader = torch.utils.data.DataLoader(
+        StreamData(args.batch, args.seed * 100), batch_size=None, num_workers=args.workers,
+        persistent_workers=args.workers > 0,
+    )
+    n_params = sum(p.numel() for p in model.parameters())
+    print(f"{n_params} parameters, {torch.get_num_threads()} threads, {args.workers} data workers", flush=True)
+    history, best, t0 = [], float("inf"), time.time()
+    model.train()
+    for k, b in enumerate(loader, start=1):
+        b = {key: v.to(dev) for key, v in b.items()}
+        x, scale = inputs(b["p_prev"], b["p"], b["s"], b["air"])
+        y = target_update(b["p_prev"], b["p"], b["p_next"], scale)
+        loss = ((model(x) - y) * b["air"]).pow(2).mean()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        sched.step()
+        if k % args.val_every == 0 or k == args.steps:
+            model.eval()
+            err = relative_update_error(model, val)
+            model.train()
+            saved = err < best
+            if saved:
+                best = err
+                save_step_model(model, args.out, {"step": k, "val_relative_update_error": err})
+            history.append({"step": k, "train_loss": float(loss.detach()), "val_relative_update_error": err,
+                            "minutes": (time.time() - t0) / 60})
+            print(f"step {k}: loss {float(loss.detach()):.2e}, val relative update error {err:.4f}, "
+                  f"{(time.time() - t0) / 60:.1f} min{' (saved)' if saved else ''}", flush=True)
+        if k == args.steps:
+            break
+
+    if args.log:
+        args.log.parent.mkdir(parents=True, exist_ok=True)
+        meta = {key: str(v) if isinstance(v, Path) else v for key, v in vars(args).items()}
+        env = {"python": platform.python_version(), "cpu": platform.processor(), "torch": torch.__version__,
+               "threads": torch.get_num_threads()}
+        args.log.write_text(json.dumps({"args": meta, "env": env, "parameters": n_params,
+                                        "best_val_relative_update_error": best, "history": history}, indent=1))
+        print(f"wrote {args.log}")
+
+
+if __name__ == "__main__":
+    main()

@@ -96,17 +96,20 @@ def laplacian(p: np.ndarray, air: np.ndarray | None = None, wall: str = "soft") 
     """5-point Laplacian (times dx^2). Without `air` and with soft walls it is the plain stencil on the
     interior. With `air` (float or bool mask, 0 = solid), a cell sums (p_nb - p) over its air
     neighbours only, which makes solid cells and, with rigid walls, the space outside the grid
-    sound-hard. Solid cells get 0."""
+    sound-hard. Solid cells get 0. Works on a batch too: the last two axes are the grid."""
     if air is None and wall == "soft":
         lap = np.zeros_like(p)
-        lap[1:-1, 1:-1] = p[2:, 1:-1] + p[:-2, 1:-1] + p[1:-1, 2:] + p[1:-1, :-2] - 4.0 * p[1:-1, 1:-1]
+        lap[..., 1:-1, 1:-1] = (
+            p[..., 2:, 1:-1] + p[..., :-2, 1:-1] + p[..., 1:-1, 2:] + p[..., 1:-1, :-2] - 4.0 * p[..., 1:-1, 1:-1]
+        )
         return lap
     a = np.ones_like(p) if air is None else np.asarray(air, dtype=p.dtype)
+    a = np.broadcast_to(a, p.shape)
     lap = np.zeros_like(p)
-    lap[1:, :] += a[:-1, :] * (p[:-1, :] - p[1:, :])
-    lap[:-1, :] += a[1:, :] * (p[1:, :] - p[:-1, :])
-    lap[:, 1:] += a[:, :-1] * (p[:, :-1] - p[:, 1:])
-    lap[:, :-1] += a[:, 1:] * (p[:, 1:] - p[:, :-1])
+    lap[..., 1:, :] += a[..., :-1, :] * (p[..., :-1, :] - p[..., 1:, :])
+    lap[..., :-1, :] += a[..., 1:, :] * (p[..., 1:, :] - p[..., :-1, :])
+    lap[..., :, 1:] += a[..., :, :-1] * (p[..., :, :-1] - p[..., :, 1:])
+    lap[..., :, :-1] += a[..., :, 1:] * (p[..., :, 1:] - p[..., :, :-1])
     return lap * a
 
 
@@ -114,7 +117,7 @@ def step(p, p_prev, s, lam2: float, air: np.ndarray | None = None, wall: str = "
     """One leapfrog step: p[n+1] from p[n] and p[n-1]. `s` is a scalar or a damping map."""
     p_next = (2.0 * p - (1.0 - s) * p_prev + lam2 * laplacian(p, air, wall)) / (1.0 + s)
     if wall == "soft":
-        p_next[0, :] = p_next[-1, :] = p_next[:, 0] = p_next[:, -1] = 0.0
+        p_next[..., 0, :] = p_next[..., -1, :] = p_next[..., :, 0] = p_next[..., :, -1] = 0.0
     if air is not None:
         p_next = p_next * air
     return p_next
