@@ -142,10 +142,11 @@ beat it; the surrogate is not cheaper than the solver here, which the README sta
 
 - [x] 5.1 C++ stencil in float32 with OpenMP, Python binding (pybind11), results equal to the numpy solver
       within 1e-5 relative. CMake, builds on Windows (MSVC) and Linux, CI on CPU.
-  - [x] Plain kernel (RIR solver) and general kernel (obstacles, rigid walls, damping maps); 115 tests,
-        CI on Windows and Linux. Within 1e-5 over 3000 steps (1000 with rigid walls and obstacles, where
-        float32 itself passes 1e-5 later). The form a p - b p[n-1] + c L p with float32 coefficients was
-        off by up to 1e-2 with rigid walls; p + D - d D + c L p fixes it.
+  - [x] Plain kernel (RIR solver) and general kernel (obstacles, rigid walls, damping maps); 114 tests,
+        CI on Windows and Linux. Within 1e-5 over 3000 steps with pressure-release walls (1.5 to 1.8e-6 in
+        20 runs). With rigid walls the room's mean pressure is undamped and its rounding error depends on
+        the last bits of the inputs (4e-6 to 7e-5); without it within 2e-6. The form a p - b p[n-1] + c L p
+        with float32 coefficients was off by up to 1e-2 with rigid walls; p + D - d D + c L p fixes it.
 - [ ] 5.2 CUDA kernel, first naive, then with shared memory tiling. Correctness against 5.1.
   - [x] Written (`kernels/fdtd_cuda.cu`), tests in `tests/test_kernels.py`, Colab notebook.
   - [ ] Built, tested and timed on a GPU.

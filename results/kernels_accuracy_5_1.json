@@ -1,40 +1,664 @@
 {
- "rows": [
+ "steps": 3000,
+ "nudges": 20,
+ "rt60_step": 1e-07,
+ "cases": [
   {
    "wall": "soft",
    "obstacles": false,
    "steps": 3000,
-   "kernel": 1.5785825950874996e-06,
-   "numpy_float32_solver": 9.756256188580869e-06,
-   "numpy_float32_abc": 9.823555471381343e-05,
-   "numpy_float32_dc": 1.481493083470831e-06
+   "summary": {
+    "kernel": {
+     "min": 1.4528738149503218e-06,
+     "median": 1.6010448453282663e-06,
+     "max": 1.7836001667852903e-06
+    },
+    "kernel_without_mean": {
+     "min": 1.5260319322028444e-06,
+     "median": 1.682429521263003e-06,
+     "max": 1.8749469692824868e-06
+    },
+    "numpy_float32_solver": {
+     "min": 8.525424686166085e-06,
+     "median": 9.140282213991128e-06,
+     "max": 9.756256185703212e-06
+    },
+    "numpy_float32_solver_without_mean": {
+     "min": 8.501906703781645e-06,
+     "median": 9.111348370751442e-06,
+     "max": 9.72203180594044e-06
+    },
+    "numpy_float32_abc": {
+     "min": 9.818701737280857e-05,
+     "median": 9.820931409484378e-05,
+     "max": 9.823555473343373e-05
+    },
+    "numpy_float32_abc_without_mean": {
+     "min": 8.611236798885634e-05,
+     "median": 8.613738976208539e-05,
+     "max": 8.616684323683248e-05
+    }
+   },
+   "runs": [
+    {
+     "rt60": 0.3,
+     "kernel": 1.5785825867663467e-06,
+     "kernel_without_mean": 1.6773820504739845e-06,
+     "numpy_float32_solver": 9.756256185703212e-06,
+     "numpy_float32_solver_without_mean": 9.72203180594044e-06,
+     "numpy_float32_abc": 9.823555473343373e-05,
+     "numpy_float32_abc_without_mean": 8.616684323683248e-05
+    },
+    {
+     "rt60": 0.30000003000000003,
+     "kernel": 1.5732998747239328e-06,
+     "kernel_without_mean": 1.6684383168182277e-06,
+     "numpy_float32_solver": 9.691370277202152e-06,
+     "numpy_float32_solver_without_mean": 9.6576975354019e-06,
+     "numpy_float32_abc": 9.823260586949253e-05,
+     "numpy_float32_abc_without_mean": 8.616353310934146e-05
+    },
+    {
+     "rt60": 0.30000005999999996,
+     "kernel": 1.658494049174988e-06,
+     "kernel_without_mean": 1.699657377235201e-06,
+     "numpy_float32_solver": 9.626494717350045e-06,
+     "numpy_float32_solver_without_mean": 9.593374788041889e-06,
+     "numpy_float32_abc": 9.822970079217021e-05,
+     "numpy_float32_abc_without_mean": 8.616027217511864e-05
+    },
+    {
+     "rt60": 0.30000009,
+     "kernel": 1.7836001667852903e-06,
+     "kernel_without_mean": 1.8749469692824868e-06,
+     "numpy_float32_solver": 9.561629741005823e-06,
+     "numpy_float32_solver_without_mean": 9.529063820461643e-06,
+     "numpy_float32_abc": 9.822683968811017e-05,
+     "numpy_float32_abc_without_mean": 8.615706059996145e-05
+    },
+    {
+     "rt60": 0.30000012,
+     "kernel": 1.6825108944438793e-06,
+     "kernel_without_mean": 1.7964677328992645e-06,
+     "numpy_float32_solver": 9.496775572202711e-06,
+     "numpy_float32_solver_without_mean": 9.464764881875867e-06,
+     "numpy_float32_abc": 9.822402183310341e-05,
+     "numpy_float32_abc_without_mean": 8.61538977515728e-05
+    },
+    {
+     "rt60": 0.30000015,
+     "kernel": 1.4528738149503218e-06,
+     "kernel_without_mean": 1.5260319322028444e-06,
+     "numpy_float32_solver": 9.431932370770752e-06,
+     "numpy_float32_solver_without_mean": 9.400478153945108e-06,
+     "numpy_float32_abc": 9.822124831996509e-05,
+     "numpy_float32_abc_without_mean": 8.61507845898024e-05
+    },
+    {
+     "rt60": 0.30000017999999995,
+     "kernel": 1.490144564718486e-06,
+     "kernel_without_mean": 1.5810871673801606e-06,
+     "numpy_float32_solver": 9.367100472754498e-06,
+     "numpy_float32_solver_without_mean": 9.336203998128455e-06,
+     "numpy_float32_abc": 9.821851842929083e-05,
+     "numpy_float32_abc_without_mean": 8.61477204866607e-05
+    },
+    {
+     "rt60": 0.30000021,
+     "kernel": 1.5948250024121222e-06,
+     "kernel_without_mean": 1.6333892780128778e-06,
+     "numpy_float32_solver": 9.302280014441689e-06,
+     "numpy_float32_solver_without_mean": 9.27194257621671e-06,
+     "numpy_float32_abc": 9.821583216125536e-05,
+     "numpy_float32_abc_without_mean": 8.614470544337289e-05
+    },
+    {
+     "rt60": 0.30000024,
+     "kernel": 1.6230106722390491e-06,
+     "kernel_without_mean": 1.7065296733794437e-06,
+     "numpy_float32_solver": 9.237471227940198e-06,
+     "numpy_float32_solver_without_mean": 9.207694145130768e-06,
+     "numpy_float32_abc": 9.821319024541993e-05,
+     "numpy_float32_abc_without_mean": 8.614174010177716e-05
+    },
+    {
+     "rt60": 0.30000027,
+     "kernel": 1.6197943040846724e-06,
+     "kernel_without_mean": 1.6810711661364594e-06,
+     "numpy_float32_solver": 9.172674501351597e-06,
+     "numpy_float32_solver_without_mean": 9.143459120673539e-06,
+     "numpy_float32_abc": 9.821059141991816e-05,
+     "numpy_float32_abc_without_mean": 8.613882335868807e-05
+    },
+    {
+     "rt60": 0.30000029999999994,
+     "kernel": 1.6073066027636096e-06,
+     "kernel_without_mean": 1.7044515708679278e-06,
+     "numpy_float32_solver": 9.107889926630659e-06,
+     "numpy_float32_solver_without_mean": 9.079237620829345e-06,
+     "numpy_float32_abc": 9.82080367697694e-05,
+     "numpy_float32_abc_without_mean": 8.613595616548273e-05
+    },
+    {
+     "rt60": 0.30000033,
+     "kernel": 1.5599202892263711e-06,
+     "kernel_without_mean": 1.6387452257979547e-06,
+     "numpy_float32_solver": 9.043117843935046e-06,
+     "numpy_float32_solver_without_mean": 9.015030013618077e-06,
+     "numpy_float32_abc": 9.820552612140728e-05,
+     "numpy_float32_abc_without_mean": 8.613313837290823e-05
+    },
+    {
+     "rt60": 0.30000036,
+     "kernel": 1.5810300311828007e-06,
+     "kernel_without_mean": 1.6837878763895462e-06,
+     "numpy_float32_solver": 8.978358500251625e-06,
+     "numpy_float32_solver_without_mean": 8.950836575218866e-06,
+     "numpy_float32_abc": 9.820305929713602e-05,
+     "numpy_float32_abc_without_mean": 8.613036982755293e-05
+    },
+    {
+     "rt60": 0.30000039,
+     "kernel": 1.5824193739412475e-06,
+     "kernel_without_mean": 1.6687486728704188e-06,
+     "numpy_float32_solver": 8.91361222773295e-06,
+     "numpy_float32_solver_without_mean": 8.886657667686397e-06,
+     "numpy_float32_abc": 9.820063593436023e-05,
+     "numpy_float32_abc_without_mean": 8.612765021235122e-05
+    },
+    {
+     "rt60": 0.30000042,
+     "kernel": 1.6367222240286889e-06,
+     "kernel_without_mean": 1.7115659825935235e-06,
+     "numpy_float32_solver": 8.848879258026988e-06,
+     "numpy_float32_solver_without_mean": 8.822493552025304e-06,
+     "numpy_float32_abc": 9.819825640131242e-05,
+     "numpy_float32_abc_without_mean": 8.6124979853103e-05
+    },
+    {
+     "rt60": 0.30000045,
+     "kernel": 1.6700815941787244e-06,
+     "kernel_without_mean": 1.7836981255645617e-06,
+     "numpy_float32_solver": 8.78415985286044e-06,
+     "numpy_float32_solver_without_mean": 8.758344520553831e-06,
+     "numpy_float32_abc": 9.819592124502826e-05,
+     "numpy_float32_abc_without_mean": 8.612235922967879e-05
+    },
+    {
+     "rt60": 0.30000048,
+     "kernel": 1.5463616532630815e-06,
+     "kernel_without_mean": 1.6334923728543329e-06,
+     "numpy_float32_solver": 8.719454400813935e-06,
+     "numpy_float32_solver_without_mean": 8.694210994763794e-06,
+     "numpy_float32_abc": 9.81936295621383e-05,
+     "numpy_float32_abc_without_mean": 8.611978755312956e-05
+    },
+    {
+     "rt60": 0.30000051,
+     "kernel": 1.6072646882444102e-06,
+     "kernel_without_mean": 1.6851124415962615e-06,
+     "numpy_float32_solver": 8.654763160918387e-06,
+     "numpy_float32_solver_without_mean": 8.630093266181757e-06,
+     "numpy_float32_abc": 9.819138171676537e-05,
+     "numpy_float32_abc_without_mean": 8.61172651438685e-05
+    },
+    {
+     "rt60": 0.30000054,
+     "kernel": 1.4812641625199932e-06,
+     "kernel_without_mean": 1.5616906056834553e-06,
+     "numpy_float32_solver": 8.590086452603628e-06,
+     "numpy_float32_solver_without_mean": 8.565991687601297e-06,
+     "numpy_float32_abc": 9.818917771346305e-05,
+     "numpy_float32_abc_without_mean": 8.611479200754473e-05
+    },
+    {
+     "rt60": 0.30000056999999997,
+     "kernel": 1.7695313330129594e-06,
+     "kernel_without_mean": 1.795117869012118e-06,
+     "numpy_float32_solver": 8.525424686166085e-06,
+     "numpy_float32_solver_without_mean": 8.501906703781645e-06,
+     "numpy_float32_abc": 9.818701737280857e-05,
+     "numpy_float32_abc_without_mean": 8.611236798885634e-05
+    }
+   ]
   },
   {
    "wall": "rigid",
    "obstacles": false,
    "steps": 3000,
-   "kernel": 6.830101707940559e-06,
-   "numpy_float32_solver": 1.7202314759754813e-05,
-   "numpy_float32_abc": 0.010245359205625613,
-   "numpy_float32_dc": 6.830101707940559e-06
-  },
-  {
-   "wall": "rigid",
-   "obstacles": true,
-   "steps": 1000,
-   "kernel": 6.672720140661381e-06,
-   "numpy_float32_solver": 1.1963693775371545e-05,
-   "numpy_float32_abc": 0.0031696733727230686,
-   "numpy_float32_dc": 6.672720140661381e-06
+   "summary": {
+    "kernel": {
+     "min": 4.150053350314234e-06,
+     "median": 1.581303648965433e-05,
+     "max": 4.6934529349658076e-05
+    },
+    "kernel_without_mean": {
+     "min": 1.5578548858848325e-06,
+     "median": 1.6928159218130891e-06,
+     "max": 1.8133877118788616e-06
+    },
+    "numpy_float32_solver": {
+     "min": 1.6667999368629922e-05,
+     "median": 1.6923237137857182e-05,
+     "max": 1.7202314759754813e-05
+    },
+    "numpy_float32_solver_without_mean": {
+     "min": 9.365563025458486e-06,
+     "median": 1.0056032267150516e-05,
+     "max": 1.074713546743895e-05
+    },
+    "numpy_float32_abc": {
+     "min": 0.010245359205625613,
+     "median": 0.010245469286861661,
+     "max": 0.01024557945182637
+    },
+    "numpy_float32_abc_without_mean": {
+     "min": 0.00012609085783484022,
+     "median": 0.0001261107350548523,
+     "max": 0.00012613443280921658
+    }
+   },
+   "runs": [
+    {
+     "rt60": 0.3,
+     "kernel": 6.830101707940559e-06,
+     "kernel_without_mean": 1.579786964251323e-06,
+     "numpy_float32_solver": 1.7202314759754813e-05,
+     "numpy_float32_solver_without_mean": 1.074713546743895e-05,
+     "numpy_float32_abc": 0.010245359205625613,
+     "numpy_float32_abc_without_mean": 0.00012613443280921658
+    },
+    {
+     "rt60": 0.30000003000000003,
+     "kernel": 1.618188187859041e-05,
+     "kernel_without_mean": 1.6994844805357312e-06,
+     "numpy_float32_solver": 1.7171845919214646e-05,
+     "numpy_float32_solver_without_mean": 1.067436139882884e-05,
+     "numpy_float32_abc": 0.010245370793002691,
+     "numpy_float32_abc_without_mean": 0.00012613175744363386
+    },
+    {
+     "rt60": 0.30000005999999996,
+     "kernel": 2.278442105149012e-05,
+     "kernel_without_mean": 1.6947228209517381e-06,
+     "numpy_float32_solver": 1.7141630315081932e-05,
+     "numpy_float32_solver_without_mean": 1.0601593179419765e-05,
+     "numpy_float32_abc": 0.010245382380896255,
+     "numpy_float32_abc_without_mean": 0.00012612912450198302
+    },
+    {
+     "rt60": 0.30000009,
+     "kernel": 1.5052226121098836e-05,
+     "kernel_without_mean": 1.6648995502417934e-06,
+     "numpy_float32_solver": 1.711168521414263e-05,
+     "numpy_float32_solver_without_mean": 1.0528830962491319e-05,
+     "numpy_float32_abc": 0.01024539398869329,
+     "numpy_float32_abc_without_mean": 0.0001261265342227331
+    },
+    {
+     "rt60": 0.30000012,
+     "kernel": 1.544419110071825e-05,
+     "kernel_without_mean": 1.638859373671542e-06,
+     "numpy_float32_solver": 1.7081948354906396e-05,
+     "numpy_float32_solver_without_mean": 1.0456074858673867e-05,
+     "numpy_float32_abc": 0.0102454055389467,
+     "numpy_float32_abc_without_mean": 0.00012612398567092155
+    },
+    {
+     "rt60": 0.30000015,
+     "kernel": 1.745135604260802e-05,
+     "kernel_without_mean": 1.5578548858848325e-06,
+     "numpy_float32_solver": 1.7052516330849795e-05,
+     "numpy_float32_solver_without_mean": 1.0383324960884433e-05,
+     "numpy_float32_abc": 0.010245417147607834,
+     "numpy_float32_abc_without_mean": 0.00012612148025129217
+    },
+    {
+     "rt60": 0.30000017999999995,
+     "kernel": 2.5601597345226476e-05,
+     "kernel_without_mean": 1.648784010529926e-06,
+     "numpy_float32_solver": 1.7023327071179896e-05,
+     "numpy_float32_solver_without_mean": 1.031058149915276e-05,
+     "numpy_float32_abc": 0.010245428737500797,
+     "numpy_float32_abc_without_mean": 0.0001261190170356479
+    },
+    {
+     "rt60": 0.30000021,
+     "kernel": 1.112051650930242e-05,
+     "kernel_without_mean": 1.5579910690099302e-06,
+     "numpy_float32_solver": 1.699438175923878e-05,
+     "numpy_float32_solver_without_mean": 1.023784449679439e-05,
+     "numpy_float32_abc": 0.010245440308663522,
+     "numpy_float32_abc_without_mean": 0.00012611659602169766
+    },
+    {
+     "rt60": 0.30000024,
+     "kernel": 1.0540663856898643e-05,
+     "kernel_without_mean": 1.6133747027446027e-06,
+     "numpy_float32_solver": 1.6965745731379437e-05,
+     "numpy_float32_solver_without_mean": 1.016511410751392e-05,
+     "numpy_float32_abc": 0.010245451938237107,
+     "numpy_float32_abc_without_mean": 0.00012611421814832482
+    },
+    {
+     "rt60": 0.30000027,
+     "kernel": 1.3475586382766847e-05,
+     "kernel_without_mean": 1.673055298847802e-06,
+     "numpy_float32_solver": 1.6937307958667404e-05,
+     "numpy_float32_solver_without_mean": 1.0092390589918793e-05,
+     "numpy_float32_abc": 0.01024546349087936,
+     "numpy_float32_abc_without_mean": 0.0001261118817822271
+    },
+    {
+     "rt60": 0.30000029999999994,
+     "kernel": 2.523628555902567e-05,
+     "kernel_without_mean": 1.7761162679472141e-06,
+     "numpy_float32_solver": 1.6909166317046957e-05,
+     "numpy_float32_solver_without_mean": 1.0019673944382242e-05,
+     "numpy_float32_abc": 0.010245475082843963,
+     "numpy_float32_abc_without_mean": 0.00012610958832747746
+    },
+    {
+     "rt60": 0.30000033,
+     "kernel": 4.150053350314234e-06,
+     "kernel_without_mean": 1.6909090226744401e-06,
+     "numpy_float32_solver": 1.6881306047345842e-05,
+     "numpy_float32_solver_without_mean": 9.946964404332468e-06,
+     "numpy_float32_abc": 0.010245486694590036,
+     "numpy_float32_abc_without_mean": 0.00012610733755481359
+    },
+    {
+     "rt60": 0.30000036,
+     "kernel": 4.6934529349658076e-05,
+     "kernel_without_mean": 1.7721786003100886e-06,
+     "numpy_float32_solver": 1.6853712456392845e-05,
+     "numpy_float32_solver_without_mean": 9.874262093881543e-06,
+     "numpy_float32_abc": 0.010245498306925163,
+     "numpy_float32_abc_without_mean": 0.00012610512923020488
+    },
+    {
+     "rt60": 0.30000039,
+     "kernel": 1.1863346551927696e-05,
+     "kernel_without_mean": 1.653164044722011e-06,
+     "numpy_float32_solver": 1.682635412909324e-05,
+     "numpy_float32_solver_without_mean": 9.801567222384615e-06,
+     "numpy_float32_abc": 0.010245509880934776,
+     "numpy_float32_abc_without_mean": 0.00012610296288842715
+    },
+    {
+     "rt60": 0.30000042,
+     "kernel": 1.7123022065453985e-05,
+     "kernel_without_mean": 1.740587265783958e-06,
+     "numpy_float32_solver": 1.6799264887377315e-05,
+     "numpy_float32_solver_without_mean": 9.728879907440708e-06,
+     "numpy_float32_abc": 0.01024552145547396,
+     "numpy_float32_abc_without_mean": 0.0001261008390001004
+    },
+    {
+     "rt60": 0.30000045,
+     "kernel": 2.57011874398983e-05,
+     "kernel_without_mean": 1.7746500610928335e-06,
+     "numpy_float32_solver": 1.6772495044059495e-05,
+     "numpy_float32_solver_without_mean": 9.656200302076451e-06,
+     "numpy_float32_abc": 0.010245533088492057,
+     "numpy_float32_abc_without_mean": 0.00012609875826856154
+    },
+    {
+     "rt60": 0.30000048,
+     "kernel": 6.590835898168828e-06,
+     "kernel_without_mean": 1.765948202267893e-06,
+     "numpy_float32_solver": 1.674596446980622e-05,
+     "numpy_float32_solver_without_mean": 9.583528648471611e-06,
+     "numpy_float32_abc": 0.010245544683492432,
+     "numpy_float32_abc_without_mean": 0.00012609671952786223
+    },
+    {
+     "rt60": 0.30000051,
+     "kernel": 1.0982023142115376e-05,
+     "kernel_without_mean": 1.8133877118788616e-06,
+     "numpy_float32_solver": 1.6719706910346202e-05,
+     "numpy_float32_solver_without_mean": 9.510865078913938e-06,
+     "numpy_float32_abc": 0.010245556278965402,
+     "numpy_float32_abc_without_mean": 0.0001260947232462601
+    },
+    {
+     "rt60": 0.30000054,
+     "kernel": 2.4070256174124236e-05,
+     "kernel_without_mean": 1.720139216540424e-06,
+     "numpy_float32_solver": 1.6693723598066517e-05,
+     "numpy_float32_solver_without_mean": 9.438209780329811e-06,
+     "numpy_float32_abc": 0.010245567874845426,
+     "numpy_float32_abc_without_mean": 0.00012609276942458376
+    },
+    {
+     "rt60": 0.30000056999999997,
+     "kernel": 3.30628999674523e-05,
+     "kernel_without_mean": 1.7986086326565691e-06,
+     "numpy_float32_solver": 1.6667999368629922e-05,
+     "numpy_float32_solver_without_mean": 9.365563025458486e-06,
+     "numpy_float32_abc": 0.01024557945182637,
+     "numpy_float32_abc_without_mean": 0.00012609085783484022
+    }
+   ]
   },
   {
    "wall": "rigid",
    "obstacles": true,
    "steps": 3000,
-   "kernel": 1.487586571916309e-05,
-   "numpy_float32_solver": 1.5606552860648063e-05,
-   "numpy_float32_abc": 0.00924907004654465,
-   "numpy_float32_dc": 1.487586571916309e-05
+   "summary": {
+    "kernel": {
+     "min": 3.9066336592999016e-06,
+     "median": 2.315507129342802e-05,
+     "max": 7.17328428509545e-05
+    },
+    "kernel_without_mean": {
+     "min": 1.7214682439586332e-06,
+     "median": 1.8489044677483451e-06,
+     "max": 1.9754164652670425e-06
+    },
+    "numpy_float32_solver": {
+     "min": 1.452605392378932e-05,
+     "median": 1.5060864072371721e-05,
+     "max": 1.5606552860648063e-05
+    },
+    "numpy_float32_solver_without_mean": {
+     "min": 9.207443357058875e-06,
+     "median": 9.87703874443225e-06,
+     "max": 1.0547681658349533e-05
+    },
+    "numpy_float32_abc": {
+     "min": 0.00924907004654465,
+     "median": 0.009249169163203117,
+     "max": 0.009249268362807494
+    },
+    "numpy_float32_abc_without_mean": {
+     "min": 0.00014490459217783791,
+     "median": 0.00014492118502695958,
+     "max": 0.00014494093751140727
+    }
+   },
+   "runs": [
+    {
+     "rt60": 0.3,
+     "kernel": 1.487586571916309e-05,
+     "kernel_without_mean": 1.7214682439586332e-06,
+     "numpy_float32_solver": 1.5606552860648063e-05,
+     "numpy_float32_solver_without_mean": 1.0547681658349533e-05,
+     "numpy_float32_abc": 0.00924907004654465,
+     "numpy_float32_abc_without_mean": 0.00014494093751140727
+    },
+    {
+     "rt60": 0.30000003000000003,
+     "kernel": 2.6447158697955997e-05,
+     "kernel_without_mean": 1.8833530909835708e-06,
+     "numpy_float32_solver": 1.5548628357354373e-05,
+     "numpy_float32_solver_without_mean": 1.0477044039765058e-05,
+     "numpy_float32_abc": 0.009249080479372354,
+     "numpy_float32_abc_without_mean": 0.0001449387087256927
+    },
+    {
+     "rt60": 0.30000005999999996,
+     "kernel": 7.17328428509545e-05,
+     "kernel_without_mean": 1.8831938468096245e-06,
+     "numpy_float32_solver": 1.5490813773109824e-05,
+     "numpy_float32_solver_without_mean": 1.0406416116434544e-05,
+     "numpy_float32_abc": 0.009249090912795542,
+     "numpy_float32_abc_without_mean": 0.00014493651502745173
+    },
+    {
+     "rt60": 0.30000009,
+     "kernel": 2.682078254641952e-05,
+     "kernel_without_mean": 1.7217856700095049e-06,
+     "numpy_float32_solver": 1.5433098836024766e-05,
+     "numpy_float32_solver_without_mean": 1.0335798116957659e-05,
+     "numpy_float32_abc": 0.009249101364148922,
+     "numpy_float32_abc_without_mean": 0.00014493435668985353
+    },
+    {
+     "rt60": 0.30000012,
+     "kernel": 1.563464225363879e-05,
+     "kernel_without_mean": 1.875250851413195e-06,
+     "numpy_float32_solver": 1.5375531138940695e-05,
+     "numpy_float32_solver_without_mean": 1.0265190236187843e-05,
+     "numpy_float32_abc": 0.00924911176380826,
+     "numpy_float32_abc_without_mean": 0.00014493223263788453
+    },
+    {
+     "rt60": 0.30000015,
+     "kernel": 1.076592039009938e-05,
+     "kernel_without_mean": 1.8356093119976444e-06,
+     "numpy_float32_solver": 1.5318042276197613e-05,
+     "numpy_float32_solver_without_mean": 1.0194592643608272e-05,
+     "numpy_float32_abc": 0.009249122216307219,
+     "numpy_float32_abc_without_mean": 0.00014493014448425953
+    },
+    {
+     "rt60": 0.30000017999999995,
+     "kernel": 1.9195194879825088e-05,
+     "kernel_without_mean": 1.7450557014095702e-06,
+     "numpy_float32_solver": 1.526068010337916e-05,
+     "numpy_float32_solver_without_mean": 1.012400565413573e-05,
+     "numpy_float32_abc": 0.009249132651900766,
+     "numpy_float32_abc_without_mean": 0.00014492809115868353
+    },
+    {
+     "rt60": 0.30000021,
+     "kernel": 3.9066336592999016e-06,
+     "kernel_without_mean": 1.856067736690196e-06,
+     "numpy_float32_solver": 1.5203445969866659e-05,
+     "numpy_float32_solver_without_mean": 1.0053429381290796e-05,
+     "numpy_float32_abc": 0.00924914307055408,
+     "numpy_float32_abc_without_mean": 0.0001449260726590209
+    },
+    {
+     "rt60": 0.30000024,
+     "kernel": 1.4617535076643464e-05,
+     "kernel_without_mean": 1.7453291825281765e-06,
+     "numpy_float32_solver": 1.5146294147876077e-05,
+     "numpy_float32_solver_without_mean": 9.982864062068713e-06,
+     "numpy_float32_abc": 0.00924915354215953,
+     "numpy_float32_abc_without_mean": 0.0001449240900631421
+    },
+    {
+     "rt60": 0.30000027,
+     "kernel": 2.8508443101633024e-05,
+     "kernel_without_mean": 1.8588219073224528e-06,
+     "numpy_float32_solver": 1.508930854386497e-05,
+     "numpy_float32_solver_without_mean": 9.912310050781518e-06,
+     "numpy_float32_abc": 0.009249163944344104,
+     "numpy_float32_abc_without_mean": 0.00014492214149375673
+    },
+    {
+     "rt60": 0.30000029999999994,
+     "kernel": 1.04646443179623e-05,
+     "kernel_without_mean": 1.923594160088834e-06,
+     "numpy_float32_solver": 1.5032419600878473e-05,
+     "numpy_float32_solver_without_mean": 9.841767438082983e-06,
+     "numpy_float32_abc": 0.00924917438206213,
+     "numpy_float32_abc_without_mean": 0.00014492022856016243
+    },
+    {
+     "rt60": 0.30000033,
+     "kernel": 4.025775076128654e-06,
+     "kernel_without_mean": 1.9162709250055536e-06,
+     "numpy_float32_solver": 1.497564054663296e-05,
+     "numpy_float32_solver_without_mean": 9.771236553169778e-06,
+     "numpy_float32_abc": 0.009249184837697965,
+     "numpy_float32_abc_without_mean": 0.00014491835099775737
+    },
+    {
+     "rt60": 0.30000036,
+     "kernel": 4.86535214940163e-05,
+     "kernel_without_mean": 1.8900234325053648e-06,
+     "numpy_float32_solver": 1.4918984374323362e-05,
+     "numpy_float32_solver_without_mean": 9.700717620355352e-06,
+     "numpy_float32_abc": 0.009249195294035421,
+     "numpy_float32_abc_without_mean": 0.00014491650853808665
+    },
+    {
+     "rt60": 0.30000039,
+     "kernel": 3.666682672439404e-05,
+     "kernel_without_mean": 1.75765913750994e-06,
+     "numpy_float32_solver": 1.48624766961473e-05,
+     "numpy_float32_solver_without_mean": 9.630210952918556e-06,
+     "numpy_float32_abc": 0.009249205715750716,
+     "numpy_float32_abc_without_mean": 0.0001449147006473051
+    },
+    {
+     "rt60": 0.30000042,
+     "kernel": 5.48676002293427e-05,
+     "kernel_without_mean": 1.9754164652670425e-06,
+     "numpy_float32_solver": 1.480609487645666e-05,
+     "numpy_float32_solver_without_mean": 9.559716770366862e-06,
+     "numpy_float32_abc": 0.00924921613815351,
+     "numpy_float32_abc_without_mean": 0.00014491292786175875
+    },
+    {
+     "rt60": 0.30000045,
+     "kernel": 2.5336369810887706e-05,
+     "kernel_without_mean": 1.8036242056488584e-06,
+     "numpy_float32_solver": 1.4749804399351989e-05,
+     "numpy_float32_solver_without_mean": 9.489235332325252e-06,
+     "numpy_float32_abc": 0.009249226613536915,
+     "numpy_float32_abc_without_mean": 0.00014491119098932948
+    },
+    {
+     "rt60": 0.30000048,
+     "kernel": 7.430142906960348e-06,
+     "kernel_without_mean": 1.8403623825936512e-06,
+     "numpy_float32_solver": 1.4693666814358128e-05,
+     "numpy_float32_solver_without_mean": 9.418766994116042e-06,
+     "numpy_float32_abc": 0.009249237054371494,
+     "numpy_float32_abc_without_mean": 0.00014490948868713083
+    },
+    {
+     "rt60": 0.30000051,
+     "kernel": 2.0973772775968336e-05,
+     "kernel_without_mean": 1.841741198806494e-06,
+     "numpy_float32_solver": 1.4637659501965978e-05,
+     "numpy_float32_solver_without_mean": 9.348312001479378e-06,
+     "numpy_float32_abc": 0.009249247495784567,
+     "numpy_float32_abc_without_mean": 0.00014490782149564533
+    },
+    {
+     "rt60": 0.30000054,
+     "kernel": 4.826857239633542e-05,
+     "kernel_without_mean": 1.807169724061135e-06,
+     "numpy_float32_solver": 1.4581783984437517e-05,
+     "numpy_float32_solver_without_mean": 9.277870657773638e-06,
+     "numpy_float32_abc": 0.009249257937724777,
+     "numpy_float32_abc_without_mean": 0.00014490618941435794
+    },
+    {
+     "rt60": 0.30000056999999997,
+     "kernel": 3.4680875870291435e-05,
+     "kernel_without_mean": 1.8567291520401653e-06,
+     "numpy_float32_solver": 1.452605392378932e-05,
+     "numpy_float32_solver_without_mean": 9.207443357058875e-06,
+     "numpy_float32_abc": 0.009249268362807494,
+     "numpy_float32_abc_without_mean": 0.00014490459217783791
+    }
+   ]
   }
  ],
  "kernel_build": {
@@ -43,5 +667,5 @@
   "max_threads": 12,
   "native": true
  },
- "seconds": 1.4
+ "seconds": 20.0
 }

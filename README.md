@@ -19,7 +19,8 @@ absorbing patch. **Trained on the solver or on the surrogate, it learns the same
 in a corner, and on the solver both policies score exactly as well as that one-line rule (95 % of the best
 tile); neither adapts to the room. On this CPU training on the surrogate cost about 140 times more
 simulation time than training on the solver.** Milestone 5 is in progress: **the C++ kernel (5.1) stays
-within 1e-5 of the numpy solver and is 29 to 590 times faster on the laptop; on large grids it runs at the
+within 1e-5 of the numpy solver (with rigid walls apart from the room's mean pressure, which float32 cannot
+hold that closely) and is 29 to 590 times faster on the laptop; on large grids it runs at the
 bandwidth of the laptop's single memory channel.** The CUDA kernels are written but have not run on a GPU
 yet. ViSQOL and the 48 kHz run (5.4) are not done.
 See [PLAN.md](PLAN.md).
@@ -77,7 +78,7 @@ The three parts share one object, the wave-equation solver:
   `scripts/eval_surrogate.py`, `scripts/rollout_surrogate.py` and `scripts/speed_error.py`: milestone 3.
   `scripts/placement_table.py`, `scripts/train_placement.py` and `scripts/eval_placement.py`: milestone 4.
   `scripts/check_kernels.py` and `scripts/bench_kernels.py`: milestone 5.
-- `tests/`: 115 tests (2 need a GPU). Arrival-time difference matches the speed of sound, stability at the CFL limit,
+- `tests/`: 114 tests (2 need a GPU). Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -100,8 +101,8 @@ The three parts share one object, the wave-equation solver:
   surrogate path when the network computes the solver's update exactly; the environment passes the
   `gymnasium` checker; the policy never picks a tile without air, and PPO learns a 64-armed bandit whose
   best arm depends on the observation; the C++ kernel equals one numpy solver step to 1e-6, its
-  simulations stay within 1e-5 of the numpy solver (and within float32's own accuracy on long runs with
-  rigid walls), it gives the same bits for any number of threads and for a run split in two, keeps the
+  simulations stay within 1e-5 of the numpy solver (with rigid walls, apart from the room's mean pressure),
+  it gives the same bits for any number of threads and for a run split in two, keeps the
   discrete energy without damping and damps at the solver's rate; the CUDA kernels equal the C++ kernel
   (run only on a GPU); plus tests for the audio helpers and the room sampler.
 
@@ -861,7 +862,7 @@ Colab with `notebooks/colab_cuda.ipynb`. The 48 kHz run (5.4) is open.
 ```bash
 pip install -e ".[kernels]"       # CMake and pybind11; needs a C++ compiler (Windows: Visual Studio 2022 Build Tools)
 python scripts/build_kernels.py   # writes the module into src/awm/ (a build product, not tracked)
-python scripts/check_kernels.py --out results/kernels_accuracy_5_1.json   # 20 s
+python scripts/check_kernels.py --out results/kernels_accuracy_5_1.json   # 20 s, 20 runs per room
 python scripts/bench_kernels.py --device cpu --spec-peak-gbs 25.6 --spec-note "one DDR4-3200 module on one channel (Win32_PhysicalMemory): 3200 MT/s x 8 bytes" --note "laptop on mains power; a browser was open" --out results/bench_5_cpu.json   # 1.5 min
 python scripts/bench_kernels.py --replot results/bench_5_cpu.json --figure results/bench_5.svg
 ```
@@ -876,27 +877,39 @@ the arguments of the numpy functions of the same name. GitHub Actions builds the
 Windows and gcc on Linux and runs all tests on every push (`.github/workflows/tests.yml`).
 
 **Accuracy.** The plan asked for results within 1e-5 relative of the numpy solver. Relative error of the
-receiver traces against the numpy solver in float64, in a 1.2 m x 0.9 m room with RT60 0.3 s
-(`results/kernels_accuracy_5_1.json`):
+receiver traces against the numpy solver in float64 after 3000 steps, in a 1.2 m x 0.9 m room with RT60
+0.3 s (`results/kernels_accuracy_5_1.json`). Each row is 20 runs with the RT60 changed by 1e-7 relative from
+run to run: the same room, but different last bits in every coefficient. Median, with the range in
+brackets:
 
-| Room | Steps | C++ kernel | numpy's own expression in float32 | First kernel form, in numpy float32 |
+| Room | C++ kernel | C++ kernel, without the room's mean pressure | numpy's own expression in float32 | First kernel form, in numpy float32 |
 |---|---|---|---|---|
-| pressure-release walls | 3000 | 1.6e-6 | 9.8e-6 | 9.8e-5 |
-| rigid walls | 3000 | 6.8e-6 | 1.7e-5 | 1.0e-2 |
-| rigid walls and obstacles | 1000 | 6.7e-6 | 1.2e-5 | 3.2e-3 |
-| rigid walls and obstacles | 3000 | 1.5e-5 | 1.6e-5 | 9.2e-3 |
+| pressure-release walls | 1.6e-6 (1.5 to 1.8e-6) | 1.7e-6 (1.5 to 1.9e-6) | 9.1e-6 | 9.8e-5 |
+| rigid walls | 1.6e-5 (0.4 to 4.7e-5) | 1.7e-6 (1.6 to 1.8e-6) | 1.7e-5 | 1.0e-2 |
+| rigid walls and obstacles | 2.3e-5 (0.4 to 7.2e-5) | 1.8e-6 (1.7 to 2.0e-6) | 1.5e-5 | 9.2e-3 |
 
+- **Pressure-release walls**, the RIR solver of milestones 1 and 2: within 1e-5 in every run, about five
+  times closer than the numpy solver's own expression run in float32.
+- **Rigid walls**: the room's mean pressure is not damped. A uniform field has no Laplacian, and the
+  damping acts only on its change from step to step, so rounding errors that shift the mean add up. How
+  far they get depends on the last bits of the inputs: from 4e-6 to 7e-5 after 3000 steps. Without the
+  mean the kernel stays within 2e-6 in every run, so the scatter is in the mean. The numpy expression in
+  float32 lands at 1.5 to 1.7e-5 in every run; without the mean it is at about 1e-5, five times further
+  off than the kernel.
+  Acoustically the mean pressure of a closed room is a static offset, but the traces contain it.
 - The first version computed p[n+1] = a p[n] - b p[n-1] + c L p[n] with a = 2/(1+s), b = (1-s)/(1+s) and
   c = lam^2/(1+s) rounded to float32 (last column). Rounded, a - b is not exactly 1, so every step scales
-  a uniform field a little, and a room with rigid walls keeps such a field forever: the error reached
-  1e-2. The kernel now computes p + D - d D + c L p with D = p[n] - p[n-1] and the small d = 2s/(1+s), in
-  which the damping is only a correction. It is more accurate than the numpy solver's own expression run
-  in float32.
-- With rigid walls and obstacles the error passes 1e-5 between 1000 and 3000 steps, and so does float32
-  itself: rounding errors in the room's uniform mode are not damped. The tests check 1e-5 up to 3000 steps
-  without obstacles and 1000 with them, and after 3000 steps with obstacles that the kernel is not worse
-  than the numpy step in float32. For this the general kernel computes its coefficients per cell in
-  double precision; with float32 coefficients it did not meet that bound.
+  a uniform field a little, and with rigid walls the error reached 1e-2. The kernel computes
+  p + D - d D + c L p with D = p[n] - p[n-1] and the small d = 2s/(1+s), in which the damping is only a
+  correction and a uniform field at rest stays exactly as it is.
+- The tests check 1e-5 over 3000 steps with pressure-release walls, and with rigid walls 1e-5 for the
+  traces minus the room's mean and 2e-4 for the traces as they are (the first form fails both).
+- **Correction.** The first version of this section, and the tests with it, came from a single run per
+  room. They put the kernel at 6.8e-6 with rigid walls and 1.5e-5 with obstacles and called it more
+  accurate than numpy's expression in float32; the CI build on Linux (gcc) then measured
+  1.3e-5 where Windows had 6.8e-6, and the test failed. The table above replaces those numbers. That
+  version also said the general kernel needs its coefficients in double precision; that came from the
+  same single runs and is withdrawn (it still computes them so).
 - The result does not depend on the number of threads, bit for bit. Without damping the discrete energy
   stays constant to 1e-5 relative over 4000 steps.
 
