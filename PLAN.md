@@ -52,9 +52,16 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Test rooms: model +2.09 dB, WPE +2.44 dB; model 0.34 +- 0.32 dB behind WPE, behind below the
         crossover and ahead above it, where the RIR is synthetic.
   - [ ] Not done: a high band with frequency-dependent decay or early reflections.
-- [ ] 2.4 **Sim-to-real check.** Evaluate on measured RIRs (for example the MIT IR Survey, BUT ReverbDB or
+- [x] 2.4 **Sim-to-real check.** Evaluate on measured RIRs (for example the MIT IR Survey, BUT ReverbDB or
       the ACE challenge set; check each licence). Report how much of the gain survives. A large drop is a
       result, not a failure of the project.
+  - [x] AIR (MIT licence) and MIT IR Survey (no licence stated by the authors, mirrors say CC BY 4.0);
+        BUT ReverbDB (8.7 GB) and ACE (CC BY-ND, registration) not used. RIRs kept by decay time
+        0.2 to 1.0 s, a rule fixed before evaluating: 17 AIR RIRs in 4 rooms, 166 MIT places.
+  - [x] No retraining or tuning. WPE keeps its gain (+2.2 to +2.6 dB); the learned models keep about half
+        (solver band +1.08 / +0.87 dB, full band +2.23 / +1.04 dB on AIR / MIT). The 2.3 lead above the
+        crossover does not survive. The model fails on nearly dry inputs, which MIT has many of.
+  - [ ] Not done: ViSQOL (needed for the milestone 2 acceptance), training on clearer rooms or real RIRs.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.

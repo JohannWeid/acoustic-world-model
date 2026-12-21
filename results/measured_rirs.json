@@ -1,0 +1,2421 @@
+{
+ "simulated_test": {
+  "n": 80,
+  "rt60_target": [
+   0.9904325214841448,
+   0.9904325214841448,
+   0.9904325214841448,
+   0.9904325214841448,
+   0.4112155763834066,
+   0.4112155763834066,
+   0.4112155763834066,
+   0.4112155763834066,
+   0.8889658240375995,
+   0.8889658240375995,
+   0.8889658240375995,
+   0.8889658240375995,
+   0.2021353011567454,
+   0.2021353011567454,
+   0.2021353011567454,
+   0.2021353011567454,
+   0.4416783518686298,
+   0.4416783518686298,
+   0.4416783518686298,
+   0.4416783518686298,
+   0.30355877861098807,
+   0.30355877861098807,
+   0.30355877861098807,
+   0.30355877861098807,
+   0.4810008070949793,
+   0.4810008070949793,
+   0.4810008070949793,
+   0.4810008070949793,
+   0.469075964884053,
+   0.469075964884053,
+   0.469075964884053,
+   0.469075964884053,
+   0.3498353219343611,
+   0.3498353219343611,
+   0.3498353219343611,
+   0.3498353219343611,
+   0.20152488628229603,
+   0.20152488628229603,
+   0.20152488628229603,
+   0.20152488628229603,
+   0.6877801994737399,
+   0.6877801994737399,
+   0.6877801994737399,
+   0.6877801994737399,
+   0.9210712139599129,
+   0.9210712139599129,
+   0.9210712139599129,
+   0.9210712139599129,
+   0.919695559562344,
+   0.919695559562344,
+   0.919695559562344,
+   0.919695559562344,
+   0.31221572846472856,
+   0.31221572846472856,
+   0.31221572846472856,
+   0.31221572846472856,
+   0.7652140376302815,
+   0.7652140376302815,
+   0.7652140376302815,
+   0.7652140376302815,
+   0.7890094424810365,
+   0.7890094424810365,
+   0.7890094424810365,
+   0.7890094424810365,
+   0.4493123245068108,
+   0.4493123245068108,
+   0.4493123245068108,
+   0.4493123245068108,
+   0.20484766238864058,
+   0.20484766238864058,
+   0.20484766238864058,
+   0.20484766238864058,
+   0.37286594919815536,
+   0.37286594919815536,
+   0.37286594919815536,
+   0.37286594919815536,
+   0.3484716865737357,
+   0.3484716865737357,
+   0.3484716865737357,
+   0.3484716865737357
+  ],
+  "rt60_measured": [
+   1.0579250832036686,
+   1.008731991156366,
+   1.015882072178471,
+   0.9558287098873344,
+   0.4020636229749137,
+   0.3851967810322359,
+   0.41334762250906526,
+   0.42221294849768565,
+   0.9271316226345723,
+   0.8963575082464778,
+   0.9045002438336934,
+   0.8750702971678589,
+   0.19894847240466446,
+   0.20198336934775854,
+   0.21888425458125849,
+   0.2123131261965,
+   0.4363741236693092,
+   0.43741066136544293,
+   0.475005720201024,
+   0.4400754687750119,
+   0.3082906961682194,
+   0.30488022889259797,
+   0.27282699645709607,
+   0.2918858158658444,
+   0.4826174631287968,
+   0.5492098753951712,
+   0.4542341056110354,
+   0.4129034612767161,
+   0.47047899020563505,
+   0.4911811260320841,
+   0.4469513667078669,
+   0.46073102907529984,
+   0.3403080275620947,
+   0.3669609716361984,
+   0.3527807390844239,
+   0.32366636457393433,
+   0.22679199799929636,
+   0.20739674477671738,
+   0.19716674618354682,
+   0.17907457317554873,
+   0.7652730879021756,
+   0.6856185707418793,
+   0.702208085936925,
+   0.7313726708412484,
+   0.9099044459121264,
+   0.9468313247787135,
+   0.8532477361465977,
+   0.9339260363267227,
+   0.8998986020086425,
+   0.9254347331291859,
+   0.9216073775220491,
+   0.9195582482750945,
+   0.29542694926227236,
+   0.32662515923935237,
+   0.2934642677300258,
+   0.2895827430667844,
+   0.7512502460907114,
+   0.7783265278087257,
+   0.7625692178596689,
+   0.7591853624914738,
+   0.7940951735951984,
+   0.7950506557694336,
+   0.768714699542616,
+   0.7682314609283782,
+   0.46773772499536087,
+   0.45578230036411854,
+   0.4431233045416852,
+   0.42690388366369514,
+   0.22522105557265135,
+   0.2361331551005725,
+   0.21257124692505722,
+   0.21577093955141055,
+   0.4134772440761394,
+   0.37238350257107566,
+   0.35382706117339513,
+   0.3648578097440082,
+   0.34269234095161516,
+   0.4003254363118243,
+   0.382064784896789,
+   0.37739333366159733
+  ],
+  "c50_db": [
+   0.4347670265657127,
+   0.9193436242882684,
+   0.012453045070160958,
+   -0.1188766809889222,
+   6.969603852087458,
+   7.1821617877709585,
+   6.68071620271804,
+   6.742639680400774,
+   1.113636778431189,
+   0.9454160910384417,
+   0.8850496552162902,
+   0.9023918294583732,
+   15.851987073255906,
+   15.191721273729557,
+   14.971165435878433,
+   15.561996224880481,
+   7.007258100936563,
+   5.982892483576341,
+   6.3623592790443375,
+   5.779681724725875,
+   9.4713123707795,
+   10.29786324933257,
+   10.162422792533272,
+   8.484534818186923,
+   7.312058387662272,
+   5.890992408631032,
+   5.722827373332931,
+   5.232907291547121,
+   5.865211441564579,
+   5.906846986177923,
+   6.280110153992004,
+   4.642967278661014,
+   6.748267073428467,
+   7.596820286960568,
+   8.65899336329978,
+   9.2449730523514,
+   14.472831846452355,
+   14.187278483622048,
+   16.442143402691908,
+   16.076666759611644,
+   1.908411326488535,
+   2.4247612061609307,
+   2.206857126890135,
+   3.782733892753496,
+   0.6118654049088447,
+   0.4341802074786744,
+   0.9273784852824246,
+   1.0875522416528969,
+   0.36936230019302246,
+   0.9547377613068817,
+   1.4205524446504458,
+   2.2477092953084883,
+   9.855065681814159,
+   8.231920506180433,
+   10.193643353094748,
+   9.548627589482317,
+   1.6239299063679122,
+   1.8912846438252036,
+   1.821999416788328,
+   1.9587842018186972,
+   1.3918146582547322,
+   1.3100989660429272,
+   1.716834029575916,
+   1.2999528313639728,
+   8.754630265217672,
+   6.267685479203,
+   6.704590583557889,
+   6.462325304796728,
+   14.95328323538091,
+   15.972294157993307,
+   14.24204036157757,
+   15.671449639799702,
+   8.659682723915441,
+   8.59032520272536,
+   8.143389656944386,
+   8.766591840566024,
+   9.036472705414068,
+   8.197946398945726,
+   8.503783039285155,
+   8.781619159814785
+  ]
+ },
+ "air": {
+  "n": 27,
+  "kept": 17,
+  "places_kept": 4,
+  "rirs": [
+   {
+    "name": "air_binaural_aula_carolina_0_1_1_90_3",
+    "place": "aula_carolina",
+    "rt60": 3.33621438104425,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_aula_carolina_0_1_2_90_3",
+    "place": "aula_carolina",
+    "rt60": 3.218914652820661,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_aula_carolina_0_1_3_90_3",
+    "place": "aula_carolina",
+    "rt60": 3.240570043495218,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_aula_carolina_0_1_4_90_3",
+    "place": "aula_carolina",
+    "rt60": 3.0610625642157316,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_aula_carolina_0_1_5_90_3",
+    "place": "aula_carolina",
+    "rt60": 2.7441936065786177,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_aula_carolina_0_1_6_90_3",
+    "place": "aula_carolina",
+    "rt60": 2.6894909017866557,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_aula_carolina_0_1_7_90_3",
+    "place": "aula_carolina",
+    "rt60": 2.6970524983567388,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_booth_0_0_1",
+    "place": "booth",
+    "rt60": 0.08101434599546958,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_booth_0_0_2",
+    "place": "booth",
+    "rt60": 0.07274863311296748,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_booth_0_0_3",
+    "place": "booth",
+    "rt60": 0.08533009415248828,
+    "kept": false
+   },
+   {
+    "name": "air_binaural_lecture_0_0_1",
+    "place": "lecture",
+    "rt60": 0.9097362701987806,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_lecture_0_0_2",
+    "place": "lecture",
+    "rt60": 0.9151498891750081,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_lecture_0_0_3",
+    "place": "lecture",
+    "rt60": 0.8793570703057031,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_lecture_0_0_4",
+    "place": "lecture",
+    "rt60": 0.8369669669756661,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_lecture_0_0_5",
+    "place": "lecture",
+    "rt60": 0.8830970551828143,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_lecture_0_0_6",
+    "place": "lecture",
+    "rt60": 0.8501744657207316,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_meeting_0_0_1",
+    "place": "meeting",
+    "rt60": 0.2907565187503512,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_meeting_0_0_2",
+    "place": "meeting",
+    "rt60": 0.3550138895455509,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_meeting_0_0_3",
+    "place": "meeting",
+    "rt60": 0.33910457259844484,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_meeting_0_0_4",
+    "place": "meeting",
+    "rt60": 0.3616148511598106,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_meeting_0_0_5",
+    "place": "meeting",
+    "rt60": 0.3232581460807072,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_office_0_0_1",
+    "place": "office",
+    "rt60": 0.6621884986535882,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_office_0_0_2",
+    "place": "office",
+    "rt60": 0.6616607489724897,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_office_0_0_3",
+    "place": "office",
+    "rt60": 0.6691838633690937,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_stairway_0_1_1_90",
+    "place": "stairway",
+    "rt60": 0.7768016694937091,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_stairway_0_1_2_90",
+    "place": "stairway",
+    "rt60": 0.9631827356555994,
+    "kept": true
+   },
+   {
+    "name": "air_binaural_stairway_0_1_3_90",
+    "place": "stairway",
+    "rt60": 0.995643904562257,
+    "kept": true
+   }
+  ],
+  "kept_names": [
+   "air_binaural_lecture_0_0_1",
+   "air_binaural_lecture_0_0_2",
+   "air_binaural_lecture_0_0_3",
+   "air_binaural_lecture_0_0_4",
+   "air_binaural_lecture_0_0_5",
+   "air_binaural_lecture_0_0_6",
+   "air_binaural_meeting_0_0_1",
+   "air_binaural_meeting_0_0_2",
+   "air_binaural_meeting_0_0_3",
+   "air_binaural_meeting_0_0_4",
+   "air_binaural_meeting_0_0_5",
+   "air_binaural_office_0_0_1",
+   "air_binaural_office_0_0_2",
+   "air_binaural_office_0_0_3",
+   "air_binaural_stairway_0_1_1_90",
+   "air_binaural_stairway_0_1_2_90",
+   "air_binaural_stairway_0_1_3_90"
+  ],
+  "kept_c50_db": [
+   5.5010185906195295,
+   3.360722869010033,
+   2.2239154436179422,
+   2.840720625396786,
+   2.7487515744859476,
+   1.539964141160512,
+   12.558082721130342,
+   11.818694142187741,
+   12.247964217193068,
+   10.938396503792164,
+   10.537940894470035,
+   5.3371239805649076,
+   3.57369937811937,
+   4.2593709643069495,
+   6.803370424559946,
+   3.949293688386172,
+   2.6223297696990926
+  ]
+ },
+ "mit": {
+  "n": 270,
+  "kept": 166,
+  "places_kept": 166,
+  "rirs": [
+   {
+    "name": "h001_Bedroom_65txts",
+    "place": "h001_Bedroom_65txts",
+    "rt60": 0.2978497049102868,
+    "kept": true
+   },
+   {
+    "name": "h002_Bedroom_62txts",
+    "place": "h002_Bedroom_62txts",
+    "rt60": 0.3024328772623883,
+    "kept": true
+   },
+   {
+    "name": "h003_Office_LargeBrickWalledOpenPlanOffice_56txts",
+    "place": "h003_Office_LargeBrickWalledOpenPlanOffice_56txts",
+    "rt60": 0.01318710928789862,
+    "kept": false
+   },
+   {
+    "name": "h004_LivingRoom_Large_48txts",
+    "place": "h004_LivingRoom_Large_48txts",
+    "rt60": 0.4997901255287031,
+    "kept": true
+   },
+   {
+    "name": "h005_Office_Small_44txts",
+    "place": "h005_Office_Small_44txts",
+    "rt60": 0.26424427403887024,
+    "kept": true
+   },
+   {
+    "name": "h006_Bedroom_42txts",
+    "place": "h006_Bedroom_42txts",
+    "rt60": 0.2379666596095325,
+    "kept": true
+   },
+   {
+    "name": "h007_Bathroom_Small_41txts",
+    "place": "h007_Bathroom_Small_41txts",
+    "rt60": 0.3990530693898763,
+    "kept": true
+   },
+   {
+    "name": "h008_Bedroom_35txts",
+    "place": "h008_Bedroom_35txts",
+    "rt60": 0.34630312633715377,
+    "kept": true
+   },
+   {
+    "name": "h009_Office_32txts",
+    "place": "h009_Office_32txts",
+    "rt60": 0.20567965046783215,
+    "kept": true
+   },
+   {
+    "name": "h010_Livingroom_31txts",
+    "place": "h010_Livingroom_31txts",
+    "rt60": 0.2728350343008,
+    "kept": true
+   },
+   {
+    "name": "h011_Car_29txts",
+    "place": "h011_Car_29txts",
+    "rt60": 0.04622353383224768,
+    "kept": false
+   },
+   {
+    "name": "h012_Kitchen_22txts",
+    "place": "h012_Kitchen_22txts",
+    "rt60": 0.4011066547439413,
+    "kept": true
+   },
+   {
+    "name": "h013_Hospital_ExaminationRoom_19txts",
+    "place": "h013_Hospital_ExaminationRoom_19txts",
+    "rt60": 0.3679163340714822,
+    "kept": true
+   },
+   {
+    "name": "h014_HomeExerciseRoom_18txts",
+    "place": "h014_HomeExerciseRoom_18txts",
+    "rt60": 0.29474258435281225,
+    "kept": true
+   },
+   {
+    "name": "h015_Bedroom_174txts",
+    "place": "h015_Bedroom_174txts",
+    "rt60": 0.29437425417434,
+    "kept": true
+   },
+   {
+    "name": "h016_MasterBedroom_15txts",
+    "place": "h016_MasterBedroom_15txts",
+    "rt60": 0.6344417094086701,
+    "kept": true
+   },
+   {
+    "name": "h017_Livingroom_152txts",
+    "place": "h017_Livingroom_152txts",
+    "rt60": 0.27975536761666403,
+    "kept": true
+   },
+   {
+    "name": "h018_Kitchen_12txts",
+    "place": "h018_Kitchen_12txts",
+    "rt60": 0.22755479133231576,
+    "kept": true
+   },
+   {
+    "name": "h019_MITCampus_Atrium_1txts",
+    "place": "h019_MITCampus_Atrium_1txts",
+    "rt60": 1.709811013841081,
+    "kept": false
+   },
+   {
+    "name": "h020_Livingroom_10txts",
+    "place": "h020_Livingroom_10txts",
+    "rt60": 0.35258057235307744,
+    "kept": true
+   },
+   {
+    "name": "h021_Bedroom_102txts",
+    "place": "h021_Bedroom_102txts",
+    "rt60": 0.3502742984469963,
+    "kept": true
+   },
+   {
+    "name": "h022_Office_Foyer_9txts",
+    "place": "h022_Office_Foyer_9txts",
+    "rt60": 0.30217073058197935,
+    "kept": true
+   },
+   {
+    "name": "h023_Bedroom_9txts",
+    "place": "h023_Bedroom_9txts",
+    "rt60": 0.12094253317167568,
+    "kept": false
+   },
+   {
+    "name": "h024_Bathroom_9txts",
+    "place": "h024_Bathroom_9txts",
+    "rt60": 0.3449386140990129,
+    "kept": true
+   },
+   {
+    "name": "h025_Diningroom_8txts",
+    "place": "h025_Diningroom_8txts",
+    "rt60": 1.0052753653532027,
+    "kept": false
+   },
+   {
+    "name": "h026_Gym_8txts",
+    "place": "h026_Gym_8txts",
+    "rt60": 1.4190575546626911,
+    "kept": false
+   },
+   {
+    "name": "h027_Classroom_8txts",
+    "place": "h027_Classroom_8txts",
+    "rt60": 0.33638832089259546,
+    "kept": true
+   },
+   {
+    "name": "h028_Classroom_8txts",
+    "place": "h028_Classroom_8txts",
+    "rt60": 0.5445868191581659,
+    "kept": true
+   },
+   {
+    "name": "h029_BabysRoom_8txts",
+    "place": "h029_BabysRoom_8txts",
+    "rt60": 0.4634853017630555,
+    "kept": true
+   },
+   {
+    "name": "h030_Campground_AFrameCabin_8txts",
+    "place": "h030_Campground_AFrameCabin_8txts",
+    "rt60": 0.23833300678019798,
+    "kept": true
+   },
+   {
+    "name": "h031_Bedroom_7txts",
+    "place": "h031_Bedroom_7txts",
+    "rt60": 0.4021558085210132,
+    "kept": true
+   },
+   {
+    "name": "h032_Bedroom_6txts",
+    "place": "h032_Bedroom_6txts",
+    "rt60": 0.5211689640887084,
+    "kept": true
+   },
+   {
+    "name": "h033_Classroom_6txts",
+    "place": "h033_Classroom_6txts",
+    "rt60": 0.6358845865814756,
+    "kept": true
+   },
+   {
+    "name": "h034_Classroom_6txts",
+    "place": "h034_Classroom_6txts",
+    "rt60": 0.8938942115468878,
+    "kept": true
+   },
+   {
+    "name": "h035_Bar_LargeSportsBar_5txts",
+    "place": "h035_Bar_LargeSportsBar_5txts",
+    "rt60": 0.34099814661715144,
+    "kept": true
+   },
+   {
+    "name": "h036_Bathroom_5txts",
+    "place": "h036_Bathroom_5txts",
+    "rt60": 0.7092319295109983,
+    "kept": true
+   },
+   {
+    "name": "h037_Classroom_5txts",
+    "place": "h037_Classroom_5txts",
+    "rt60": 0.1134669648537409,
+    "kept": false
+   },
+   {
+    "name": "h038_2ndFloorBalconyOfWoodenHouse_5txts",
+    "place": "h038_2ndFloorBalconyOfWoodenHouse_5txts",
+    "rt60": 0.08500455819555876,
+    "kept": false
+   },
+   {
+    "name": "h039_Classroom_5txts",
+    "place": "h039_Classroom_5txts",
+    "rt60": 0.383300669076755,
+    "kept": true
+   },
+   {
+    "name": "h040_Clasroom_5txts",
+    "place": "h040_Clasroom_5txts",
+    "rt60": 0.19068240202740608,
+    "kept": false
+   },
+   {
+    "name": "h041_TrainStation_SouthStationBoston_4txts",
+    "place": "h041_TrainStation_SouthStationBoston_4txts",
+    "rt60": 1.394174215794302,
+    "kept": false
+   },
+   {
+    "name": "h042_Hallway_ElementarySchool_4txts",
+    "place": "h042_Hallway_ElementarySchool_4txts",
+    "rt60": 2.2280438174383432,
+    "kept": false
+   },
+   {
+    "name": "h043_Train_BostonTRedLine_4txts",
+    "place": "h043_Train_BostonTRedLine_4txts",
+    "rt60": 0.8714208141024944,
+    "kept": true
+   },
+   {
+    "name": "h044_ParkingLot_4txts",
+    "place": "h044_ParkingLot_4txts",
+    "rt60": 1.3874244757269432,
+    "kept": false
+   },
+   {
+    "name": "h045_Livingroom_4txts",
+    "place": "h045_Livingroom_4txts",
+    "rt60": 0.6132479892466633,
+    "kept": true
+   },
+   {
+    "name": "h046_SuburbanGarage_4txts",
+    "place": "h046_SuburbanGarage_4txts",
+    "rt60": 1.2089685931983245,
+    "kept": false
+   },
+   {
+    "name": "h047_Hallway_MIT_4txts",
+    "place": "h047_Hallway_MIT_4txts",
+    "rt60": 0.9697140838046533,
+    "kept": true
+   },
+   {
+    "name": "h048_Bathroom_MITCampus_3txts",
+    "place": "h048_Bathroom_MITCampus_3txts",
+    "rt60": 0.862751837854746,
+    "kept": true
+   },
+   {
+    "name": "h049_MallFoodCourt_BurlingtonMall_3txts",
+    "place": "h049_MallFoodCourt_BurlingtonMall_3txts",
+    "rt60": 1.1599599369626785,
+    "kept": false
+   },
+   {
+    "name": "h050_Bar_IrishPub_3txts",
+    "place": "h050_Bar_IrishPub_3txts",
+    "rt60": 0.3338578298485806,
+    "kept": true
+   },
+   {
+    "name": "h051_SuperMarket_3txts",
+    "place": "h051_SuperMarket_3txts",
+    "rt60": 0.5513217308821443,
+    "kept": true
+   },
+   {
+    "name": "h052_Gym_WeightRoom_3txts",
+    "place": "h052_Gym_WeightRoom_3txts",
+    "rt60": 1.1351370272176942,
+    "kept": false
+   },
+   {
+    "name": "h053_Office_ConferenceRoom_stxts",
+    "place": "h053_Office_ConferenceRoom_stxts",
+    "rt60": 0.20153442220616402,
+    "kept": true
+   },
+   {
+    "name": "h054_Kitchen_3txts",
+    "place": "h054_Kitchen_3txts",
+    "rt60": 0.5241160573682048,
+    "kept": true
+   },
+   {
+    "name": "h055_Hallway_House_3txts",
+    "place": "h055_Hallway_House_3txts",
+    "rt60": 0.7354266156929059,
+    "kept": true
+   },
+   {
+    "name": "h056_Outside_HarvardBridgeBetweenCambridgeAndBoston_3txts",
+    "place": "h056_Outside_HarvardBridgeBetweenCambridgeAndBoston_3txts",
+    "rt60": 0.033958067295362715,
+    "kept": false
+   },
+   {
+    "name": "h057_Outside_SuburbanDriveway_3txts",
+    "place": "h057_Outside_SuburbanDriveway_3txts",
+    "rt60": 0.07026154884198584,
+    "kept": false
+   },
+   {
+    "name": "h058_Campground_Dininghall_3txts",
+    "place": "h058_Campground_Dininghall_3txts",
+    "rt60": 0.746927395323292,
+    "kept": true
+   },
+   {
+    "name": "h059_Outside_StreetsOfCambridge_3txts",
+    "place": "h059_Outside_StreetsOfCambridge_3txts",
+    "rt60": 0.08768251756602861,
+    "kept": false
+   },
+   {
+    "name": "h060_Office_ConferenceRoom_3txts",
+    "place": "h060_Office_ConferenceRoom_3txts",
+    "rt60": 1.5637861184183652,
+    "kept": false
+   },
+   {
+    "name": "h061_Car_3txts",
+    "place": "h061_Car_3txts",
+    "rt60": 0.07348296409068202,
+    "kept": false
+   },
+   {
+    "name": "h062_Campground_Dininghall_3txts",
+    "place": "h062_Campground_Dininghall_3txts",
+    "rt60": 0.4543323527186136,
+    "kept": true
+   },
+   {
+    "name": "h063_Cafeteria_3txts",
+    "place": "h063_Cafeteria_3txts",
+    "rt60": 1.0023161255413828,
+    "kept": false
+   },
+   {
+    "name": "h064_Classroom_3txts",
+    "place": "h064_Classroom_3txts",
+    "rt60": 0.40441372357262945,
+    "kept": true
+   },
+   {
+    "name": "h065_Classroom_3txts",
+    "place": "h065_Classroom_3txts",
+    "rt60": 0.8426247965233514,
+    "kept": true
+   },
+   {
+    "name": "h066_MITCampus_StudentLounge_2txts",
+    "place": "h066_MITCampus_StudentLounge_2txts",
+    "rt60": 0.3729753223092413,
+    "kept": true
+   },
+   {
+    "name": "h067_Bar_2txts",
+    "place": "h067_Bar_2txts",
+    "rt60": 0.6245699786065246,
+    "kept": true
+   },
+   {
+    "name": "h068_SwimmingPool_2txts",
+    "place": "h068_SwimmingPool_2txts",
+    "rt60": 0.7895610913132375,
+    "kept": true
+   },
+   {
+    "name": "h069_Supermarket_2txts",
+    "place": "h069_Supermarket_2txts",
+    "rt60": 0.3743597103913202,
+    "kept": true
+   },
+   {
+    "name": "h070_Outdoor_MITBrickAmpitheater_2txts",
+    "place": "h070_Outdoor_MITBrickAmpitheater_2txts",
+    "rt60": 0.07357465457916113,
+    "kept": false
+   },
+   {
+    "name": "h071_Shower_2txts",
+    "place": "h071_Shower_2txts",
+    "rt60": 0.24427065344057744,
+    "kept": true
+   },
+   {
+    "name": "h072_Bar_2txts",
+    "place": "h072_Bar_2txts",
+    "rt60": 0.6169952203597708,
+    "kept": true
+   },
+   {
+    "name": "h073_MITCampus_StudentLounge_2txts",
+    "place": "h073_MITCampus_StudentLounge_2txts",
+    "rt60": 0.9246602968198769,
+    "kept": true
+   },
+   {
+    "name": "h074_Outside_StreetsOfCambridge_2txts",
+    "place": "h074_Outside_StreetsOfCambridge_2txts",
+    "rt60": 0.08159571965060573,
+    "kept": false
+   },
+   {
+    "name": "h075_Hallway_Office_2txts",
+    "place": "h075_Hallway_Office_2txts",
+    "rt60": 0.3950994554772553,
+    "kept": true
+   },
+   {
+    "name": "h076_OfficeBathroom_2txts",
+    "place": "h076_OfficeBathroom_2txts",
+    "rt60": 0.5837408694394842,
+    "kept": true
+   },
+   {
+    "name": "h077_MITCampus_StudentLounge_2txts",
+    "place": "h077_MITCampus_StudentLounge_2txts",
+    "rt60": 0.4208523581369619,
+    "kept": true
+   },
+   {
+    "name": "h078_Bar_2txts",
+    "place": "h078_Bar_2txts",
+    "rt60": 0.4417280832195681,
+    "kept": true
+   },
+   {
+    "name": "h079_Bar_2txts",
+    "place": "h079_Bar_2txts",
+    "rt60": 0.35211836252849305,
+    "kept": true
+   },
+   {
+    "name": "h080_Outdoor_GrassyField_2txts",
+    "place": "h080_Outdoor_GrassyField_2txts",
+    "rt60": 0.05267744233050293,
+    "kept": false
+   },
+   {
+    "name": "h081_Shower_2txts",
+    "place": "h081_Shower_2txts",
+    "rt60": 1.077605196857168,
+    "kept": false
+   },
+   {
+    "name": "h082_HomeFoyer_2txts",
+    "place": "h082_HomeFoyer_2txts",
+    "rt60": 0.9446177062439622,
+    "kept": true
+   },
+   {
+    "name": "h083_Outside_ParkingLot_2txts",
+    "place": "h083_Outside_ParkingLot_2txts",
+    "rt60": 0.06590313801205953,
+    "kept": false
+   },
+   {
+    "name": "h084_Outside_SuburbanBackyard_2txts",
+    "place": "h084_Outside_SuburbanBackyard_2txts",
+    "rt60": 0.011523593412708913,
+    "kept": false
+   },
+   {
+    "name": "h085_Bar_2txts",
+    "place": "h085_Bar_2txts",
+    "rt60": 0.17894783274252063,
+    "kept": false
+   },
+   {
+    "name": "h086_Bar_2txts",
+    "place": "h086_Bar_2txts",
+    "rt60": 0.18803711452776942,
+    "kept": false
+   },
+   {
+    "name": "h087_ArtGallery_2txts",
+    "place": "h087_ArtGallery_2txts",
+    "rt60": 0.4575975784556476,
+    "kept": true
+   },
+   {
+    "name": "h088_Outside_SuburbanDriveway_2txts",
+    "place": "h088_Outside_SuburbanDriveway_2txts",
+    "rt60": 0.017473111057762124,
+    "kept": false
+   },
+   {
+    "name": "h089_MITCampus_StudentLounge_2txts",
+    "place": "h089_MITCampus_StudentLounge_2txts",
+    "rt60": 0.6786002118579273,
+    "kept": true
+   },
+   {
+    "name": "h090_Outside_StreetsOfCambridge_2txts",
+    "place": "h090_Outside_StreetsOfCambridge_2txts",
+    "rt60": 0.06506001032607914,
+    "kept": false
+   },
+   {
+    "name": "h091_Bar_2txts",
+    "place": "h091_Bar_2txts",
+    "rt60": 0.5555386103783941,
+    "kept": true
+   },
+   {
+    "name": "h092_Office_ConferenceRoom_2txts",
+    "place": "h092_Office_ConferenceRoom_2txts",
+    "rt60": 0.4071718724977733,
+    "kept": true
+   },
+   {
+    "name": "h093_Restaurant_2txts",
+    "place": "h093_Restaurant_2txts",
+    "rt60": 0.23416781286979182,
+    "kept": true
+   },
+   {
+    "name": "h094_Campground_CabinLivingroom_2txts",
+    "place": "h094_Campground_CabinLivingroom_2txts",
+    "rt60": 1.7231709978817005,
+    "kept": false
+   },
+   {
+    "name": "h095_Campground_Cabin_2txts",
+    "place": "h095_Campground_Cabin_2txts",
+    "rt60": 0.44523353376491254,
+    "kept": true
+   },
+   {
+    "name": "h096_Hotel_Ballroom_2txts",
+    "place": "h096_Hotel_Ballroom_2txts",
+    "rt60": 0.27304791090191666,
+    "kept": true
+   },
+   {
+    "name": "h097_MITCampus_Atrium_2txts",
+    "place": "h097_MITCampus_Atrium_2txts",
+    "rt60": 0.23276874877786646,
+    "kept": true
+   },
+   {
+    "name": "h098_Bedroom_2txts",
+    "place": "h098_Bedroom_2txts",
+    "rt60": 0.335966678518474,
+    "kept": true
+   },
+   {
+    "name": "h099_Classroom_2txts",
+    "place": "h099_Classroom_2txts",
+    "rt60": 0.5039351386699207,
+    "kept": true
+   },
+   {
+    "name": "h100_Classroom_2txts",
+    "place": "h100_Classroom_2txts",
+    "rt60": 0.6203110575270955,
+    "kept": true
+   },
+   {
+    "name": "h101_Classroom_2txts",
+    "place": "h101_Classroom_2txts",
+    "rt60": 0.5601849651560443,
+    "kept": true
+   },
+   {
+    "name": "h102_Stairwell_ElementraySchool_1txts",
+    "place": "h102_Stairwell_ElementraySchool_1txts",
+    "rt60": 0.40744062592825303,
+    "kept": true
+   },
+   {
+    "name": "h103_Classroom_2txts",
+    "place": "h103_Classroom_2txts",
+    "rt60": 0.5994699158572837,
+    "kept": true
+   },
+   {
+    "name": "h104_Classroom_2txts",
+    "place": "h104_Classroom_2txts",
+    "rt60": 0.48934201800909616,
+    "kept": true
+   },
+   {
+    "name": "h105_Classroom_2txts",
+    "place": "h105_Classroom_2txts",
+    "rt60": 0.4583581532632839,
+    "kept": true
+   },
+   {
+    "name": "h106_Classroom_2txts",
+    "place": "h106_Classroom_2txts",
+    "rt60": 0.47189179366858497,
+    "kept": true
+   },
+   {
+    "name": "h107_Supermerket_1txts",
+    "place": "h107_Supermerket_1txts",
+    "rt60": 0.7814424656424703,
+    "kept": true
+   },
+   {
+    "name": "h108_MITCampus_ComputerRoom_1txts",
+    "place": "h108_MITCampus_ComputerRoom_1txts",
+    "rt60": 0.5091661667271662,
+    "kept": true
+   },
+   {
+    "name": "h109_CoffeeShop_1txts",
+    "place": "h109_CoffeeShop_1txts",
+    "rt60": 0.6182066546987227,
+    "kept": true
+   },
+   {
+    "name": "h110_Office_MeetingRoom_1txts",
+    "place": "h110_Office_MeetingRoom_1txts",
+    "rt60": 0.23505102162980754,
+    "kept": true
+   },
+   {
+    "name": "h111_Kitchen_1txts",
+    "place": "h111_Kitchen_1txts",
+    "rt60": 0.38059772700078665,
+    "kept": true
+   },
+   {
+    "name": "h112_Bookstore_1txts",
+    "place": "h112_Bookstore_1txts",
+    "rt60": 0.2533156195396867,
+    "kept": true
+   },
+   {
+    "name": "h113_IceCreamParlor_1txts",
+    "place": "h113_IceCreamParlor_1txts",
+    "rt60": 0.3403027210990945,
+    "kept": true
+   },
+   {
+    "name": "h114_Restaurant_txts",
+    "place": "h114_Restaurant_txts",
+    "rt60": 0.2816620338355627,
+    "kept": true
+   },
+   {
+    "name": "h115_MovieTheater_1txts",
+    "place": "h115_MovieTheater_1txts",
+    "rt60": 0.3297572049848602,
+    "kept": true
+   },
+   {
+    "name": "h116_SuperMarket_1txts",
+    "place": "h116_SuperMarket_1txts",
+    "rt60": 0.2716261577490126,
+    "kept": true
+   },
+   {
+    "name": "h117_MITCampus_Atrium_1txts",
+    "place": "h117_MITCampus_Atrium_1txts",
+    "rt60": 0.4499578418998397,
+    "kept": true
+   },
+   {
+    "name": "h118_MITCampus_Atrium_1txts",
+    "place": "h118_MITCampus_Atrium_1txts",
+    "rt60": 0.5799171323634622,
+    "kept": true
+   },
+   {
+    "name": "h119_BasementStorage_1txts",
+    "place": "h119_BasementStorage_1txts",
+    "rt60": 0.1698187254826067,
+    "kept": false
+   },
+   {
+    "name": "h120_Gym_WeightRoom_1txts",
+    "place": "h120_Gym_WeightRoom_1txts",
+    "rt60": 0.37893763352958815,
+    "kept": true
+   },
+   {
+    "name": "h121_MITCampus_Atrium_1txts",
+    "place": "h121_MITCampus_Atrium_1txts",
+    "rt60": 0.4280287750239488,
+    "kept": true
+   },
+   {
+    "name": "h122_CoffeeShop_1txts",
+    "place": "h122_CoffeeShop_1txts",
+    "rt60": 0.148562397295982,
+    "kept": false
+   },
+   {
+    "name": "h123_WineBar_1txts",
+    "place": "h123_WineBar_1txts",
+    "rt60": 0.3686433078681674,
+    "kept": true
+   },
+   {
+    "name": "h124_Outside_MITCampusCourtyard_1txts",
+    "place": "h124_Outside_MITCampusCourtyard_1txts",
+    "rt60": 0.0962889482409624,
+    "kept": false
+   },
+   {
+    "name": "h125_Bar_1txts",
+    "place": "h125_Bar_1txts",
+    "rt60": 0.5807220620320063,
+    "kept": true
+   },
+   {
+    "name": "h126_Outside_Skatepark",
+    "place": "h126_Outside_Skatepark",
+    "rt60": 0.034025241780367456,
+    "kept": false
+   },
+   {
+    "name": "h127_Supermarket_1txts",
+    "place": "h127_Supermarket_1txts",
+    "rt60": 0.1651597067294013,
+    "kept": false
+   },
+   {
+    "name": "h128_Supermarket_1txts",
+    "place": "h128_Supermarket_1txts",
+    "rt60": 3.2968649843562496,
+    "kept": false
+   },
+   {
+    "name": "h129_Supermarket_1txts",
+    "place": "h129_Supermarket_1txts",
+    "rt60": 0.7564182319488301,
+    "kept": true
+   },
+   {
+    "name": "h130_Restaurant_1txs",
+    "place": "h130_Restaurant_1txs",
+    "rt60": 0.37163627523441023,
+    "kept": true
+   },
+   {
+    "name": "h131_Outside_PathAroundResevoir_1txs",
+    "place": "h131_Outside_PathAroundResevoir_1txs",
+    "rt60": 0.07917283132808002,
+    "kept": false
+   },
+   {
+    "name": "h132_ToyStore_1txts",
+    "place": "h132_ToyStore_1txts",
+    "rt60": 0.15634503230454447,
+    "kept": false
+   },
+   {
+    "name": "h133_SubwayStation_ParkStreetBoston_1txts",
+    "place": "h133_SubwayStation_ParkStreetBoston_1txts",
+    "rt60": 1.2697732645976676,
+    "kept": false
+   },
+   {
+    "name": "h134_ParkingLot_1txts",
+    "place": "h134_ParkingLot_1txts",
+    "rt60": 0.5322877757997817,
+    "kept": true
+   },
+   {
+    "name": "h135_KitchePantry_1txts",
+    "place": "h135_KitchePantry_1txts",
+    "rt60": 0.28226303642481126,
+    "kept": true
+   },
+   {
+    "name": "h136_SamdwichShop_1txts",
+    "place": "h136_SamdwichShop_1txts",
+    "rt60": 0.21656167604791107,
+    "kept": true
+   },
+   {
+    "name": "h137_Outside_StreetsOfCambridge_1txts",
+    "place": "h137_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.1510746579644487,
+    "kept": false
+   },
+   {
+    "name": "h138_Outside_StreetsOfCambridge_1txts",
+    "place": "h138_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.05370132511412157,
+    "kept": false
+   },
+   {
+    "name": "h139_OutsideStreetsOfBoston_1txts",
+    "place": "h139_OutsideStreetsOfBoston_1txts",
+    "rt60": 0.23211733960447206,
+    "kept": true
+   },
+   {
+    "name": "h140_Outside_StreetsOfSomerville_1txts",
+    "place": "h140_Outside_StreetsOfSomerville_1txts",
+    "rt60": 0.05879730650052205,
+    "kept": false
+   },
+   {
+    "name": "h141_Outside_MITCampus_1txts",
+    "place": "h141_Outside_MITCampus_1txts",
+    "rt60": 0.4549693822355875,
+    "kept": true
+   },
+   {
+    "name": "h142_Outside_StreetsOfBoston_1txts",
+    "place": "h142_Outside_StreetsOfBoston_1txts",
+    "rt60": 0.1640515877311156,
+    "kept": false
+   },
+   {
+    "name": "h143_Outside_StreetsOfBoston_1txts",
+    "place": "h143_Outside_StreetsOfBoston_1txts",
+    "rt60": 0.06650824000247929,
+    "kept": false
+   },
+   {
+    "name": "h144_Outside_StreetsOfSomerville_1txts",
+    "place": "h144_Outside_StreetsOfSomerville_1txts",
+    "rt60": 0.01292953720485918,
+    "kept": false
+   },
+   {
+    "name": "h145_Outside_StreetsOfBoston_1txts",
+    "place": "h145_Outside_StreetsOfBoston_1txts",
+    "rt60": 0.05396888993168735,
+    "kept": false
+   },
+   {
+    "name": "h146_Outside_MITCampus_1txts",
+    "place": "h146_Outside_MITCampus_1txts",
+    "rt60": 0.04902800169050842,
+    "kept": false
+   },
+   {
+    "name": "h147_Outside_MITCampus_1txts",
+    "place": "h147_Outside_MITCampus_1txts",
+    "rt60": 0.05372613425538362,
+    "kept": false
+   },
+   {
+    "name": "h148_Outside_StreetsOfCambridge_1txts",
+    "place": "h148_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.13664519122826815,
+    "kept": false
+   },
+   {
+    "name": "h149_Outside_StreetsOfSomerville_1txts",
+    "place": "h149_Outside_StreetsOfSomerville_1txts",
+    "rt60": 0.06248636412469785,
+    "kept": false
+   },
+   {
+    "name": "h150_Outside_MITCampus_1txts",
+    "place": "h150_Outside_MITCampus_1txts",
+    "rt60": 0.06773811339841415,
+    "kept": false
+   },
+   {
+    "name": "h151_Train_BostonTOrangeLine_1txts",
+    "place": "h151_Train_BostonTOrangeLine_1txts",
+    "rt60": 0.3519043775724248,
+    "kept": true
+   },
+   {
+    "name": "h152_OfficeBathroom_1txts",
+    "place": "h152_OfficeBathroom_1txts",
+    "rt60": 0.44841055973441046,
+    "kept": true
+   },
+   {
+    "name": "h153_Office_Foyer_1txts",
+    "place": "h153_Office_Foyer_1txts",
+    "rt60": 0.2763053570997989,
+    "kept": true
+   },
+   {
+    "name": "h154_OfficeKitchen_1txts",
+    "place": "h154_OfficeKitchen_1txts",
+    "rt60": 0.43180206954228934,
+    "kept": true
+   },
+   {
+    "name": "h155_FastFoodRestaurant_1txts",
+    "place": "h155_FastFoodRestaurant_1txts",
+    "rt60": 0.24305494711629347,
+    "kept": true
+   },
+   {
+    "name": "h156_Outside_StreetsOfCambridge_1txts",
+    "place": "h156_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.0661450477455671,
+    "kept": false
+   },
+   {
+    "name": "h157_ArtGallery_1txts",
+    "place": "h157_ArtGallery_1txts",
+    "rt60": 0.29364566316162655,
+    "kept": true
+   },
+   {
+    "name": "h158_HospitalWaitingRoom_1txts",
+    "place": "h158_HospitalWaitingRoom_1txts",
+    "rt60": 1.1020498266264112,
+    "kept": false
+   },
+   {
+    "name": "h159_DocrorsOffice_1txts",
+    "place": "h159_DocrorsOffice_1txts",
+    "rt60": 1.0153248731964175,
+    "kept": false
+   },
+   {
+    "name": "h160_DepartmentStore_1txts",
+    "place": "h160_DepartmentStore_1txts",
+    "rt60": 0.6610936140139079,
+    "kept": true
+   },
+   {
+    "name": "h161_MITCampus_Atrium_1txts",
+    "place": "h161_MITCampus_Atrium_1txts",
+    "rt60": 0.24898090045743237,
+    "kept": true
+   },
+   {
+    "name": "h162_Outside_Playground_1txts",
+    "place": "h162_Outside_Playground_1txts",
+    "rt60": 0.0863273339276271,
+    "kept": false
+   },
+   {
+    "name": "h163_Bathroom_1txts",
+    "place": "h163_Bathroom_1txts",
+    "rt60": 0.49671713697517145,
+    "kept": true
+   },
+   {
+    "name": "h164_Restaurant_1txts",
+    "place": "h164_Restaurant_1txts",
+    "rt60": 0.016434207776146733,
+    "kept": false
+   },
+   {
+    "name": "h165_Bar_1txts",
+    "place": "h165_Bar_1txts",
+    "rt60": 0.010695264890095006,
+    "kept": false
+   },
+   {
+    "name": "h166_MITDormLobby_1txts",
+    "place": "h166_MITDormLobby_1txts",
+    "rt60": 1.0813036235528533,
+    "kept": false
+   },
+   {
+    "name": "h167_Outside_MITCampus_1txts",
+    "place": "h167_Outside_MITCampus_1txts",
+    "rt60": 0.05761711307023881,
+    "kept": false
+   },
+   {
+    "name": "h168_Outside_StreetsOfcambridge_1txts",
+    "place": "h168_Outside_StreetsOfcambridge_1txts",
+    "rt60": 0.17350305698686158,
+    "kept": false
+   },
+   {
+    "name": "h169_IceCreamParlor_1txts",
+    "place": "h169_IceCreamParlor_1txts",
+    "rt60": 0.4206300474244319,
+    "kept": true
+   },
+   {
+    "name": "h170_Outside_BikePath_1txts",
+    "place": "h170_Outside_BikePath_1txts",
+    "rt60": 0.23700645795801117,
+    "kept": true
+   },
+   {
+    "name": "h171_Outside_BikePath_1txts",
+    "place": "h171_Outside_BikePath_1txts",
+    "rt60": 0.06646128551450149,
+    "kept": false
+   },
+   {
+    "name": "h172_Outside_EntranceOfLexingtonPublicLibrary_1txts",
+    "place": "h172_Outside_EntranceOfLexingtonPublicLibrary_1txts",
+    "rt60": 0.1853194364399332,
+    "kept": false
+   },
+   {
+    "name": "h173_Offixe_1txts",
+    "place": "h173_Offixe_1txts",
+    "rt60": 0.3400659882632623,
+    "kept": true
+   },
+   {
+    "name": "h174_Bar_1txts",
+    "place": "h174_Bar_1txts",
+    "rt60": 0.4411991954551574,
+    "kept": true
+   },
+   {
+    "name": "h175_ParkingLot_1txts",
+    "place": "h175_ParkingLot_1txts",
+    "rt60": 0.083552771500673,
+    "kept": false
+   },
+   {
+    "name": "h176_LivingRoom_1txts",
+    "place": "h176_LivingRoom_1txts",
+    "rt60": 0.4781599154858841,
+    "kept": true
+   },
+   {
+    "name": "h177_MITCampus_LaundryRoom_1txts",
+    "place": "h177_MITCampus_LaundryRoom_1txts",
+    "rt60": 0.2769659313338561,
+    "kept": true
+   },
+   {
+    "name": "h178_OfficeFoyer_1txts",
+    "place": "h178_OfficeFoyer_1txts",
+    "rt60": 0.7570518568568322,
+    "kept": true
+   },
+   {
+    "name": "h179_Bar_1txts",
+    "place": "h179_Bar_1txts",
+    "rt60": 0.705928610896639,
+    "kept": true
+   },
+   {
+    "name": "h180_Outside_Field_1txts",
+    "place": "h180_Outside_Field_1txts",
+    "rt60": 0.03742863601594158,
+    "kept": false
+   },
+   {
+    "name": "h181_Hallway_MITInfiniteCorridor_1txs",
+    "place": "h181_Hallway_MITInfiniteCorridor_1txs",
+    "rt60": 0.9063248416023588,
+    "kept": true
+   },
+   {
+    "name": "h182_Hallway_MITInfiniteCorridor_1txt",
+    "place": "h182_Hallway_MITInfiniteCorridor_1txt",
+    "rt60": 0.9914863098310273,
+    "kept": true
+   },
+   {
+    "name": "h183_BackPorchOfSuburbanHome_1txts",
+    "place": "h183_BackPorchOfSuburbanHome_1txts",
+    "rt60": 0.18172347151758025,
+    "kept": false
+   },
+   {
+    "name": "h184_BilliardsRoom_1txts",
+    "place": "h184_BilliardsRoom_1txts",
+    "rt60": 0.7419008255229613,
+    "kept": true
+   },
+   {
+    "name": "h185_Hallway_House_1txts",
+    "place": "h185_Hallway_House_1txts",
+    "rt60": 0.4576811318187164,
+    "kept": true
+   },
+   {
+    "name": "h186_Outside_SoccerField_1txts",
+    "place": "h186_Outside_SoccerField_1txts",
+    "rt60": 0.05177839345311525,
+    "kept": false
+   },
+   {
+    "name": "h187_Outside_StreetsOfCambridge_1txts",
+    "place": "h187_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.09953756657981927,
+    "kept": false
+   },
+   {
+    "name": "h188_Bar_1txts",
+    "place": "h188_Bar_1txts",
+    "rt60": 0.25905362004399424,
+    "kept": true
+   },
+   {
+    "name": "h189_Outside_GravelPathThroughForest_1txts",
+    "place": "h189_Outside_GravelPathThroughForest_1txts",
+    "rt60": 0.08367800407046365,
+    "kept": false
+   },
+   {
+    "name": "h190_Train_BostonTGreenline_1txts",
+    "place": "h190_Train_BostonTGreenline_1txts",
+    "rt60": 0.29513538087584973,
+    "kept": true
+   },
+   {
+    "name": "h191_Kitchen_1txts",
+    "place": "h191_Kitchen_1txts",
+    "rt60": 0.3343414938027388,
+    "kept": true
+   },
+   {
+    "name": "h192_PorchOfSuburbanHouse_1txts",
+    "place": "h192_PorchOfSuburbanHouse_1txts",
+    "rt60": 0.27186314818997187,
+    "kept": true
+   },
+   {
+    "name": "h193_LivingRoom_1txts",
+    "place": "h193_LivingRoom_1txts",
+    "rt60": 0.28709416133049537,
+    "kept": true
+   },
+   {
+    "name": "h194_Outside_SuburbanDriveway_1txts",
+    "place": "h194_Outside_SuburbanDriveway_1txts",
+    "rt60": 0.05465828770416539,
+    "kept": false
+   },
+   {
+    "name": "h195_Outside_SuburbanFronyYard_1txts",
+    "place": "h195_Outside_SuburbanFronyYard_1txts",
+    "rt60": 0.01767852215539566,
+    "kept": false
+   },
+   {
+    "name": "h196_FastFoodRestaurant_1txts",
+    "place": "h196_FastFoodRestaurant_1txts",
+    "rt60": 0.6594521601574236,
+    "kept": true
+   },
+   {
+    "name": "h197_Hallway_MITCampus_1txts",
+    "place": "h197_Hallway_MITCampus_1txts",
+    "rt60": 0.4156816847753512,
+    "kept": true
+   },
+   {
+    "name": "h198_Hallway_MITCampus_1txts",
+    "place": "h198_Hallway_MITCampus_1txts",
+    "rt60": 0.237802025744395,
+    "kept": true
+   },
+   {
+    "name": "h199_Outside_DoorstepOfHouseInCambridge_1txts",
+    "place": "h199_Outside_DoorstepOfHouseInCambridge_1txts",
+    "rt60": 0.21438937062715943,
+    "kept": true
+   },
+   {
+    "name": "h200_DryCleaners_1txts",
+    "place": "h200_DryCleaners_1txts",
+    "rt60": 0.4956678964158216,
+    "kept": true
+   },
+   {
+    "name": "h201_MITCampus_DramaRoom_1txts",
+    "place": "h201_MITCampus_DramaRoom_1txts",
+    "rt60": 0.4758650783178184,
+    "kept": true
+   },
+   {
+    "name": "h202_Diningroom_1txts",
+    "place": "h202_Diningroom_1txts",
+    "rt60": 0.5457520877593416,
+    "kept": true
+   },
+   {
+    "name": "h203_Outside_StreetsOfSomerville_1txts",
+    "place": "h203_Outside_StreetsOfSomerville_1txts",
+    "rt60": 0.6158261424849928,
+    "kept": true
+   },
+   {
+    "name": "h204_Outside_Forest_1txts",
+    "place": "h204_Outside_Forest_1txts",
+    "rt60": 0.08995664881623047,
+    "kept": false
+   },
+   {
+    "name": "h205_Outside_Forest_1txts",
+    "place": "h205_Outside_Forest_1txts",
+    "rt60": 0.05996765123267123,
+    "kept": false
+   },
+   {
+    "name": "h206_Outside_Forest_1txts",
+    "place": "h206_Outside_Forest_1txts",
+    "rt60": 0.07710758256959936,
+    "kept": false
+   },
+   {
+    "name": "h207_Outside_Forest_1txts",
+    "place": "h207_Outside_Forest_1txts",
+    "rt60": 0.07191159953213053,
+    "kept": false
+   },
+   {
+    "name": "h208_Outside_Forest_1txts",
+    "place": "h208_Outside_Forest_1txts",
+    "rt60": 0.06885232162152125,
+    "kept": false
+   },
+   {
+    "name": "h209_Outside_Forest_1txts",
+    "place": "h209_Outside_Forest_1txts",
+    "rt60": 0.044864378521403084,
+    "kept": false
+   },
+   {
+    "name": "h210_Outside_Forest_1txts",
+    "place": "h210_Outside_Forest_1txts",
+    "rt60": 0.06240723013770576,
+    "kept": false
+   },
+   {
+    "name": "h211_Stairwell_1txts",
+    "place": "h211_Stairwell_1txts",
+    "rt60": 1.2739022152728692,
+    "kept": false
+   },
+   {
+    "name": "h212_Outside_StreetsOfSomerville_1txts",
+    "place": "h212_Outside_StreetsOfSomerville_1txts",
+    "rt60": 0.01564716818486974,
+    "kept": false
+   },
+   {
+    "name": "h213_SubwayStation_CentralSquareCambridge_1txts",
+    "place": "h213_SubwayStation_CentralSquareCambridge_1txts",
+    "rt60": 0.620246462295058,
+    "kept": true
+   },
+   {
+    "name": "h214_Pizzeria_1txts",
+    "place": "h214_Pizzeria_1txts",
+    "rt60": 0.21279764600051246,
+    "kept": true
+   },
+   {
+    "name": "h215_SandwichShop_1txts",
+    "place": "h215_SandwichShop_1txts",
+    "rt60": 0.5635652846454712,
+    "kept": true
+   },
+   {
+    "name": "h216_Outside_StreetsOfCambridge_1txts",
+    "place": "h216_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.08435516028012265,
+    "kept": false
+   },
+   {
+    "name": "h217_Outside_StreetsOfcambridge_1txts",
+    "place": "h217_Outside_StreetsOfcambridge_1txts",
+    "rt60": 0.07905015910273583,
+    "kept": false
+   },
+   {
+    "name": "h218_StreetsOfBoston_1txts",
+    "place": "h218_StreetsOfBoston_1txts",
+    "rt60": 0.09562651380588916,
+    "kept": false
+   },
+   {
+    "name": "h219_StreetsOfCambridge_1txs",
+    "place": "h219_StreetsOfCambridge_1txs",
+    "rt60": 0.08140173882869789,
+    "kept": false
+   },
+   {
+    "name": "h220_StreetsOfcambridge_1txts",
+    "place": "h220_StreetsOfcambridge_1txts",
+    "rt60": 0.0999138413042913,
+    "kept": false
+   },
+   {
+    "name": "h221_StreetsOfCambridge_1txts",
+    "place": "h221_StreetsOfCambridge_1txts",
+    "rt60": 0.1401044543096272,
+    "kept": false
+   },
+   {
+    "name": "h222_StreetsOfcambridge_1txts",
+    "place": "h222_StreetsOfcambridge_1txts",
+    "rt60": 0.05260605797334913,
+    "kept": false
+   },
+   {
+    "name": "h223_StreetsOfCambridge_1txts",
+    "place": "h223_StreetsOfCambridge_1txts",
+    "rt60": 0.04837304539863644,
+    "kept": false
+   },
+   {
+    "name": "h224_StreetsOfBoston_1txts",
+    "place": "h224_StreetsOfBoston_1txts",
+    "rt60": 0.0687605162024332,
+    "kept": false
+   },
+   {
+    "name": "h225_StreetsOfCambridge_1txts",
+    "place": "h225_StreetsOfCambridge_1txts",
+    "rt60": 0.02909104234082575,
+    "kept": false
+   },
+   {
+    "name": "h226_Pizzeria_1txts",
+    "place": "h226_Pizzeria_1txts",
+    "rt60": 0.4646681622041682,
+    "kept": true
+   },
+   {
+    "name": "h227_Outside_ParkingLot_1txts",
+    "place": "h227_Outside_ParkingLot_1txts",
+    "rt60": 0.012757500011291877,
+    "kept": false
+   },
+   {
+    "name": "h228_Outside_MITCampus_1txts",
+    "place": "h228_Outside_MITCampus_1txts",
+    "rt60": 0.3020514139862069,
+    "kept": true
+   },
+   {
+    "name": "h229_Office_Lobby_1txts",
+    "place": "h229_Office_Lobby_1txts",
+    "rt60": 0.6402452303071942,
+    "kept": true
+   },
+   {
+    "name": "h230_SuburbanBackyard_1txts",
+    "place": "h230_SuburbanBackyard_1txts",
+    "rt60": 0.32507367451782493,
+    "kept": true
+   },
+   {
+    "name": "h231_Classroom_1txts",
+    "place": "h231_Classroom_1txts",
+    "rt60": 0.6541414628950375,
+    "kept": true
+   },
+   {
+    "name": "h232_Hallway_MITCampus_1txts",
+    "place": "h232_Hallway_MITCampus_1txts",
+    "rt60": 1.2152804610570784,
+    "kept": false
+   },
+   {
+    "name": "h234_Bathroom_1txts",
+    "place": "h234_Bathroom_1txts",
+    "rt60": 0.8320812358223776,
+    "kept": true
+   },
+   {
+    "name": "h235_Outside_Field_1txts",
+    "place": "h235_Outside_Field_1txts",
+    "rt60": 0.0615122739964155,
+    "kept": false
+   },
+   {
+    "name": "h236_BostonPubliLibrary_1txts",
+    "place": "h236_BostonPubliLibrary_1txts",
+    "rt60": 1.968740825527234,
+    "kept": false
+   },
+   {
+    "name": "h237_Classroom_1txs",
+    "place": "h237_Classroom_1txs",
+    "rt60": 0.7671997578860384,
+    "kept": true
+   },
+   {
+    "name": "h238_Hallway_MITCampus_1txts",
+    "place": "h238_Hallway_MITCampus_1txts",
+    "rt60": 1.0307471106838602,
+    "kept": false
+   },
+   {
+    "name": "h239_Hallway_MITCampus_1txts",
+    "place": "h239_Hallway_MITCampus_1txts",
+    "rt60": 1.1010039945640333,
+    "kept": false
+   },
+   {
+    "name": "h240_Classroom_1txts",
+    "place": "h240_Classroom_1txts",
+    "rt60": 0.3801808724053501,
+    "kept": true
+   },
+   {
+    "name": "h241_Classroom_1txts",
+    "place": "h241_Classroom_1txts",
+    "rt60": 0.5219634781953794,
+    "kept": true
+   },
+   {
+    "name": "h242_Classroom_1txts",
+    "place": "h242_Classroom_1txts",
+    "rt60": 0.6651471131869113,
+    "kept": true
+   },
+   {
+    "name": "h243_Hallway_MITCampus_1txts",
+    "place": "h243_Hallway_MITCampus_1txts",
+    "rt60": 1.2096904656483025,
+    "kept": false
+   },
+   {
+    "name": "h244_Classroom_1txts",
+    "place": "h244_Classroom_1txts",
+    "rt60": 0.9505768578526,
+    "kept": true
+   },
+   {
+    "name": "h245_Classroom_1txts",
+    "place": "h245_Classroom_1txts",
+    "rt60": 0.35913283072269375,
+    "kept": true
+   },
+   {
+    "name": "h246_Classroom_1txts",
+    "place": "h246_Classroom_1txts",
+    "rt60": 1.519381576191528,
+    "kept": false
+   },
+   {
+    "name": "h247_Classroom_1txts",
+    "place": "h247_Classroom_1txts",
+    "rt60": 0.40441499382611895,
+    "kept": true
+   },
+   {
+    "name": "h248_Classroom_1txts",
+    "place": "h248_Classroom_1txts",
+    "rt60": 0.23712017920896497,
+    "kept": true
+   },
+   {
+    "name": "h249_Classroom_1txts",
+    "place": "h249_Classroom_1txts",
+    "rt60": 0.3282112698696472,
+    "kept": true
+   },
+   {
+    "name": "h250_Classroom_1txts",
+    "place": "h250_Classroom_1txts",
+    "rt60": 0.4044133284842168,
+    "kept": true
+   },
+   {
+    "name": "h251_Hallway_MITCampus_1txts",
+    "place": "h251_Hallway_MITCampus_1txts",
+    "rt60": 1.9447094527184225,
+    "kept": false
+   },
+   {
+    "name": "h252_Auditorium_1txts",
+    "place": "h252_Auditorium_1txts",
+    "rt60": 0.7798352939939475,
+    "kept": true
+   },
+   {
+    "name": "h253_Classroom_1txts",
+    "place": "h253_Classroom_1txts",
+    "rt60": 0.5716062361364488,
+    "kept": true
+   },
+   {
+    "name": "h254_Classroom_1txts",
+    "place": "h254_Classroom_1txts",
+    "rt60": 0.458646395702284,
+    "kept": true
+   },
+   {
+    "name": "h255_MITCampus_StudentLounge_1txts",
+    "place": "h255_MITCampus_StudentLounge_1txts",
+    "rt60": 1.5865735988785128,
+    "kept": false
+   },
+   {
+    "name": "h256_Stairwell_1txts",
+    "place": "h256_Stairwell_1txts",
+    "rt60": 1.8716669096030591,
+    "kept": false
+   },
+   {
+    "name": "h257_Hallway_MITCampus_1txts",
+    "place": "h257_Hallway_MITCampus_1txts",
+    "rt60": 0.20999386564975828,
+    "kept": true
+   },
+   {
+    "name": "h258_Classroom_1txts",
+    "place": "h258_Classroom_1txts",
+    "rt60": 0.3451931942094572,
+    "kept": true
+   },
+   {
+    "name": "h259_Classroom_1txts",
+    "place": "h259_Classroom_1txts",
+    "rt60": 0.38837459041850436,
+    "kept": true
+   },
+   {
+    "name": "h260_Classroom_1txts",
+    "place": "h260_Classroom_1txts",
+    "rt60": 0.24131982532755242,
+    "kept": true
+   },
+   {
+    "name": "h261_Classroom_1txts",
+    "place": "h261_Classroom_1txts",
+    "rt60": 0.28251179311852087,
+    "kept": true
+   },
+   {
+    "name": "h262_Classroom_1txts",
+    "place": "h262_Classroom_1txts",
+    "rt60": 0.48548895273304166,
+    "kept": true
+   },
+   {
+    "name": "h263_Outside_StreetsOfCambridge_1txts",
+    "place": "h263_Outside_StreetsOfCambridge_1txts",
+    "rt60": 0.07748278926794158,
+    "kept": false
+   },
+   {
+    "name": "h264_Hallway_MITCampus_1txts",
+    "place": "h264_Hallway_MITCampus_1txts",
+    "rt60": 0.32349657517364017,
+    "kept": true
+   },
+   {
+    "name": "h265_Classroom_1txts",
+    "place": "h265_Classroom_1txts",
+    "rt60": 0.4094481937721796,
+    "kept": true
+   },
+   {
+    "name": "h266_MITCampus_StduentLounge_1txts",
+    "place": "h266_MITCampus_StduentLounge_1txts",
+    "rt60": 0.3301439960900801,
+    "kept": true
+   },
+   {
+    "name": "h267_MITCampus_Atrium_1txts",
+    "place": "h267_MITCampus_Atrium_1txts",
+    "rt60": 1.8630116970167265,
+    "kept": false
+   },
+   {
+    "name": "h268_BasementOfSuburbanHome_1txts",
+    "place": "h268_BasementOfSuburbanHome_1txts",
+    "rt60": 0.2855240290662766,
+    "kept": true
+   },
+   {
+    "name": "h269_Office_ConferenceRoom_1txts",
+    "place": "h269_Office_ConferenceRoom_1txts",
+    "rt60": 0.5568978709731283,
+    "kept": true
+   },
+   {
+    "name": "h270_Hallway_House_1txts",
+    "place": "h270_Hallway_House_1txts",
+    "rt60": 0.599770192140067,
+    "kept": true
+   },
+   {
+    "name": "h271_Outside_InTramStopRainShelter_2txts",
+    "place": "h271_Outside_InTramStopRainShelter_2txts",
+    "rt60": 0.45556933044509923,
+    "kept": true
+   }
+  ],
+  "kept_names": [
+   "h001_Bedroom_65txts",
+   "h002_Bedroom_62txts",
+   "h004_LivingRoom_Large_48txts",
+   "h005_Office_Small_44txts",
+   "h006_Bedroom_42txts",
+   "h007_Bathroom_Small_41txts",
+   "h008_Bedroom_35txts",
+   "h009_Office_32txts",
+   "h010_Livingroom_31txts",
+   "h012_Kitchen_22txts",
+   "h013_Hospital_ExaminationRoom_19txts",
+   "h014_HomeExerciseRoom_18txts",
+   "h015_Bedroom_174txts",
+   "h016_MasterBedroom_15txts",
+   "h017_Livingroom_152txts",
+   "h018_Kitchen_12txts",
+   "h020_Livingroom_10txts",
+   "h021_Bedroom_102txts",
+   "h022_Office_Foyer_9txts",
+   "h024_Bathroom_9txts",
+   "h027_Classroom_8txts",
+   "h028_Classroom_8txts",
+   "h029_BabysRoom_8txts",
+   "h030_Campground_AFrameCabin_8txts",
+   "h031_Bedroom_7txts",
+   "h032_Bedroom_6txts",
+   "h033_Classroom_6txts",
+   "h034_Classroom_6txts",
+   "h035_Bar_LargeSportsBar_5txts",
+   "h036_Bathroom_5txts",
+   "h039_Classroom_5txts",
+   "h043_Train_BostonTRedLine_4txts",
+   "h045_Livingroom_4txts",
+   "h047_Hallway_MIT_4txts",
+   "h048_Bathroom_MITCampus_3txts",
+   "h050_Bar_IrishPub_3txts",
+   "h051_SuperMarket_3txts",
+   "h053_Office_ConferenceRoom_stxts",
+   "h054_Kitchen_3txts",
+   "h055_Hallway_House_3txts",
+   "h058_Campground_Dininghall_3txts",
+   "h062_Campground_Dininghall_3txts",
+   "h064_Classroom_3txts",
+   "h065_Classroom_3txts",
+   "h066_MITCampus_StudentLounge_2txts",
+   "h067_Bar_2txts",
+   "h068_SwimmingPool_2txts",
+   "h069_Supermarket_2txts",
+   "h071_Shower_2txts",
+   "h072_Bar_2txts",
+   "h073_MITCampus_StudentLounge_2txts",
+   "h075_Hallway_Office_2txts",
+   "h076_OfficeBathroom_2txts",
+   "h077_MITCampus_StudentLounge_2txts",
+   "h078_Bar_2txts",
+   "h079_Bar_2txts",
+   "h082_HomeFoyer_2txts",
+   "h087_ArtGallery_2txts",
+   "h089_MITCampus_StudentLounge_2txts",
+   "h091_Bar_2txts",
+   "h092_Office_ConferenceRoom_2txts",
+   "h093_Restaurant_2txts",
+   "h095_Campground_Cabin_2txts",
+   "h096_Hotel_Ballroom_2txts",
+   "h097_MITCampus_Atrium_2txts",
+   "h098_Bedroom_2txts",
+   "h099_Classroom_2txts",
+   "h100_Classroom_2txts",
+   "h101_Classroom_2txts",
+   "h102_Stairwell_ElementraySchool_1txts",
+   "h103_Classroom_2txts",
+   "h104_Classroom_2txts",
+   "h105_Classroom_2txts",
+   "h106_Classroom_2txts",
+   "h107_Supermerket_1txts",
+   "h108_MITCampus_ComputerRoom_1txts",
+   "h109_CoffeeShop_1txts",
+   "h110_Office_MeetingRoom_1txts",
+   "h111_Kitchen_1txts",
+   "h112_Bookstore_1txts",
+   "h113_IceCreamParlor_1txts",
+   "h114_Restaurant_txts",
+   "h115_MovieTheater_1txts",
+   "h116_SuperMarket_1txts",
+   "h117_MITCampus_Atrium_1txts",
+   "h118_MITCampus_Atrium_1txts",
+   "h120_Gym_WeightRoom_1txts",
+   "h121_MITCampus_Atrium_1txts",
+   "h123_WineBar_1txts",
+   "h125_Bar_1txts",
+   "h129_Supermarket_1txts",
+   "h130_Restaurant_1txs",
+   "h134_ParkingLot_1txts",
+   "h135_KitchePantry_1txts",
+   "h136_SamdwichShop_1txts",
+   "h139_OutsideStreetsOfBoston_1txts",
+   "h141_Outside_MITCampus_1txts",
+   "h151_Train_BostonTOrangeLine_1txts",
+   "h152_OfficeBathroom_1txts",
+   "h153_Office_Foyer_1txts",
+   "h154_OfficeKitchen_1txts",
+   "h155_FastFoodRestaurant_1txts",
+   "h157_ArtGallery_1txts",
+   "h160_DepartmentStore_1txts",
+   "h161_MITCampus_Atrium_1txts",
+   "h163_Bathroom_1txts",
+   "h169_IceCreamParlor_1txts",
+   "h170_Outside_BikePath_1txts",
+   "h173_Offixe_1txts",
+   "h174_Bar_1txts",
+   "h176_LivingRoom_1txts",
+   "h177_MITCampus_LaundryRoom_1txts",
+   "h178_OfficeFoyer_1txts",
+   "h179_Bar_1txts",
+   "h181_Hallway_MITInfiniteCorridor_1txs",
+   "h182_Hallway_MITInfiniteCorridor_1txt",
+   "h184_BilliardsRoom_1txts",
+   "h185_Hallway_House_1txts",
+   "h188_Bar_1txts",
+   "h190_Train_BostonTGreenline_1txts",
+   "h191_Kitchen_1txts",
+   "h192_PorchOfSuburbanHouse_1txts",
+   "h193_LivingRoom_1txts",
+   "h196_FastFoodRestaurant_1txts",
+   "h197_Hallway_MITCampus_1txts",
+   "h198_Hallway_MITCampus_1txts",
+   "h199_Outside_DoorstepOfHouseInCambridge_1txts",
+   "h200_DryCleaners_1txts",
+   "h201_MITCampus_DramaRoom_1txts",
+   "h202_Diningroom_1txts",
+   "h203_Outside_StreetsOfSomerville_1txts",
+   "h213_SubwayStation_CentralSquareCambridge_1txts",
+   "h214_Pizzeria_1txts",
+   "h215_SandwichShop_1txts",
+   "h226_Pizzeria_1txts",
+   "h228_Outside_MITCampus_1txts",
+   "h229_Office_Lobby_1txts",
+   "h230_SuburbanBackyard_1txts",
+   "h231_Classroom_1txts",
+   "h234_Bathroom_1txts",
+   "h237_Classroom_1txs",
+   "h240_Classroom_1txts",
+   "h241_Classroom_1txts",
+   "h242_Classroom_1txts",
+   "h244_Classroom_1txts",
+   "h245_Classroom_1txts",
+   "h247_Classroom_1txts",
+   "h248_Classroom_1txts",
+   "h249_Classroom_1txts",
+   "h250_Classroom_1txts",
+   "h252_Auditorium_1txts",
+   "h253_Classroom_1txts",
+   "h254_Classroom_1txts",
+   "h257_Hallway_MITCampus_1txts",
+   "h258_Classroom_1txts",
+   "h259_Classroom_1txts",
+   "h260_Classroom_1txts",
+   "h261_Classroom_1txts",
+   "h262_Classroom_1txts",
+   "h264_Hallway_MITCampus_1txts",
+   "h265_Classroom_1txts",
+   "h266_MITCampus_StduentLounge_1txts",
+   "h268_BasementOfSuburbanHome_1txts",
+   "h269_Office_ConferenceRoom_1txts",
+   "h270_Hallway_House_1txts",
+   "h271_Outside_InTramStopRainShelter_2txts"
+  ],
+  "kept_c50_db": [
+   15.2944272300787,
+   13.319975064495067,
+   15.135207461386475,
+   21.19149344085864,
+   17.009996380974787,
+   6.8670172112194425,
+   21.597969660646022,
+   16.73936901252001,
+   10.124473413276611,
+   12.960112487311141,
+   9.69845714774833,
+   13.899657637378729,
+   12.564493213258173,
+   7.466215495291989,
+   14.276407125048117,
+   14.812772339822228,
+   15.586861560973176,
+   10.812798266365043,
+   11.567772962797257,
+   7.912438018205188,
+   13.782360544643026,
+   8.400144321996603,
+   12.477909912736456,
+   16.602354721610485,
+   8.343729712285501,
+   7.4414503584022444,
+   10.798617793412689,
+   2.9007803019184966,
+   12.87370937454144,
+   3.2935664868916947,
+   9.279515346770303,
+   -3.8081194479612526,
+   12.131772220926058,
+   5.838989849434036,
+   3.3958668302850956,
+   22.950870485242355,
+   15.146464382249054,
+   26.69994979468674,
+   10.32957087395641,
+   7.071258615650057,
+   4.923549397076687,
+   15.117252582523118,
+   7.4292428724258555,
+   9.08091894943133,
+   6.809714026786069,
+   14.08218651045173,
+   17.006254864070325,
+   14.857712540260424,
+   16.897707736660127,
+   13.152902365206389,
+   7.50523789596608,
+   17.629712055489183,
+   10.658776330119927,
+   13.855187598792835,
+   14.600284425878655,
+   14.6689052974954,
+   9.87045413275457,
+   10.735762546506542,
+   15.150083489744086,
+   12.661381729771255,
+   9.552823709010909,
+   20.455005797815286,
+   13.106372630817278,
+   14.629139894712345,
+   22.614979246450385,
+   15.104757370343407,
+   15.995543240569335,
+   5.453211386408695,
+   11.627900247421067,
+   11.981910302296004,
+   6.9803635989358535,
+   13.385780799014164,
+   14.710064250553499,
+   15.733668203026594,
+   10.506414653391865,
+   12.017668362491866,
+   10.267760228293083,
+   16.019473905541155,
+   8.315217772695464,
+   15.375528255956898,
+   13.571788696136831,
+   21.62682780753023,
+   14.623449984610593,
+   18.989582616582034,
+   13.159530568912706,
+   13.499153419671927,
+   14.548798202464596,
+   22.029811473747195,
+   14.265448656382095,
+   9.876803409065879,
+   15.171724181093785,
+   13.67319568103726,
+   17.52639985589625,
+   10.02372812191102,
+   17.846653295877193,
+   7.771432622352688,
+   22.49511438714101,
+   10.092512784352978,
+   9.708717420122221,
+   12.653952396843877,
+   7.934447488925801,
+   21.52006522670601,
+   12.067850662770372,
+   16.741409235379955,
+   17.593594201353046,
+   8.104319969004184,
+   14.263336940814265,
+   27.005786255513495,
+   15.847896657848233,
+   9.90810584203384,
+   10.742188666969133,
+   17.405282522355684,
+   7.400972343633527,
+   14.66112496439331,
+   15.8015660875922,
+   8.456803798292094,
+   9.800669610921656,
+   9.774453376942887,
+   17.752553743469328,
+   13.059785707379849,
+   12.411722642022532,
+   18.40161367035555,
+   14.329082661350206,
+   6.164446822053897,
+   10.361298227572728,
+   24.19839933032049,
+   15.720354619024155,
+   8.606866135498741,
+   8.927706260914569,
+   6.349956957366136,
+   7.773137180827087,
+   5.372123566844929,
+   17.686142982231814,
+   17.23868373939179,
+   11.159529780858595,
+   21.362640583511997,
+   12.141874211042412,
+   21.431784270708366,
+   6.673585386808558,
+   3.7004828070685973,
+   15.084592724963189,
+   9.732401485773575,
+   13.8157224899561,
+   4.576591535837085,
+   12.125018362539937,
+   10.623026675768486,
+   21.039343450741043,
+   20.419165176322174,
+   13.017103869339957,
+   7.429178555652287,
+   7.210620470866949,
+   9.719302915181624,
+   18.88819905884421,
+   3.2129916123037665,
+   6.032699111661211,
+   14.700714759503605,
+   20.110647721826517,
+   14.740166887102287,
+   11.51731781943834,
+   6.419862629813076,
+   8.723437296568994,
+   8.009085323549058,
+   14.85934280119696,
+   8.847529292042017,
+   9.242213945086139,
+   8.555376202435456
+  ]
+ }
+}

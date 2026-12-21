@@ -5,10 +5,11 @@ rooms, a neural surrogate of the solver used as a world model, and reinforcement
 that surrogate.
 
 **Status: early. Milestone 1 (solver, room sampler, RIR generator, audio helpers) is done. Of milestone 2,
-steps 2.1 to 2.3 are done: the speech pipeline, two classical dereverberation baselines and a learned mask
-model, measured on held-out rooms and speakers, first in the solver band and then in the full band through
-a hybrid RIR. The learned model does not beat WPE in either.**
-The measured-room test, the surrogate, RL and the fast kernels are planned, not done.
+steps 2.1 to 2.4 are done: the speech pipeline, two classical dereverberation baselines and a learned mask
+model, measured on held-out simulated rooms (in the solver band, then in the full band through a hybrid
+RIR) and on measured rooms. The learned model does not beat WPE on simulated rooms, and on measured rooms
+it keeps only part of its gain while WPE keeps all of it.** ViSQOL, the surrogate, RL and the fast kernels
+are planned, not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -38,21 +39,25 @@ The three parts share one object, the wave-equation solver:
   reverberation with a known RT60 (Lebart et al. 2001).
 - `src/awm/hybrid.py`: full-band RIRs from the solver's band-limited ones: the solver below 1.1 kHz,
   a direct impulse and an exponentially decaying noise tail with the room's RT60 above it.
+- `src/awm/measured.py`: measured RIRs (AIR, MIT IR Survey) resampled, aligned and cut like the simulated
+  ones, and selected by decay time.
 - `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of about 1 M parameters that
   estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
 - `scripts/fetch_librispeech.py`, `scripts/train_dereverb.py`, `scripts/eval_dereverb.py`: speech
   download (MD5-checked), model training, and the evaluation behind the milestone 2 tables.
   `scripts/analyse_dereverb.py` gives the breakdowns by room, speaker and band behind the lists below
-  them; `scripts/check_hybrid.py` checks the hybrid RIRs.
-- `tests/`: 52 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+  them; `scripts/check_hybrid.py` checks the hybrid RIRs; `scripts/fetch_measured_rirs.py` and
+  `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs.
+- `tests/`: 62 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
   bands are kept; both baselines reduce reverberation on a synthetic room; the STFT round trip is
   exact, the network is causal and a few training steps raise SI-SDR; the hybrid RIR keeps the solver's
   low band, and against a known full-band RIR its high band has the right direct and late levels
-  (within 2 dB) and decay time (within 5 %); plus tests for the audio helpers and the room sampler.
+  (within 2 dB) and decay time (within 5 %); resampling a measured RIR keeps its decay time; C50 matches
+  the closed form for an exponential decay; plus tests for the audio helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -81,7 +86,8 @@ numpy, i7-1355U laptop on battery with the balanced power plan). 200 rooms take 
   steps; a faster solver (milestone 5) widens the band at a cost of about 27 times more work at 48 kHz.
 - 2D instead of 3D, uniform damping instead of frequency-dependent wall absorption, rectangular
   rooms only (obstacles are milestone 3).
-- Nothing here has been checked against measured RIRs yet.
+- Measured RIRs are only used in step 2.4, to test the speech models; the solver itself has not been
+  compared with a measured room.
 
 ## Milestone 2.1: band-limited dereverberation, classical baselines
 
@@ -354,6 +360,126 @@ Limits of these numbers, in addition to those of 2.1 and 2.2:
 - One training run, with an architecture changed from 2.2 to stay at about 1 M parameters. Whether a
   larger or longer-trained model would close the gap to WPE has not been measured.
 
+## Milestone 2.4: measured rooms
+
+**Question.** How much of the gain measured on simulated rooms survives in real rooms? Nothing was
+retrained or tuned for this step. WPE keeps the settings chosen on the simulated validation rooms
+(40 taps, delay 6). The late-reverb subtraction gets the measured decay time. The learned models are
+the ones from 2.2 (solver band) and 2.3 (full band).
+
+**Data.** Two public sets of measured RIRs (`scripts/fetch_measured_rirs.py`, `src/awm/measured.py`):
+
+- **AIR**, the Aachen Impulse Response database (Jeub et al. 2009). One RIR per room and distance:
+  the right microphone, without the dummy head where that was measured, frontal direction. 27 RIRs in
+  6 rooms, 48 kHz.
+- **MIT IR Survey** (Traer and McDermott 2016). 270 everyday places, indoors and outdoors, each measured
+  once with 1.5 m between loudspeaker and microphone, 32 kHz.
+
+Every RIR is resampled to 16 kHz, its largest peak is taken as the direct sound and moved to 2.5 ms,
+and it is cut or zero-padded to 1.2 s, the length of the simulated RIRs. The decay time is measured
+in 300 to 900 Hz, inside the solver band. On the simulated test RIRs it comes out 0.8 % above the
+target RT60 on average. I fixed one rule before any evaluation: keep the RIRs whose decay time lies in
+0.2 to 1.0 s, the range the simulated rooms were drawn from. The test is therefore whether the models
+transfer to real rooms of the kind they were trained on, not to every real room.
+
+| Set | RIRs kept | Places | Decay time of the kept RIRs |
+|---|---|---|---|
+| AIR | 17 of 27 | 4 of 6: meeting room (0.29 to 0.36 s), office (0.66 s), stairway (0.78 to 1.00 s), lecture room (0.84 to 0.92 s). Out: booth (0.08 s), church (2.7 to 3.3 s) | median 0.78 s |
+| MIT | 166 of 270 | 166 places, 8 of them outdoors by their name; 75 places below 0.2 s or not measurable, 29 above 1.0 s | median 0.41 s |
+
+The same speakers and item count as before: the 4 test speakers, 300 items per set. In the solver-band
+runs the speech is low-passed to 1.1 kHz as in 2.1 and 2.2; in the full-band runs it is not.
+
+```bash
+python scripts/fetch_measured_rirs.py --out data/measured
+python scripts/prepare_measured_rirs.py --out results/measured_rirs.json
+python scripts/eval_dereverb.py --measured data/measured/air.npz --split test --n-items 300 --wpe-taps 40 --wpe-delay 6 --model runs/crn_2_2.pt --out results/dereverb_2_4_air_band.json
+python scripts/eval_dereverb.py --measured data/measured/air.npz --split test --n-items 300 --full-band --wpe-taps 40 --wpe-delay 6 --model runs/crn_2_3.pt --out results/dereverb_2_4_air_full.json
+python scripts/eval_dereverb.py --measured data/measured/mit.npz --split test --n-items 300 --wpe-taps 40 --wpe-delay 6 --model runs/crn_2_2.pt --out results/dereverb_2_4_mit_band.json
+python scripts/eval_dereverb.py --measured data/measured/mit.npz --split test --n-items 300 --full-band --wpe-taps 40 --wpe-delay 6 --model runs/crn_2_3.pt --out results/dereverb_2_4_mit_full.json
+python scripts/analyse_dereverb.py results/dereverb_2_4_mit_full.json
+```
+
+SI-SDR gain over the unprocessed input in dB, simulated test rooms (2.2 and 2.3) against measured rooms.
+Means and ± as before, over rooms or places. AIR has only 4 rooms, so its intervals are not reliable;
+the per-room results are listed below the table:
+
+| | Sim, solver band | AIR, solver band | MIT, solver band | Sim, full band | AIR, full band | MIT, full band |
+|---|---|---|---|---|---|---|
+| Input SI-SDR [dB] | 6.45 | 6.85 | 13.43 | 6.85 | 7.06 | 13.71 |
+| WPE | +2.47 ± 0.49 | +2.19 ± 0.47 | +2.57 ± 0.24 | +2.44 ± 0.48 | +2.21 ± 0.47 | +2.62 ± 0.24 |
+| Late-reverb subtraction, true RT60 | +1.03 ± 0.21 | +1.07 ± 0.20 | +0.30 ± 0.24 | +1.08 ± 0.21 | +1.12 ± 0.23 | +0.30 ± 0.24 |
+| Mask CRN (2.2 in the solver band, 2.3 in the full band) | +2.00 ± 0.41 | +1.08 ± 0.18 | +0.87 ± 0.18 | +2.09 ± 0.43 | +2.23 ± 0.73 | +1.04 ± 0.21 |
+| CRN minus WPE, paired | -0.46 ± 0.31 | -1.11 ± 0.37 | -1.70 ± 0.19 | -0.34 ± 0.32 | +0.02 ± 1.19 | -1.58 ± 0.21 |
+| Items worse than the input, CRN / WPE | 12 / 26 | 0 / 0 | 46 / 15 | 8 / 26 | 2 / 0 | 40 / 15 |
+
+Full band, below and above the 1.1 kHz crossover, SI-SDR gain in dB. On the simulated rooms the part
+above the crossover came from the hybrid RIR; on the measured rooms it is real:
+
+| | Sim, below | Sim, above | AIR, below | AIR, above | MIT, below | MIT, above |
+|---|---|---|---|---|---|---|
+| WPE | +2.49 | +2.03 | +2.19 | +2.77 | +2.57 | +2.95 |
+| Mask CRN, full band | +2.05 | +2.92 | +2.19 | +2.34 | +1.02 | +0.77 |
+| CRN minus WPE, paired | -0.44 ± 0.34 | +0.89 ± 0.78 | +0.00 ± 1.15 | -0.43 ± 1.65 | -1.55 ± 0.21 | -2.17 ± 0.25 |
+
+Standard STOI, full band: unprocessed 0.885 / 0.900 / 0.964 (simulated / AIR / MIT), WPE 0.927 / 0.930 /
+0.977, late-reverb subtraction 0.908 / 0.914 / 0.965, mask CRN 0.927 / 0.932 / 0.972.
+
+How far the input is from the target depends on C50, the energy in the first 50 ms after the direct
+sound against the energy after it. Median C50 below 1.1 kHz, by decay time (`prepare_measured_rirs.py`):
+
+| Decay time | Simulated test rooms | AIR | MIT |
+|---|---|---|---|
+| 0.2 to 0.4 s | +9.9 dB | +11.8 dB | +14.7 dB |
+| 0.4 to 0.7 s | +6.3 dB | +4.3 dB | +10.8 dB |
+| 0.7 to 1.0 s | +1.3 dB | +2.8 dB | +8.0 dB |
+
+What the numbers show:
+
+- **WPE transfers, the learned models only partly.** WPE gains 2.19 to 2.62 dB on the measured rooms,
+  against 2.44 to 2.47 dB on the simulated ones. The solver-band model (2.2) falls from +2.00 dB to
+  +1.08 (AIR) and +0.87 dB (MIT), so it keeps about half of its gain. Its gap to WPE grows from 0.46 dB
+  to 1.1 and 1.7 dB. The full-band model (2.3) keeps half of its gain on MIT (+1.04 dB, 1.58 ± 0.21 dB
+  behind WPE).
+- **One exception, on four rooms: the full-band model is level with WPE on AIR** (+2.23 against
+  +2.21 dB). Per room, it is ahead of WPE in the lecture room (by 0.4 to 2.1 dB at every distance)
+  and in the two stairway RIRs with the longest decay (by about 1 dB). It is behind in the meeting room
+  (by 0.9 to 1.9 dB), in the office (0 to 0.8 dB) and in the third stairway RIR (1.2 dB). Why the full-band model does better than the solver-band
+  model below 1.1 kHz on AIR (+2.19 against +1.08 dB) I have not found out. On MIT the two are close
+  (+1.02 and +0.87 dB).
+- **The full-band model's lead above the crossover does not survive.** On the hybrid RIRs it was
+  0.89 dB ahead of WPE above 1.1 kHz; on real high-frequency reverberation it is 0.43 dB (AIR) and
+  2.17 dB (MIT) behind. That is the limit stated in 2.3, now measured.
+- **The model is no longer the safer method on MIT.** It makes 46 (solver band) and 40 (full band) of 300
+  items worse than the input, against 15 for WPE. The largest losses are 7.7 and 7.9 dB. The items it
+  makes worse are almost dry already: their median input SI-SDR is 21.4 dB (solver band), against
+  13.5 dB for all MIT items. That matches the simulated rooms, where the items the model made worse were
+  also the clearest ones (median input 15.6 dB in 2.2). The difference is how many such items there are:
+  100 of the 300 MIT items have an input above 15 dB, against 19 of 300 simulated ones. The largest
+  losses come from an Irish pub, a bike path outdoors and an atrium, the same places where WPE loses most.
+- **The real rooms differ from the simulated ones in C50 more than in decay time.** At equal decay time,
+  the MIT places have a C50 4.5 to 6.7 dB higher than the simulated rooms. AIR is closer to them. That fits
+  the model doing worst on MIT, but it does not explain everything: on items with an input below 10 dB,
+  the model gains +1.1 dB (solver band) and +1.7 dB (full band) on MIT, against +2.4 and +2.5 dB on the
+  simulated rooms. WPE gains +2.2 against +2.9 dB there. Above 15 dB input, WPE still gains 2.3 dB on
+  MIT, the model 0.4 dB (`analyse_dereverb.py` on the result files).
+- The late-reverb subtraction keeps its gain on AIR (+1.07 dB) but gains only +0.30 dB on MIT, where it
+  makes 73 of 300 items worse.
+- The speaker effect on WPE seen on the simulated rooms does not appear here: relative to the room
+  average, WPE's gain for the female test speaker is +0.26 dB (AIR) and +0.06 dB (MIT).
+
+Limits of these numbers:
+
+- AIR has 4 rooms in range, and 17 RIRs. Its intervals over rooms are not reliable, and the full-band
+  model's tie with WPE there rests on one lecture room and one stairway.
+- MIT measures each place once, at 1.5 m, so its RIRs are clearer than a random position in the same room
+  would be. 8 of its 166 kept places are outdoors. The authors' page states no licence for the data;
+  mirrors list CC BY 4.0. The data is fetched, never redistributed here.
+- The measured RIRs include the loudspeaker and microphone responses and measurement noise, and they were
+  cut to 1.2 s. The selection by decay time leaves out dry and very reverberant rooms.
+- No method was tuned on measured rooms. A model trained with clearer rooms, or with real RIRs, may
+  transfer better; that has not been tried.
+
 ## Roadmap
 
 | # | Milestone | Done when | Skills shown |
@@ -386,6 +512,8 @@ Nothing is stored in the repository; scripts fetch or generate it into `data/` (
 |---|---|---|---|
 | Simulated RIRs | this solver | - | `scripts/generate_rirs.py` |
 | LibriSpeech `dev-clean` (2703 utterances, 40 speakers, 16 kHz) | Panayotov et al. 2015, [openslr.org/12](https://www.openslr.org/12) | CC BY 4.0 | `scripts/fetch_librispeech.py` |
+| AIR, Aachen Impulse Response database 1.4 (binaural RIRs, 48 kHz) | Jeub, Schaefer and Vary 2009, [RWTH Aachen IKS](https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database) | MIT (licence file in the archive) | `scripts/fetch_measured_rirs.py` |
+| MIT IR Survey (270 audio files of everyday places, 32 kHz) | Traer and McDermott 2016, [mcdermottlab.mit.edu](https://mcdermottlab.mit.edu/Reverb/IR_Survey.html) | none stated by the authors; mirrors list CC BY 4.0 | `scripts/fetch_measured_rirs.py` |
 
 ## License
 
