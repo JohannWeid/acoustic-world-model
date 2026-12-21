@@ -60,10 +60,42 @@ def target_update(p_prev, p, p_next, scale) -> torch.Tensor:
     return (p_next - (2 * p - p_prev)) / scale
 
 
-def predict(model: StepCNN, p_prev, p, s, air) -> torch.Tensor:
-    """p[n+1] from p[n-1] and p[n]; all tensors (B, n, n)."""
+def conserve_mean(u, p_prev, p, s, air) -> torch.Tensor:
+    """Shift an update u by a constant over the air cells so that the step keeps the quantity the solver
+    conserves in a room with rigid walls,
+
+        A[n] = sum over air of (p[n+1] - p[n]) + s (p[n+1] + p[n]).
+
+    Summing the solver's step over the air cells, the Laplacian drops out (it is symmetric and has no
+    flux through rigid boundaries), so A[n] = A[n-1], which holds exactly when
+    sum (1 + s) u = -2 sum s (p[n] - p[n-1]). Without it the room's uniform mode, which the solver keeps
+    still, is free to drift."""
+    w = (1 + s) * air
+    excess = (w * u).sum(dim=(-2, -1), keepdim=True) + 2 * (s * air * (p - p_prev)).sum(dim=(-2, -1), keepdim=True)
+    return u - excess / w.sum(dim=(-2, -1), keepdim=True) * air
+
+
+def conserved_quantity(p_next, p, s, air) -> torch.Tensor:
+    """A[n] of `conserve_mean`, per sample."""
+    return (((p_next - p) + s * (p_next + p)) * air).sum(dim=(-2, -1))
+
+
+def predict(model: StepCNN, p_prev, p, s, air, conserve: bool = False) -> torch.Tensor:
+    """p[n+1] from p[n-1] and p[n]; all tensors (B, n, n). With `conserve`, the update is corrected by
+    `conserve_mean` (rigid walls only)."""
     x, scale = inputs(p_prev, p, s, air)
-    return (2 * p - p_prev + model(x) * scale) * air
+    u = model(x) * scale
+    if conserve:
+        u = conserve_mean(u, p_prev, p, s, air)
+    return (2 * p - p_prev + u) * air
+
+
+def rollout(model: StepCNN, p_prev, p, s, air, n_steps: int, conserve: bool = False):
+    """Run the surrogate on its own output: yield p[n+1], ..., p[n+n_steps] from p[n-1] and p[n]."""
+    with torch.no_grad():
+        for _ in range(n_steps):
+            p_prev, p = p, predict(model, p_prev, p, s, air, conserve)
+            yield p
 
 
 def save_step_model(model: StepCNN, path, extra: dict | None = None) -> None:

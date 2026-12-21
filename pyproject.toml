@@ -7,6 +7,7 @@ dependencies = ["numpy", "scipy", "soundfile", "pystoi", "nara_wpe"]
 
 [project.optional-dependencies]
 ml = ["torch"]
+plot = ["matplotlib"]
 dev = ["pytest"]
 
 [build-system]

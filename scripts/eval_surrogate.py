@@ -2,7 +2,7 @@
 
     python scripts/eval_surrogate.py --model runs/step_3_1.pt --out results/surrogate_3_1.json
 
-20 test worlds (seed 20000, never used in training) with one field each, run by the solver for 1000
+20 test worlds (`held_out_worlds`, seed 20000, never used in training) with one field each, run by the solver for 1000
 steps. At every 10th step the surrogate predicts the next state from the solver's two last states
 (teacher forcing; rollouts are step 3.2). Errors, per world and then averaged over worlds (+- 95 %
 interval over worlds):
@@ -29,19 +29,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from awm.fdtd import step  # noqa: E402
 from awm.surrogate import load_step_model, predict  # noqa: E402
-from awm.worlds import damping_for, random_field, random_world, solver_constants, trajectory  # noqa: E402
-
-TEST_SEED = 20_000
-
-
-def test_worlds(n_worlds=20, seed=TEST_SEED):
-    rng = np.random.default_rng(seed)
-    out = []
-    for _ in range(n_worlds):
-        w = random_world(rng)
-        out.append((w, random_field(rng, w)))
-    return out
-
+from awm.worlds import damping_for, held_out_worlds, solver_constants, trajectory  # noqa: E402
 
 def boundary_cells(air: np.ndarray) -> np.ndarray:
     """Air cells with a solid neighbour or on the outer edge."""
@@ -68,7 +56,7 @@ def main():
         torch.set_num_threads(args.threads)
 
     model = load_step_model(args.model)
-    worlds = test_worlds(args.n_worlds)
+    worlds = held_out_worlds(args.n_worlds)
     per_world = []
     for k, (w, p0) in enumerate(worlds):
         traj = trajectory(w, p0, args.n_steps)

@@ -82,6 +82,19 @@ def random_field(rng: np.random.Generator, world: World, n_bumps=(1, 3), sigma_c
     return p / (np.abs(p).max() + 1e-12)
 
 
+HELD_OUT_SEED = 20_000  # test worlds of milestone 3; training streams use seeds below 10 000, validation 10 000
+
+
+def held_out_worlds(n_worlds: int = 20, seed: int = HELD_OUT_SEED) -> list[tuple[World, np.ndarray]]:
+    """The test worlds of milestone 3, each with its initial field."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n_worlds):
+        w = random_world(rng)
+        out.append((w, random_field(rng, w)))
+    return out
+
+
 def trajectory(world: World, p0: np.ndarray, n_steps: int, fs: int = 16000) -> np.ndarray:
     """States p[0..n_steps] of the solver from p0 at rest (p[-1] = p[0]). Shape (n_steps + 1, n, n)."""
     lam2, _ = solver_constants(fs)
