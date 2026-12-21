@@ -15,14 +15,15 @@ def noise_speech(n_signals=3, seconds=4.0, seed=0):
     return [rng.standard_normal(int(seconds * FS)) for _ in range(n_signals)]
 
 
-def decaying_rir(rt60, seconds=1.0, delay=40, seed=0):
-    """Direct path plus exponentially decaying noise: energy falls 60 dB in `rt60` seconds."""
+def decaying_rir(rt60, seconds=1.0, delay=40, seed=0, f_hi=F_HI, direct=1.0):
+    """Direct path plus exponentially decaying noise: energy falls 60 dB in `rt60` seconds.
+    Low-passed to `f_hi` (the solver band by default); `f_hi=None` keeps the full band."""
     rng = np.random.default_rng(seed)
     t = np.arange(int(seconds * FS)) / FS
     h = 0.3 * rng.standard_normal(len(t)) * 10 ** (-3 * t / rt60)
     h[: delay + int(0.005 * FS)] = 0.0  # 5 ms of silence after the direct sound
-    h[delay] = 1.0
-    return band_limit(h, FS, F_HI)
+    h[delay] = direct
+    return h if f_hi is None else band_limit(h, FS, f_hi)
 
 
 def rir_set(*rirs, rt60=0.5):
