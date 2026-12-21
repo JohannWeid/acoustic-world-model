@@ -82,8 +82,16 @@ simulated rooms and on measured rooms, with the model's failure cases listed.
   - [x] 4-layer CNN, 20 k parameters, predicts the update beyond 2 p[n] - p[n-1]; 29 min on the laptop CPU.
   - [x] Test worlds, teacher-forced: update error 6 % (11 % next to boundaries), field error 0.23 % per
         step against 4.1 % for carrying on; 18 times slower than the numpy solver per step.
-- [ ] 3.2 **Rollouts.** Error against rollout length (1, 10, 100, 1000 steps), receiver traces compared
+- [x] 3.2 **Rollouts.** Error against rollout length (1, 10, 100, 1000 steps), receiver traces compared
       with the solver, stability.
+  - [x] 20 held-out worlds, 2000 steps next to the float64 solver (float32 solver as rounding floor);
+        figure `results/rollout_3_2.svg`.
+  - [x] Plain rollout diverges: median error passes 1 between steps 300 and 400, all 20 rollouts gain
+        energy. Cause: the room's uniform mode (96 % of the error at step 300), not boundaries.
+  - [x] Correction that keeps the solver's conserved quantity (no retraining): median error 0.44 at step
+        1000, 19 of 20 worlds below 1; still under-damped (16 % of the energy left at step 2000 against
+        3.1 %) and 5 of 20 rollouts end above their start energy.
+  - [ ] Not done: training with the correction inside, or on rollouts (unrolled loss).
 - [ ] 3.3 **Hybrid.** Surrogate on a coarse grid or with a larger step, the solver as corrector every N
       steps. Speed against error.
 

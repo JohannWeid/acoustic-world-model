@@ -9,8 +9,10 @@ steps 2.1 to 2.4 are done: the speech pipeline, two classical dereverberation ba
 model, measured on held-out simulated rooms (in the solver band, then in the full band through a hybrid
 RIR) and on measured rooms. The learned model does not beat WPE on simulated rooms, and on measured rooms
 it keeps only part of its gain while WPE keeps all of it.** Of milestone 3, the solver has obstacles
-(3.0) and a one-step neural surrogate exists (3.1); its rollouts and the hybrid are next. ViSQOL, RL and
-the fast kernels are planned, not done.
+(3.0), a one-step neural surrogate exists (3.1), and its rollouts are measured (3.2): **run on its own
+output it diverges within a few hundred steps; a correction that enforces a quantity the solver
+conserves keeps it bounded for most worlds, but it still drifts.** The hybrid with the solver is next.
+ViSQOL, RL and the fast kernels are planned, not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -46,7 +48,8 @@ The three parts share one object, the wave-equation solver:
   ones, and selected by decay time.
 - `src/awm/worlds.py`: small random rooms with obstacles and absorbing patches, and a stream of solver
   states from them for training the surrogate.
-- `src/awm/surrogate.py` (PyTorch): a convolutional network that predicts the solver's next state.
+- `src/awm/surrogate.py` (PyTorch): a convolutional network that predicts the solver's next state,
+  rollouts on its own output, and an optional correction that keeps a quantity the solver conserves.
 - `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of about 1 M parameters that
   estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
@@ -54,9 +57,9 @@ The three parts share one object, the wave-equation solver:
   download (MD5-checked), model training, and the evaluation behind the milestone 2 tables.
   `scripts/analyse_dereverb.py` gives the breakdowns by room, speaker and band behind the lists below
   them; `scripts/check_hybrid.py` checks the hybrid RIRs; `scripts/fetch_measured_rirs.py` and
-  `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs. `scripts/train_surrogate.py`
-  and `scripts/eval_surrogate.py`: milestone 3.
-- `tests/`: 77 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+  `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs. `scripts/train_surrogate.py`,
+  `scripts/eval_surrogate.py` and `scripts/rollout_surrogate.py`: milestone 3.
+- `tests/`: 81 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -68,7 +71,9 @@ The three parts share one object, the wave-equation solver:
   discrete energy stays constant (to 1e-9), a wall reflects like a mirror source (same sign if rigid,
   opposite if pressure-release) and an obstacle shadows the space behind it; the surrogate's training
   data obey the solver and start inside its valid band, and the surrogate scales with the field as the
-  solver does; plus tests for the audio helpers and the room sampler.
+  solver does; a network that computed the solver's update exactly would reproduce the solver's
+  trajectory through the rollout code, and the conservation correction leaves that update unchanged but
+  makes any network keep the conserved quantity; plus tests for the audio helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -561,6 +566,70 @@ What the numbers show:
 Limits: 64 x 64 worlds only, fields made of smooth bumps, one training run of one architecture, and
 teacher-forced errors only.
 
+## Milestone 3.2: rollouts
+
+The surrogate of 3.1 now runs on its own output. Each of the 20 test worlds starts from the solver's
+first two states and runs for 2000 steps (125 ms) next to the solver in float64. The same solver in
+float32 gives the floor that rounding alone would cause. Training saw states up to 1000 steps old, so
+steps 1000 to 2000 are outside its range.
+
+```bash
+pip install -e ".[dev,ml,plot]"   # matplotlib for the figure
+python scripts/rollout_surrogate.py --model runs/step_3_1.pt --out results/rollout_3_2.json --figure results/rollout_3_2.svg
+```
+
+![Rollout error, a receiver trace and the energy of the rollouts](results/rollout_3_2.svg)
+
+Relative field error ||p_hat - p|| / ||p|| against the solver; 1 is what predicting silence gives. Mean
+± 95 % interval over the 20 worlds, then median and the number of worlds above 1:
+
+| Rollout step | Surrogate | Surrogate, conserving | Solver in float32 |
+|---|---|---|---|
+| 1 | 0.0033 ± 0.0012 | 0.0033 ± 0.0012 | 7e-08 |
+| 10 | 0.035 ± 0.014 | 0.035 ± 0.013 | 1e-06 |
+| 100 | 0.22 ± 0.07 | 0.12 ± 0.021 | 3e-05 |
+| 1000 | 665 ± 920 (median 7.3; 16 above 1) | 0.46 ± 0.08 (median 0.44; 1 above 1) | 0.003 |
+| 2000 | 7.6e6 ± 1.4e7 (median 2940; 19 above 1) | 2.2 ± 1.1 (median 0.94; 9 above 1) | 0.01 |
+
+**The plain rollout diverges.** Its median error passes 1 between steps 300 and 400, and from step 1000 on
+it grows by a factor of about 20 every 500 steps; all 20 rollouts end with more energy than they started with
+(median 903 times), while the solver keeps 3.1 % of it. The drift is not where the one-step errors
+of 3.1 were largest: at step 300, 96 % of the error's energy (median over worlds) sits in the room's
+uniform mode, the spatial mean of the pressure. Next to walls and obstacles there is no more of it than
+their share of the area (8.4 % against 8.3 %), and no more at short wavelengths than in the field
+itself. Which worlds drift most is not predicted by their RT60, their share of solid cells or their
+teacher-forced error (Spearman |rho| <= 0.33, p >= 0.16, 20 worlds).
+
+The reason is a quantity the solver conserves. Summed over the air cells, the Laplacian drops out of
+its step (rigid walls let nothing through), so A[n] = sum (p[n+1] - p[n]) + s (p[n+1] + p[n]) stays
+exactly constant, and the uniform mode, which has zero frequency, stays still. The network gets the
+mean of its update almost right, but not exactly; the small excess accelerates the uniform mode at
+every step, and because the update is scaled by the field's RMS, the drift feeds itself.
+
+**The conserving variant** shifts every update by a constant over the air cells so that A[n] is kept
+exactly (`conserve_mean` in `src/awm/surrogate.py`): the same trained network, no retraining, a few
+sums per step. It removes the uniform-mode drift (its share of the error is under 0.1 % at step 300) and
+keeps the error below 1 up to step 1000 in 19 of 20 worlds. It is not stable either:
+
+- It loses energy too slowly. At step 2000 the median rollout keeps 16 % of its energy against
+  3.1 % for the solver; at the receivers the last 62 ms are +1.0 dB louder than the solver's
+  (median; at most +8.2 dB).
+- 5 of 20 rollouts end with more energy than they started with (at most 14 times),
+  the slow way the plain rollout failed fast. By step 2000, outside the training range, 9 of
+  20 worlds are above an error of 1.
+- What is left of the error now sits where the one-step error was larger: at step 300, 13 % of it
+  lies next to walls and obstacles (8.3 % of the area) and 5.1 % at wavelengths shorter than 10
+  cells (the field has 1.9 % there).
+
+What this means for the world model: a surrogate that has to run for hundreds of steps needs the
+solver's conservation laws built in, not only learned, and even then it has to be corrected from time
+to time. That is what the hybrid of 3.3 tests: the surrogate takes larger steps, and the solver resets
+it every N steps.
+
+Limits: one trained network, 20 test worlds, rollouts of 2000 steps (125 ms, much shorter than an RT60
+of 0.2 to 1 s), rigid walls only (with pressure-release walls the uniform mode is not free and the
+correction does not apply).
+
 ## Roadmap
 
 | # | Milestone | Done when | Skills shown |
@@ -578,10 +647,10 @@ university cluster or a rented cloud GPU). The detailed plan with acceptance cri
 ## Layout
 
 ```text
-src/awm/       solver, room sampler, audio helpers, metrics, speech dataset, baselines
+src/awm/       solver, room sampler, audio helpers, metrics, speech dataset, baselines, surrogate
 tests/         unit tests
 scripts/       demos, RIR generation, speech download, training, evaluation and analysis
-results/       per-item scores behind the README tables (JSON)
+results/       per-item scores behind the README tables (JSON), figures (SVG)
 PLAN.md        milestones with acceptance criteria
 ```
 
