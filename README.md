@@ -8,8 +8,9 @@ that surrogate.
 steps 2.1 to 2.4 are done: the speech pipeline, two classical dereverberation baselines and a learned mask
 model, measured on held-out simulated rooms (in the solver band, then in the full band through a hybrid
 RIR) and on measured rooms. The learned model does not beat WPE on simulated rooms, and on measured rooms
-it keeps only part of its gain while WPE keeps all of it.** ViSQOL, the surrogate, RL and the fast kernels
-are planned, not done.
+it keeps only part of its gain while WPE keeps all of it.** Of milestone 3, the solver has obstacles
+(3.0) and a one-step neural surrogate exists (3.1); its rollouts and the hybrid are next. ViSQOL, RL and
+the fast kernels are planned, not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -43,6 +44,9 @@ The three parts share one object, the wave-equation solver:
   a direct impulse and an exponentially decaying noise tail with the room's RT60 above it.
 - `src/awm/measured.py`: measured RIRs (AIR, MIT IR Survey) resampled, aligned and cut like the simulated
   ones, and selected by decay time.
+- `src/awm/worlds.py`: small random rooms with obstacles and absorbing patches, and a stream of solver
+  states from them for training the surrogate.
+- `src/awm/surrogate.py` (PyTorch): a convolutional network that predicts the solver's next state.
 - `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of about 1 M parameters that
   estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
@@ -50,8 +54,9 @@ The three parts share one object, the wave-equation solver:
   download (MD5-checked), model training, and the evaluation behind the milestone 2 tables.
   `scripts/analyse_dereverb.py` gives the breakdowns by room, speaker and band behind the lists below
   them; `scripts/check_hybrid.py` checks the hybrid RIRs; `scripts/fetch_measured_rirs.py` and
-  `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs.
-- `tests/`: 71 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+  `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs. `scripts/train_surrogate.py`
+  and `scripts/eval_surrogate.py`: milestone 3.
+- `tests/`: 77 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -61,8 +66,9 @@ The three parts share one object, the wave-equation solver:
   (within 2 dB) and decay time (within 5 %); resampling a measured RIR keeps its decay time; C50 matches
   the closed form for an exponential decay; with rigid walls and obstacles and no damping the solver's
   discrete energy stays constant (to 1e-9), a wall reflects like a mirror source (same sign if rigid,
-  opposite if pressure-release) and an obstacle shadows the space behind it; plus tests for the audio
-  helpers and the room sampler.
+  opposite if pressure-release) and an obstacle shadows the space behind it; the surrogate's training
+  data obey the solver and start inside its valid band, and the surrogate scales with the field as the
+  solver does; plus tests for the audio helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -488,6 +494,72 @@ Limits of these numbers:
   cut to 1.2 s. The selection by decay time leaves out dry and very reverberant rooms.
 - No method was tuned on measured rooms. A model trained with clearer rooms, or with real RIRs, may
   transfer better; that has not been tried.
+
+## Milestone 3.1: a one-step neural surrogate of the solver
+
+**Worlds.** Square rooms of 64 x 64 cells (1.9 m at 16 kHz) with rigid walls, up to three rigid
+rectangular obstacles (at most 30 % of the area), a uniform damping from an RT60 of 0.2 to 1.0 s, and
+up to two absorbing patches (local RT60 0.02 to 0.2 s; in this solver a lossy region of the medium, kept
+for milestone 4). A field starts at rest as one to three Gaussian bumps of 3 to 6 cells, which keeps
+most of its energy inside the valid band (`src/awm/worlds.py`). These rooms are much smaller than those
+of milestone 2, so that training fits on the laptop.
+
+**Model** (`src/awm/surrogate.py`). The solver's step is p[n+1] = 2 p[n] - p[n-1] + an update that
+contains the propagation and the damping. The network predicts only that update, from p[n],
+p[n] - p[n-1], the damping map and the obstacle mask. Inputs are divided by the RMS of p[n] and the
+output is multiplied by it, so the surrogate scales with the field as the solver does. Four 3 x 3
+convolution layers of 32 channels, 20 000 parameters. The solver's own update is a 3 x 3 stencil whose
+weights depend on the mask; the network has to find it, rigid boundaries included, from examples.
+
+**Training.** 4000 steps of 32 states, Adam with a one-cycle learning rate up to 2e-3, loss on the
+update over air cells. Every batch comes fresh from 32 solver runs in worker processes, so no state is
+seen twice. 29 minutes on the laptop CPU (on battery), again above the ten-minute GPU rule in PLAN.md.
+
+**Test.** 20 worlds with a seed never used in training, one field each, 1000 solver steps. At every
+10th step the surrogate predicts the next state from the solver's last two (teacher forcing: no error
+is carried over; that is step 3.2). Means over the 20 worlds, ± 95 % interval over worlds:
+
+```bash
+python scripts/train_surrogate.py --steps 4000 --threads 8 --out runs/step_3_1.pt --log results/train_3_1.json
+python scripts/eval_surrogate.py --model runs/step_3_1.pt --out results/surrogate_3_1.json
+```
+
+| One step | Relative error of the update | Relative error of the field |
+|---|---|---|
+| Keep p[n] | - | 0.149 ± 0.016 |
+| Carry on, 2 p[n] - p[n-1] (no propagation) | 1 | 0.041 ± 0.007 |
+| Surrogate | 0.060 ± 0.012 | 0.0023 ± 0.0006 |
+| Surrogate, air cells next to a wall or obstacle | 0.113 ± 0.021 | |
+| Surrogate, open air | 0.045 ± 0.010 | |
+| Surrogate, inside absorbing patches (11 worlds have one) | 0.082 ± 0.020 | |
+
+Relative error of the update: ||predicted - solver|| / ||solver's update||. Relative error of the field:
+||predicted - solver|| / ||solver's next state||. Validation error during training
+(`results/train_3_1.json`): 0.31 after 250 steps, 0.10 after 1000, 0.056 after 4000, still falling slowly.
+
+Speed per step of one world, same laptop CPU (i7-1355U, on battery), after warm-up:
+
+| | Time per world-step |
+|---|---|
+| Solver, numpy, float64 | 0.10 ms |
+| Surrogate, PyTorch, float32, one world | 1.8 ms |
+| Surrogate, 20 worlds in one batch, per world | 2.0 ms |
+
+What the numbers show:
+
+- The surrogate gets the update right to 6 %, and its one-step error on the field is 18 times smaller
+  than that of carrying the field on.
+- **Its error doubles next to walls and obstacles** (11 % against 4.5 % in open air). The rigid
+  boundary is where the solver's stencil changes, and where the network is least accurate. It is also
+  less accurate inside absorbing patches (8 %).
+- **It is 18 times slower than the solver** on this CPU, and batching does not help. At the same grid
+  and time step a network cannot beat a 5-point stencil; it only becomes useful if it can take larger
+  steps or a coarser grid than the solver allows (step 3.3).
+- A one-step error of 0.23 % of the field is small, but it is made again at every step. Whether it
+  stays small over hundreds of steps is the question of 3.2.
+
+Limits: 64 x 64 worlds only, fields made of smooth bumps, one training run of one architecture, and
+teacher-forced errors only.
 
 ## Roadmap
 

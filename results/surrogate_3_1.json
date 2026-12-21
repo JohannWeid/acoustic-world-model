@@ -1,0 +1,292 @@
+{
+ "args": {
+  "model": "runs\\step_3_1.pt",
+  "n_worlds": 20,
+  "n_steps": 1000,
+  "every": 10,
+  "threads": 0,
+  "out": "results\\surrogate_3_1.json"
+ },
+ "env": {
+  "python": "3.12.10",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "torch": "2.16.0+cpu",
+  "numpy": "2.5.5",
+  "threads": 10
+ },
+ "summary": {
+  "field_error": [
+   0.0023470638273196064,
+   0.0005764465146967096
+  ],
+  "field_error_n_worlds": 20,
+  "field_error_carry_on": [
+   0.041420323034340414,
+   0.007381314880086361
+  ],
+  "field_error_carry_on_n_worlds": 20,
+  "field_error_keep": [
+   0.1489975064838821,
+   0.016414845570454986
+  ],
+  "field_error_keep_n_worlds": 20,
+  "update_error_all": [
+   0.05957179597515847,
+   0.012025145654771148
+  ],
+  "update_error_all_n_worlds": 20,
+  "update_error_boundary": [
+   0.1128309471192572,
+   0.020825188594271408
+  ],
+  "update_error_boundary_n_worlds": 20,
+  "update_error_open": [
+   0.04451186475036758,
+   0.010014767150500068
+  ],
+  "update_error_open_n_worlds": 20,
+  "update_error_patch": [
+   0.08243387839002217,
+   0.019777440593571474
+  ],
+  "update_error_patch_n_worlds": 11
+ },
+ "timing": {
+  "solver_numpy_float64_one_world": 0.00010172755000530742,
+  "surrogate_torch_float32_batch_1_per_world": 0.0017980209999950603,
+  "surrogate_torch_float32_batch_20_per_world": 0.0019989191500062588
+ },
+ "worlds": [
+  {
+   "world": 0,
+   "rt60": 0.2042315719408872,
+   "solid_fraction": 0.114990234375,
+   "field_error": 0.0022018096768049865,
+   "field_error_carry_on": 0.019944447453334485,
+   "field_error_keep": 0.0949764235051397,
+   "update_error_all": 0.11039712591470513,
+   "update_error_boundary": 0.17628255336355378,
+   "update_error_open": 0.0921157777763486
+  },
+  {
+   "world": 1,
+   "rt60": 0.8503071917706331,
+   "solid_fraction": 0.0,
+   "field_error": 0.000760851291556113,
+   "field_error_carry_on": 0.022547397042650956,
+   "field_error_keep": 0.10572884159005952,
+   "update_error_all": 0.033744528919097704,
+   "update_error_boundary": 0.08075084230076932,
+   "update_error_open": 0.0215592672850711,
+   "update_error_patch": 0.027132857376471992
+  },
+  {
+   "world": 2,
+   "rt60": 0.24622512292372814,
+   "solid_fraction": 0.097412109375,
+   "field_error": 0.0025023983176926997,
+   "field_error_carry_on": 0.037341402176750395,
+   "field_error_keep": 0.14626219577817046,
+   "update_error_all": 0.06701404263953298,
+   "update_error_boundary": 0.13262325344683706,
+   "update_error_open": 0.04011955337090046
+  },
+  {
+   "world": 3,
+   "rt60": 0.4046448524388812,
+   "solid_fraction": 0.068603515625,
+   "field_error": 0.0027993418476977483,
+   "field_error_carry_on": 0.028014615522327226,
+   "field_error_keep": 0.12229284131480479,
+   "update_error_all": 0.09992433576204945,
+   "update_error_boundary": 0.20059467012093,
+   "update_error_open": 0.07052709584596485,
+   "update_error_patch": 0.12655801256237265
+  },
+  {
+   "world": 4,
+   "rt60": 0.4554854823704044,
+   "solid_fraction": 0.02685546875,
+   "field_error": 0.0014543683989738465,
+   "field_error_carry_on": 0.038085693100782636,
+   "field_error_keep": 0.15285220033753918,
+   "update_error_all": 0.03818673839347721,
+   "update_error_boundary": 0.0633375864535987,
+   "update_error_open": 0.03321530037524675,
+   "update_error_patch": 0.12399017996392887
+  },
+  {
+   "world": 5,
+   "rt60": 0.8789587034460143,
+   "solid_fraction": 0.013671875,
+   "field_error": 0.0018235195046966642,
+   "field_error_carry_on": 0.06312942960997495,
+   "field_error_keep": 0.2054077192911241,
+   "update_error_all": 0.02888541074998932,
+   "update_error_boundary": 0.05873450269501465,
+   "update_error_open": 0.021694637968908536
+  },
+  {
+   "world": 6,
+   "rt60": 0.8464953970562655,
+   "solid_fraction": 0.033203125,
+   "field_error": 0.0018231708482194947,
+   "field_error_carry_on": 0.040674589062178454,
+   "field_error_keep": 0.15925546065539645,
+   "update_error_all": 0.04482333786906734,
+   "update_error_boundary": 0.09282915252923553,
+   "update_error_open": 0.0308867470640699
+  },
+  {
+   "world": 7,
+   "rt60": 0.5079828695186054,
+   "solid_fraction": 0.0537109375,
+   "field_error": 0.006590376024533928,
+   "field_error_carry_on": 0.0759044337025334,
+   "field_error_keep": 0.21154667159030777,
+   "update_error_all": 0.08682465177675082,
+   "update_error_boundary": 0.13692823792930242,
+   "update_error_open": 0.07402176949892798
+  },
+  {
+   "world": 8,
+   "rt60": 0.9786180576932372,
+   "solid_fraction": 0.0927734375,
+   "field_error": 0.001607037315156468,
+   "field_error_carry_on": 0.04972822218204665,
+   "field_error_keep": 0.1824834297672267,
+   "update_error_all": 0.032316403938057056,
+   "update_error_boundary": 0.05825949808714744,
+   "update_error_open": 0.025528413258287214,
+   "update_error_patch": 0.041621887317914275
+  },
+  {
+   "world": 9,
+   "rt60": 0.44046035744192,
+   "solid_fraction": 0.087646484375,
+   "field_error": 0.002823304937923312,
+   "field_error_carry_on": 0.037435417883473245,
+   "field_error_keep": 0.12318554721686965,
+   "update_error_all": 0.07541801581356807,
+   "update_error_boundary": 0.12163241990421025,
+   "update_error_open": 0.062153400249937894,
+   "update_error_patch": 0.09782329912457871
+  },
+  {
+   "world": 10,
+   "rt60": 0.7768265362463916,
+   "solid_fraction": 0.04296875,
+   "field_error": 0.002300870379865428,
+   "field_error_carry_on": 0.026149651989677985,
+   "field_error_keep": 0.10711989406405266,
+   "update_error_all": 0.08798856599596996,
+   "update_error_boundary": 0.17431418409188085,
+   "update_error_open": 0.06490355231884404,
+   "update_error_patch": 0.10631556420791087
+  },
+  {
+   "world": 11,
+   "rt60": 0.5197841532247182,
+   "solid_fraction": 0.0,
+   "field_error": 0.003053915623708745,
+   "field_error_carry_on": 0.0697742223733064,
+   "field_error_keep": 0.2020057916484528,
+   "update_error_all": 0.04376853685834961,
+   "update_error_boundary": 0.08935762205888877,
+   "update_error_open": 0.03437749831463083,
+   "update_error_patch": 0.07600017168501179
+  },
+  {
+   "world": 12,
+   "rt60": 0.9187022292549702,
+   "solid_fraction": 0.0,
+   "field_error": 0.001326650694168443,
+   "field_error_carry_on": 0.055493163302163084,
+   "field_error_keep": 0.1969131853236516,
+   "update_error_all": 0.023906561010853946,
+   "update_error_boundary": 0.04535150169120211,
+   "update_error_open": 0.019634613056487744,
+   "update_error_patch": 0.08602522470426906
+  },
+  {
+   "world": 13,
+   "rt60": 0.8752170582475794,
+   "solid_fraction": 0.043212890625,
+   "field_error": 0.0025295138931623624,
+   "field_error_carry_on": 0.027008134219536302,
+   "field_error_keep": 0.11324769875165525,
+   "update_error_all": 0.09365748380103359,
+   "update_error_boundary": 0.1366780478980137,
+   "update_error_open": 0.08451791386111414,
+   "update_error_patch": 0.10354866879415796
+  },
+  {
+   "world": 14,
+   "rt60": 0.7761794062989151,
+   "solid_fraction": 0.061279296875,
+   "field_error": 0.003979614529791681,
+   "field_error_carry_on": 0.06632487342457516,
+   "field_error_keep": 0.19328865360984654,
+   "update_error_all": 0.060001841304941364,
+   "update_error_boundary": 0.11352835021572945,
+   "update_error_open": 0.045152365107751995
+  },
+  {
+   "world": 15,
+   "rt60": 0.5517380100806996,
+   "solid_fraction": 0.0,
+   "field_error": 0.0006019241638507841,
+   "field_error_carry_on": 0.026413219213295275,
+   "field_error_keep": 0.1289905435707055,
+   "update_error_all": 0.022788746763128413,
+   "update_error_boundary": 0.050908459455589194,
+   "update_error_open": 0.016421330448501095,
+   "update_error_patch": 0.04499734284067346
+  },
+  {
+   "world": 16,
+   "rt60": 0.8880429783600666,
+   "solid_fraction": 0.036865234375,
+   "field_error": 0.00342105725997828,
+   "field_error_carry_on": 0.04793850741833621,
+   "field_error_keep": 0.14166989512907244,
+   "update_error_all": 0.0713634496402728,
+   "update_error_boundary": 0.14158340375660042,
+   "update_error_open": 0.04921650281143758
+  },
+  {
+   "world": 17,
+   "rt60": 0.5050304030991386,
+   "solid_fraction": 0.07958984375,
+   "field_error": 0.0022162152453596897,
+   "field_error_carry_on": 0.027706784785427468,
+   "field_error_keep": 0.11139203516864292,
+   "update_error_all": 0.07998817843798749,
+   "update_error_boundary": 0.18063992754648672,
+   "update_error_open": 0.04578920363075116
+  },
+  {
+   "world": 18,
+   "rt60": 0.2608558648007967,
+   "solid_fraction": 0.0,
+   "field_error": 0.0011821499916937074,
+   "field_error_carry_on": 0.03367321696940631,
+   "field_error_keep": 0.14475425764833927,
+   "update_error_all": 0.03510653564130049,
+   "update_error_boundary": 0.0751495117891583,
+   "update_error_open": 0.024980906737894448,
+   "update_error_patch": 0.07275945371295421
+  },
+  {
+   "world": 19,
+   "rt60": 0.47552138023568546,
+   "solid_fraction": 0.0576171875,
+   "field_error": 0.0019431866015577485,
+   "field_error_carry_on": 0.03511903925503183,
+   "field_error_keep": 0.13657684371658424,
+   "update_error_all": 0.05533142827303654,
+   "update_error_boundary": 0.1271352170509954,
+   "update_error_open": 0.03342144602627545
+  }
+ ]
+}

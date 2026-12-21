@@ -76,8 +76,12 @@ simulated rooms and on measured rooms, with the model's failure cases listed.
         damping at the expected rate, reflections match a mirror source (sign and amplitude), shadowing.
   - [x] Found on the way: the outer walls were called rigid but are pressure-release (p = 0). Docs
         corrected; behaviour kept, milestone 1 and 2 RIRs reproduce bit for bit.
-- [ ] 3.1 **One-step model.** Input the pressure at t and t-1, the damping and obstacle mask; output t+1.
+- [x] 3.1 **One-step model.** Input the pressure at t and t-1, the damping and obstacle mask; output t+1.
       A small residual CNN. Compare with the solver.
+  - [x] Random 64 x 64 worlds (rigid walls, obstacles, absorbing patches), fresh solver states per batch.
+  - [x] 4-layer CNN, 20 k parameters, predicts the update beyond 2 p[n] - p[n-1]; 29 min on the laptop CPU.
+  - [x] Test worlds, teacher-forced: update error 6 % (11 % next to boundaries), field error 0.23 % per
+        step against 4.1 % for carrying on; 18 times slower than the numpy solver per step.
 - [ ] 3.2 **Rollouts.** Error against rollout length (1, 10, 100, 1000 steps), receiver traces compared
       with the solver, stability.
 - [ ] 3.3 **Hybrid.** Surrogate on a coarse grid or with a larger step, the solver as corrector every N
