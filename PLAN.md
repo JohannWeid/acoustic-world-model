@@ -115,14 +115,28 @@ Met: `results/rollout_3_3.svg` and `results/speed_error_3_3.svg`; the speed-up i
 
 ## Milestone 4: RL on the surrogate
 
-- [ ] 4.1 Environment (`gymnasium`): a room with obstacles, an agent that places an absorbing patch; reward
+- [x] 4.1 Environment (`gymnasium`): a room with obstacles, an agent that places an absorbing patch; reward
       = reduction of RT60 or gain of the dereverberation score.
-- [ ] 4.2 Baselines: random search and grid search with the same number of evaluations. RL must be compared
+  - [x] One 8 x 8 patch (local RT60 50 ms) on one of 64 tiles; reward = dB less energy after 1000 steps;
+        field from 24 bumps all over the room, unseen by the agent. A single known source was set aside:
+        the tile under it is best in 17 of 20 fields.
+  - [ ] Not done: the dereverberation score as reward, several patches, wall absorption.
+- [x] 4.2 Baselines: random search and grid search with the same number of evaluations. RL must be compared
       with these, otherwise it shows nothing.
-- [ ] 4.3 PPO (own small implementation or `stable-baselines3`), trained on the surrogate, checked on the true solver.
+  - [x] 20 held-out rooms, scored on 4 fields other than the one searched: random 79.5 %, grid search
+        (64 evaluations) 91.6 %, corner rule (none) 94.8 % of an optimistic oracle. Corners 1.07 dB,
+        walls 0.97 dB, interior 0.83 dB.
+- [x] 4.3 PPO (own small implementation or `stable-baselines3`), trained on the surrogate, checked on the true solver.
+  - [x] Own PPO, fully convolutional policy (42 k parameters). On the solver: a fixed corner in every room
+        after 640 episodes, 95.1 %. On the surrogate: the same tile after 1280 episodes, the same 95.1 %,
+        slower to converge; 70 min of simulation against 0.5 min on the solver.
+  - [x] Gap: the surrogate overestimates rewards by 12 % but ranks tiles with Spearman 0.91 (median,
+        10 rooms); grid search on it equals grid search on the solver.
 
 Acceptance: the policy's result on the true solver next to random/grid search, and the gap between
 surrogate and solver.
+Met: `results/placement_4.json` and `results/placement_4.svg`. RL matches the corner rule and does not
+beat it; the surrogate is not cheaper than the solver here, which the README states.
 
 ## Milestone 5: fast kernels (for the simulation position)
 

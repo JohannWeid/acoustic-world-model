@@ -14,8 +14,11 @@ made stable and timed against the solver (3.3). **Run on its own output it diver
 steps; with a quantity the solver conserves and the solver's energy balance built in (no retraining)
 its energy falls like the solver's over 2000 steps, but its error still grows. On the laptop CPU every
 surrogate tried is 3.5 to 50 times slower than the solver, and the faster ones, which take 4 or 20 solver
-steps per call, are not accurate enough to be useful.** ViSQOL, RL and the fast kernels are
-planned, not done.
+steps per call, are not accurate enough to be useful.** Milestone 4 is done: a PPO agent places an
+absorbing patch. **Trained on the solver or on the surrogate, it learns the same thing, to put the patch
+in a corner, and on the solver both policies score exactly as well as that one-line rule (95 % of the best
+tile); neither adapts to the room. On this CPU training on the surrogate cost about 140 times more
+simulation time than training on the solver.** ViSQOL and the fast kernels are planned, not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -55,6 +58,9 @@ The three parts share one object, the wave-equation solver:
   the state 4 or 20 steps ahead; rollouts on its own output; corrections that keep a quantity the solver
   conserves, put each step on the solver's energy balance, or cap the energy of a larger step; the solver
   step itself in PyTorch.
+- `src/awm/placement.py`: the absorber placement task of milestone 4, rewards from the solver or the
+  surrogate in batches, and a `gymnasium` environment; `src/awm/rl.py`: a small PPO with a fully
+  convolutional policy over the tiles.
 - `src/awm/models.py` (PyTorch): a causal convolutional recurrent network of about 1 M parameters that
   estimates a magnitude mask on the STFT, trained with an SI-SDR loss.
 - `scripts/generate_rirs.py`: a RIR dataset split by room into train, validation and test.
@@ -64,7 +70,8 @@ The three parts share one object, the wave-equation solver:
   them; `scripts/check_hybrid.py` checks the hybrid RIRs; `scripts/fetch_measured_rirs.py` and
   `scripts/prepare_measured_rirs.py` fetch and prepare the measured RIRs. `scripts/train_surrogate.py`,
   `scripts/eval_surrogate.py`, `scripts/rollout_surrogate.py` and `scripts/speed_error.py`: milestone 3.
-- `tests/`: 87 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
+  `scripts/placement_table.py`, `scripts/train_placement.py` and `scripts/eval_placement.py`: milestone 4.
+- `tests/`: 94 tests. Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -82,7 +89,11 @@ The three parts share one object, the wave-equation solver:
   energy correction enforces, and with it a random network's rollout follows that balance to rounding
   where without it the energy grows; a random jump model keeps the conserved quantity with its
   correction and stays below its input energy with the cap; the PyTorch solver step equals the numpy
-  one; plus tests for the audio helpers and the room sampler.
+  one; the placement rewards agree with the numpy solver, are equal for mirror-image tiles in a
+  mirror-symmetric room, are zero for a patch on solid cells, and come out the same through the
+  surrogate path when the network computes the solver's update exactly; the environment passes the
+  `gymnasium` checker; the policy never picks a tile without air, and PPO learns a 64-armed bandit whose
+  best arm depends on the observation; plus tests for the audio helpers and the room sampler.
 
 ```bash
 pip install -e ".[dev]"
@@ -750,6 +761,87 @@ taken on battery.
 Limits: 64 x 64 worlds, smooth initial fields, one training run per model, small networks (20 000 to
 30 000 parameters), one CPU.
 
+## Milestone 4: placing an absorber, trained on the solver and on the surrogate
+
+**Task** (`src/awm/placement.py`). The rooms of milestone 3 (64 x 64 cells, 1.94 m, rigid walls, up to
+three rigid obstacles, a uniform RT60 of 0.2 to 1.0 s) without absorbing patches. An action puts one
+absorbing patch of 8 x 8 cells (24 cm, local RT60 50 ms, acting on air cells only) on one of 64 tiles.
+The reward is how much less energy is left after 1000 steps (62.5 ms) than without the patch, in dB,
+with the solver's discrete energy. The field starts at rest as 24 bumps of random sign all over the room,
+drawn anew in every episode, and the agent sees only the room (air mask and damping), not the field:
+the task is to treat the room for sound from anywhere. With a single known source instead, the tile
+under the source is the best one in 17 of 20 fields (10 held-out rooms, `--single-source`), and a
+policy would only have to find the source; that variant was set aside.
+
+```bash
+pip install -e ".[dev,ml,plot,rl]"
+python scripts/placement_table.py --out results/placement_table_4.json   # all 64 tiles, 20 test rooms x 5 fields, 1.5 min
+python scripts/placement_table.py --single-source --n-rooms 10 --fields 2 --out results/placement_table_4_single_source.json
+python scripts/train_placement.py --sim solver --iterations 200 --save-at 5 10 20 50 100 --threads 8 --out runs/ppo_solver_4.pt --log results/train_4_solver.json   # 7 min
+python scripts/train_placement.py --sim surrogate --model runs/step_3_1.pt --iterations 20 --save-at 5 10 --threads 8 --out runs/ppo_surrogate_4.pt --log results/train_4_surrogate.json   # 70 min
+python scripts/placement_table.py --model runs/step_3_1.pt --n-rooms 10 --fields 1 --out results/placement_table_4_surrogate.json   # 27 min
+python scripts/eval_placement.py --surrogate-table results/placement_table_4_surrogate.json --policies runs/ppo_solver_4_it5.pt runs/ppo_solver_4_it10.pt runs/ppo_solver_4_it20.pt runs/ppo_solver_4.pt runs/ppo_surrogate_4_it5.pt runs/ppo_surrogate_4_it10.pt runs/ppo_surrogate_4.pt --out results/placement_4.json --figure results/placement_4.svg
+```
+
+**Evaluation.** 20 held-out rooms (their own seed), each with 5 fields. The first field is the one a
+search method may evaluate; every method's choice is scored by the solver's reward averaged over the
+other 4. The oracle picks the best tile on those same 4 fields, so it is an optimistic upper bound.
+
+![Reward by tile, and score against the number of evaluations](results/placement_4.svg)
+
+| Method | Solver evaluations per test room | Reward (dB), mean ± 95 % | Share of the oracle |
+|---|---|---|---|
+| Random tile (with air) | 0 | 0.899 ± 0.027 | 79.5 % |
+| Random search, best of 4 | 4 | 0.967 ± 0.034 | 85.4 % |
+| Random search, best of 16 | 16 | 1.004 ± 0.038 | 88.6 % |
+| Grid search, all 64 tiles | 64 | 1.038 ± 0.049 | 91.6 % |
+| Corner rule: a random corner tile | 0 | 1.073 ± 0.035 | 94.8 % |
+| Best of the four corners | 4 | 1.076 ± 0.048 | 94.9 % |
+| PPO trained on the solver, 1280 episodes | 0 | 1.075 ± 0.033 | 95.1 % |
+| PPO trained on the surrogate, 1280 episodes | 0 | 1.075 ± 0.033 | 95.1 % |
+| Grid search on the surrogate (first 10 rooms) | 64 on the surrogate | 1.042 ± 0.086 | 91.7 % |
+| Oracle: best tile on the test fields | - | 1.134 ± 0.043 | 100 % |
+
+- **Absorbers work in corners.** Averaged over the test rooms, a patch in a corner tile takes 1.07 dB,
+  along a wall 0.97 dB, in the interior 0.83 dB (map on the left). In a diffuse field the mean-square
+  pressure at a rigid wall is twice that away from walls, and in a corner of a 2D room four times; the
+  patch damps the pressure's rate of change, so it takes most where the pressure is largest.
+- **Search on one field is noisy.** Two fields in the same room rank the tiles only loosely alike
+  (Spearman 0.41, median over rooms), so grid search with 64 evaluations on one field (91.6 %) does worse
+  than the corner rule with none (94.8 %).
+- **PPO on the solver** (`src/awm/rl.py`: own implementation, a fully convolutional policy of 42 000
+  parameters, tiles without air masked, 16 rooms x 4 tiles per update). After 320 episodes its most
+  probable tile is one corner (top left) in every test room (92.9 %), after 640 episodes another (bottom
+  left), and it stays there up to 12 800 episodes: 95.1 % of the oracle, the corner rule's score. It has
+  not learned to adapt to the room; which corner it ends in decides 2 to 3 % of the score.
+- **PPO on the surrogate**: the one-step surrogate with both corrections of 3.3, same seed, same number
+  of episodes (it starts from the solver's first step, because the surrogate never saw a field at rest).
+  At the checkpoints after 5, 10 and 20 updates its most probable tile is a corner (top right, then
+  bottom left), and after 1280 episodes it is the same tile as the solver-trained policy in every room,
+  so on the solver it scores exactly the same. It learns
+  more slowly: after 20 updates its policy entropy is 2.4 (uniform over 64 tiles: 4.16), the
+  solver-trained one's 0.07.
+- **The gap between surrogate and solver**, on the search field of 10 test rooms, all 64 tiles: the
+  surrogate overestimates every reward by about 12 % (1.02 against 0.91 dB; 10 to 16 % per room) but ranks
+  the tiles much as the solver does (Spearman 0.91, median; lowest room 0.32); its best tile is the
+  solver's in 3 of 10 rooms. Its ranking error is smaller than the difference between two fields, so
+  grid search on the surrogate does as well as on the solver in these rooms (1.042 against 1.034 dB). In
+  their first update both PPO runs drew the same rooms, fields and tiles: mean reward 0.983 dB on the
+  surrogate, 0.874 dB on the solver.
+- **Cost.** One evaluation takes 13 ms on the solver and 2.5 s on the surrogate (the tables: 6500 solver
+  runs in 87 s, 650 surrogate runs in 1624 s; laptop CPU on mains power, PyTorch with 8 threads). PPO's
+  first 1280 episodes took 0.5 min of simulation on the solver and 70 min on the surrogate (partly sharing
+  the CPU with other runs). The premise of this milestone, that a cheap world model makes RL
+  affordable, is reversed here: the solver is the cheap one.
+
+What this shows: RL on the surrogate transfers to the solver for this task, because the surrogate gets
+the ranking of placements roughly right even where it gets the size of the reward wrong. But the task
+turned out to have a one-line answer, and RL found exactly that answer and nothing beyond it.
+
+Limits: one patch on 64 tiles, small 2D rooms, damping in the medium rather than wall absorption, 62.5 ms
+of decay, one training run per simulator, 20 test rooms (10 for the surrogate's table), and an optimistic
+oracle.
+
 ## Roadmap
 
 | # | Milestone | Done when | Skills shown |
@@ -757,7 +849,7 @@ Limits: 64 x 64 worlds, smooth initial fields, one training run per model, small
 | 1 | Solver and tests | **done** | numerical methods, testing |
 | 2 | **Dereverberation of speech.** Random rooms (size, RT60, positions) from the solver, clean speech convolved with the RIRs, a small PyTorch mask-estimation network on STFT frames. Baselines: unprocessed input and a classical method. Metrics: SI-SDR, STOI, ViSQOL. Test on held-out rooms *and* on a measured RIR dataset to show the sim-to-real gap. | a table with all metrics, including the cases where the model fails | speech and audio deep learning in PyTorch, evaluation |
 | 3 | **Neural surrogate as world model.** Predict the next pressure field from the last two, plus room parameters. Report the rollout error against the number of steps. Hybrid variant: the surrogate runs on a coarse grid and the solver corrects it. | **done** (no speed-up; see 3.3) | world models, coupling AI with numerical solvers |
-| 4 | **RL on the surrogate.** An agent places an absorber or picks a microphone position to reduce RT60 or raise the milestone 2 score. Trained on the surrogate, checked on the true solver. | policy evaluated on the true solver, with the gap between surrogate and solver reported | reinforcement learning |
+| 4 | **RL on the surrogate.** An agent places an absorber or picks a microphone position to reduce RT60 or raise the milestone 2 score. Trained on the surrogate, checked on the true solver. | **done** (RL matches a corner rule; see milestone 4) | reinforcement learning |
 | 5 | **Fast kernels.** The stencil in C++ (CPU, multi-threaded) and in CUDA, with a benchmark against numpy and PyTorch and a short analysis of memory bandwidth. | a bandwidth-vs-grid-size plot, results identical to the reference within tolerance | C/C++, CUDA, GPU performance |
 | 6 | Write-up with honest limits | README with results and failures | scientific communication |
 
@@ -767,7 +859,7 @@ university cluster or a rented cloud GPU). The detailed plan with acceptance cri
 ## Layout
 
 ```text
-src/awm/       solver, room sampler, audio helpers, metrics, speech dataset, baselines, surrogate
+src/awm/       solver, room sampler, audio helpers, metrics, speech dataset, baselines, surrogate, placement task, PPO
 tests/         unit tests
 scripts/       demos, RIR generation, speech download, training, evaluation and analysis
 results/       per-item scores behind the README tables (JSON), figures (SVG)

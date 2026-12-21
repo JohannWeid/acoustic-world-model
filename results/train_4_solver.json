@@ -1,0 +1,2034 @@
+{
+ "args": {
+  "sim": "solver",
+  "model": "runs\\step_3_1.pt",
+  "iterations": 200,
+  "rooms": 16,
+  "actions": 4,
+  "n_steps": 1000,
+  "channels": 32,
+  "lr": 0.001,
+  "entropy": 0.01,
+  "seed": 1,
+  "save_at": [
+   5,
+   10,
+   20,
+   50,
+   100
+  ],
+  "threads": 8,
+  "out": "runs\\ppo_solver_4.pt",
+  "log": "results\\train_4_solver.json"
+ },
+ "env": {
+  "python": "3.12.10",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "torch": "2.16.0+cpu",
+  "threads": 8
+ },
+ "simulation_minutes": 5.153918294111888,
+ "update_minutes": 1.862482213973999,
+ "history": [
+  {
+   "iteration": 1,
+   "episodes": 64,
+   "mean_reward_db": 0.8741206863375844,
+   "minutes": 0.0344746470451355,
+   "policy_loss": -0.0009410586208105087,
+   "value_loss": 0.8380871713161469,
+   "entropy": 4.151908040046692,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 2,
+   "episodes": 128,
+   "mean_reward_db": 0.9018230358193786,
+   "minutes": 0.0705781896909078,
+   "policy_loss": -0.0035419531632214785,
+   "value_loss": 0.4904000833630562,
+   "entropy": 4.147860527038574,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 3,
+   "episodes": 192,
+   "mean_reward_db": 0.9203164761908755,
+   "minutes": 0.10643179416656494,
+   "policy_loss": -0.03957131039351225,
+   "value_loss": 0.522057294845581,
+   "entropy": 4.131181001663208,
+   "clip_fraction": 0.0703125
+  },
+  {
+   "iteration": 4,
+   "episodes": 256,
+   "mean_reward_db": 0.8819737630700543,
+   "minutes": 0.1399380882581075,
+   "policy_loss": -0.00953470915555954,
+   "value_loss": 0.4023222206160426,
+   "entropy": 4.118780493736267,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 5,
+   "episodes": 320,
+   "mean_reward_db": 0.9172902526353423,
+   "minutes": 0.17246781984965007,
+   "policy_loss": -0.013654461596161127,
+   "value_loss": 0.06374029163271189,
+   "entropy": 4.105038523674011,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 6,
+   "episodes": 384,
+   "mean_reward_db": 0.9417846117762592,
+   "minutes": 0.2048051317532857,
+   "policy_loss": -0.041298567317426205,
+   "value_loss": 0.066854034550488,
+   "entropy": 3.982900321483612,
+   "clip_fraction": 0.26171875
+  },
+  {
+   "iteration": 7,
+   "episodes": 448,
+   "mean_reward_db": 0.9786171553032923,
+   "minutes": 0.23810058037439982,
+   "policy_loss": -0.024354074150323868,
+   "value_loss": 0.10910447128117085,
+   "entropy": 3.77641624212265,
+   "clip_fraction": 0.046875
+  },
+  {
+   "iteration": 8,
+   "episodes": 512,
+   "mean_reward_db": 0.9701748390470231,
+   "minutes": 0.2718855420748393,
+   "policy_loss": -0.032502887304872274,
+   "value_loss": 0.05692341271787882,
+   "entropy": 3.6715165972709656,
+   "clip_fraction": 0.16015625
+  },
+  {
+   "iteration": 9,
+   "episodes": 576,
+   "mean_reward_db": 0.9893125631435112,
+   "minutes": 0.3067108114560445,
+   "policy_loss": -0.03782181069254875,
+   "value_loss": 0.05703705828636885,
+   "entropy": 3.291542410850525,
+   "clip_fraction": 0.32421875
+  },
+  {
+   "iteration": 10,
+   "episodes": 640,
+   "mean_reward_db": 1.0066021818506274,
+   "minutes": 0.34378213485081993,
+   "policy_loss": -0.026499677915126085,
+   "value_loss": 0.06264727422967553,
+   "entropy": 2.837682783603668,
+   "clip_fraction": 0.19140625
+  },
+  {
+   "iteration": 11,
+   "episodes": 704,
+   "mean_reward_db": 0.9954971683423709,
+   "minutes": 0.377736234664917,
+   "policy_loss": -0.046016767621040344,
+   "value_loss": 0.03838383965194225,
+   "entropy": 2.4450994729995728,
+   "clip_fraction": 0.3359375
+  },
+  {
+   "iteration": 12,
+   "episodes": 768,
+   "mean_reward_db": 1.0652574452927754,
+   "minutes": 0.4176207661628723,
+   "policy_loss": -0.05346519686281681,
+   "value_loss": 0.03762716706842184,
+   "entropy": 1.8695737719535828,
+   "clip_fraction": 0.4765625
+  },
+  {
+   "iteration": 13,
+   "episodes": 832,
+   "mean_reward_db": 1.0296230978692986,
+   "minutes": 0.4539288679758708,
+   "policy_loss": -0.027834344655275345,
+   "value_loss": 0.03028945717960596,
+   "entropy": 1.3399863243103027,
+   "clip_fraction": 0.44140625
+  },
+  {
+   "iteration": 14,
+   "episodes": 896,
+   "mean_reward_db": 1.0656608260351574,
+   "minutes": 0.4863141735394796,
+   "policy_loss": -0.023457948118448257,
+   "value_loss": 0.028018636163324118,
+   "entropy": 0.8610014617443085,
+   "clip_fraction": 0.328125
+  },
+  {
+   "iteration": 15,
+   "episodes": 960,
+   "mean_reward_db": 1.0368075894265663,
+   "minutes": 0.5241659601529439,
+   "policy_loss": -0.004371896851807833,
+   "value_loss": 0.031162180472165346,
+   "entropy": 0.648081824183464,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 16,
+   "episodes": 1024,
+   "mean_reward_db": 1.033769408571977,
+   "minutes": 0.5568034450213114,
+   "policy_loss": -0.0035860049538314342,
+   "value_loss": 0.03138411231338978,
+   "entropy": 0.4738960638642311,
+   "clip_fraction": 0.09375
+  },
+  {
+   "iteration": 17,
+   "episodes": 1088,
+   "mean_reward_db": 1.068221308107446,
+   "minutes": 0.5924569447835286,
+   "policy_loss": -0.017013676930218935,
+   "value_loss": 0.029370091389864683,
+   "entropy": 0.3733184412121773,
+   "clip_fraction": 0.04296875
+  },
+  {
+   "iteration": 18,
+   "episodes": 1152,
+   "mean_reward_db": 1.1170850299340516,
+   "minutes": 0.6251396735509237,
+   "policy_loss": -0.004497316665947437,
+   "value_loss": 0.05975105706602335,
+   "entropy": 0.2096756361424923,
+   "clip_fraction": 0.0234375
+  },
+  {
+   "iteration": 19,
+   "episodes": 1216,
+   "mean_reward_db": 1.081117641487532,
+   "minutes": 0.6609810789426168,
+   "policy_loss": -0.0007385124918073416,
+   "value_loss": 0.12840942107141018,
+   "entropy": 0.11070682294666767,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 20,
+   "episodes": 1280,
+   "mean_reward_db": 1.113346128665584,
+   "minutes": 0.6918607751528422,
+   "policy_loss": -0.0012567986268550158,
+   "value_loss": 0.03940972127020359,
+   "entropy": 0.07277601212263107,
+   "clip_fraction": 0.01171875
+  },
+  {
+   "iteration": 21,
+   "episodes": 1344,
+   "mean_reward_db": 1.0121729471361582,
+   "minutes": 0.7246471246083578,
+   "policy_loss": -1.208670437335968e-05,
+   "value_loss": 0.056359415873885155,
+   "entropy": 0.045600125566124916,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 22,
+   "episodes": 1408,
+   "mean_reward_db": 1.1578719041902978,
+   "minutes": 0.7565533280372619,
+   "policy_loss": -3.6601442843675613e-05,
+   "value_loss": 0.09204235672950745,
+   "entropy": 0.03450531605631113,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 23,
+   "episodes": 1472,
+   "mean_reward_db": 1.0075159573381667,
+   "minutes": 0.7877564787864685,
+   "policy_loss": 0.00025876332074403763,
+   "value_loss": 0.13805051241070032,
+   "entropy": 0.02894383342936635,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 24,
+   "episodes": 1536,
+   "mean_reward_db": 1.029348284051745,
+   "minutes": 0.8212591091791789,
+   "policy_loss": -1.4184042811393738e-06,
+   "value_loss": 0.20962711796164513,
+   "entropy": 0.030929893255233765,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 25,
+   "episodes": 1600,
+   "mean_reward_db": 1.0769931909974861,
+   "minutes": 0.8538467764854432,
+   "policy_loss": -0.0012208819389343262,
+   "value_loss": 0.04571247147396207,
+   "entropy": 0.02391005912795663,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 26,
+   "episodes": 1664,
+   "mean_reward_db": 1.144495359193478,
+   "minutes": 0.8873526175816854,
+   "policy_loss": -1.034000888466835e-06,
+   "value_loss": 0.06242540595121682,
+   "entropy": 0.01897051138803363,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 27,
+   "episodes": 1728,
+   "mean_reward_db": 1.1069131855018943,
+   "minutes": 0.9477079232533773,
+   "policy_loss": -2.3819622583687305e-05,
+   "value_loss": 0.12284641712903976,
+   "entropy": 0.014101365581154823,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 28,
+   "episodes": 1792,
+   "mean_reward_db": 1.1135026269755837,
+   "minutes": 0.9950643897056579,
+   "policy_loss": 2.825632691383362e-06,
+   "value_loss": 0.025469952262938023,
+   "entropy": 0.0170566625893116,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 29,
+   "episodes": 1856,
+   "mean_reward_db": 1.0385540502913555,
+   "minutes": 1.0271123051643372,
+   "policy_loss": 6.836606189608574e-06,
+   "value_loss": 0.07163101714104414,
+   "entropy": 0.017323078587651253,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 30,
+   "episodes": 1920,
+   "mean_reward_db": 1.0534994477479094,
+   "minutes": 1.0636414090792339,
+   "policy_loss": -1.2996606528759003e-06,
+   "value_loss": 0.028634403250180185,
+   "entropy": 0.021878856234252453,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 31,
+   "episodes": 1984,
+   "mean_reward_db": 1.065159871205714,
+   "minutes": 1.0982539375623068,
+   "policy_loss": -2.980232238769531e-07,
+   "value_loss": 0.02920945454388857,
+   "entropy": 0.024617364164441824,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 32,
+   "episodes": 2048,
+   "mean_reward_db": 1.0624504435675348,
+   "minutes": 1.1297791361808778,
+   "policy_loss": -2.2472813725471497e-06,
+   "value_loss": 0.021718807984143496,
+   "entropy": 0.025724333710968494,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 33,
+   "episodes": 2112,
+   "mean_reward_db": 1.0306464697219118,
+   "minutes": 1.1620691378911336,
+   "policy_loss": 1.0924413800239563e-06,
+   "value_loss": 0.05739413574337959,
+   "entropy": 0.03145704325288534,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 34,
+   "episodes": 2176,
+   "mean_reward_db": 1.132884011188273,
+   "minutes": 1.195009676615397,
+   "policy_loss": -7.354654371738434e-06,
+   "value_loss": 0.02770693739876151,
+   "entropy": 0.03348658885806799,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 35,
+   "episodes": 2240,
+   "mean_reward_db": 1.0345315403833522,
+   "minutes": 1.2305558721224468,
+   "policy_loss": -2.8903596103191376e-06,
+   "value_loss": 0.06082217674702406,
+   "entropy": 0.031026038341224194,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 36,
+   "episodes": 2304,
+   "mean_reward_db": 1.0778991388533852,
+   "minutes": 1.263731300830841,
+   "policy_loss": -3.360072150826454e-05,
+   "value_loss": 0.0611786232329905,
+   "entropy": 0.02621943922713399,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 37,
+   "episodes": 2368,
+   "mean_reward_db": 1.0772030590078778,
+   "minutes": 1.296338184674581,
+   "policy_loss": 1.6626203432679176e-05,
+   "value_loss": 0.05401614913716912,
+   "entropy": 0.026995135471224785,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 38,
+   "episodes": 2432,
+   "mean_reward_db": 1.0389091915243998,
+   "minutes": 1.3289268255233764,
+   "policy_loss": 5.792826414108276e-07,
+   "value_loss": 0.01499807764776051,
+   "entropy": 0.02861626446247101,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 39,
+   "episodes": 2496,
+   "mean_reward_db": 1.0183314118809288,
+   "minutes": 1.3680394649505616,
+   "policy_loss": 5.066394805908203e-06,
+   "value_loss": 0.04339234996587038,
+   "entropy": 0.03553948923945427,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 40,
+   "episodes": 2560,
+   "mean_reward_db": 1.08270517816978,
+   "minutes": 1.4027112126350403,
+   "policy_loss": -0.000510750338435173,
+   "value_loss": 0.04290158674120903,
+   "entropy": 0.03426867909729481,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 41,
+   "episodes": 2624,
+   "mean_reward_db": 1.0731357416055416,
+   "minutes": 1.4376702666282655,
+   "policy_loss": 1.9772909581661224e-05,
+   "value_loss": 0.034202441573143005,
+   "entropy": 0.051082572899758816,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 42,
+   "episodes": 2688,
+   "mean_reward_db": 1.110630085392684,
+   "minutes": 1.4727605779965718,
+   "policy_loss": -1.6882549971342087e-05,
+   "value_loss": 0.03674289304763079,
+   "entropy": 0.05371614079922438,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 43,
+   "episodes": 2752,
+   "mean_reward_db": 1.0100522819936797,
+   "minutes": 1.5072072744369507,
+   "policy_loss": -0.0014166252221912146,
+   "value_loss": 0.06855699513107538,
+   "entropy": 0.07844866253435612,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 44,
+   "episodes": 2816,
+   "mean_reward_db": 1.1174871680750575,
+   "minutes": 1.5413179516792297,
+   "policy_loss": 3.615487366914749e-05,
+   "value_loss": 0.06996808294206858,
+   "entropy": 0.10185677371919155,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 45,
+   "episodes": 2880,
+   "mean_reward_db": 1.089426679771338,
+   "minutes": 1.5769171277681986,
+   "policy_loss": -0.006782482843846083,
+   "value_loss": 0.019708341918885708,
+   "entropy": 0.15545200183987617,
+   "clip_fraction": 0.01171875
+  },
+  {
+   "iteration": 46,
+   "episodes": 2944,
+   "mean_reward_db": 1.0168419719413224,
+   "minutes": 1.6322570006052652,
+   "policy_loss": -0.0028461881447583437,
+   "value_loss": 0.035109881311655045,
+   "entropy": 0.29184838756918907,
+   "clip_fraction": 0.01171875
+  },
+  {
+   "iteration": 47,
+   "episodes": 3008,
+   "mean_reward_db": 1.0996883079870514,
+   "minutes": 1.676508116722107,
+   "policy_loss": -0.008564673364162445,
+   "value_loss": 0.03335458459332585,
+   "entropy": 0.5196490734815598,
+   "clip_fraction": 0.06640625
+  },
+  {
+   "iteration": 48,
+   "episodes": 3072,
+   "mean_reward_db": 1.0695257729724996,
+   "minutes": 1.7125598788261414,
+   "policy_loss": 0.00018553715199232101,
+   "value_loss": 0.031237292103469372,
+   "entropy": 0.7501469701528549,
+   "clip_fraction": 0.07421875
+  },
+  {
+   "iteration": 49,
+   "episodes": 3136,
+   "mean_reward_db": 1.056770235870041,
+   "minutes": 1.7579517046610513,
+   "policy_loss": -0.008842327166348696,
+   "value_loss": 0.03493692586198449,
+   "entropy": 0.802594006061554,
+   "clip_fraction": 0.0234375
+  },
+  {
+   "iteration": 50,
+   "episodes": 3200,
+   "mean_reward_db": 1.14290058760242,
+   "minutes": 1.8022957722345987,
+   "policy_loss": -0.003187695750966668,
+   "value_loss": 0.01677374728024006,
+   "entropy": 0.8033967167139053,
+   "clip_fraction": 0.0625
+  },
+  {
+   "iteration": 51,
+   "episodes": 3264,
+   "mean_reward_db": 1.0845606465640754,
+   "minutes": 1.8491990367571514,
+   "policy_loss": -0.006602295907214284,
+   "value_loss": 0.015373850241303444,
+   "entropy": 0.7513171881437302,
+   "clip_fraction": 0.01171875
+  },
+  {
+   "iteration": 52,
+   "episodes": 3328,
+   "mean_reward_db": 1.0370444560785463,
+   "minutes": 1.8933099349339804,
+   "policy_loss": -0.0023368734400719404,
+   "value_loss": 0.012974394019693136,
+   "entropy": 0.5698014348745346,
+   "clip_fraction": 0.078125
+  },
+  {
+   "iteration": 53,
+   "episodes": 3392,
+   "mean_reward_db": 1.0903489803916862,
+   "minutes": 1.9363114317258199,
+   "policy_loss": -0.012829240411520004,
+   "value_loss": 0.021476438734680414,
+   "entropy": 0.35807835310697556,
+   "clip_fraction": 0.0390625
+  },
+  {
+   "iteration": 54,
+   "episodes": 3456,
+   "mean_reward_db": 1.038161729054863,
+   "minutes": 1.9879826704661052,
+   "policy_loss": 0.0009179902262985706,
+   "value_loss": 0.033582508098334074,
+   "entropy": 0.2253129817545414,
+   "clip_fraction": 0.0234375
+  },
+  {
+   "iteration": 55,
+   "episodes": 3520,
+   "mean_reward_db": 1.0884367212155799,
+   "minutes": 2.038789959748586,
+   "policy_loss": -0.004341998836025596,
+   "value_loss": 0.03710158681496978,
+   "entropy": 0.1324644535779953,
+   "clip_fraction": 0.03125
+  },
+  {
+   "iteration": 56,
+   "episodes": 3584,
+   "mean_reward_db": 1.0325366818643995,
+   "minutes": 2.0817287524541217,
+   "policy_loss": -0.0015913613606244326,
+   "value_loss": 0.07186415791511536,
+   "entropy": 0.08014709874987602,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 57,
+   "episodes": 3648,
+   "mean_reward_db": 0.9966708627087835,
+   "minutes": 2.1362856229146323,
+   "policy_loss": -0.0006180579075589776,
+   "value_loss": 0.09261586517095566,
+   "entropy": 0.12998434156179428,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 58,
+   "episodes": 3712,
+   "mean_reward_db": 1.0498764872211983,
+   "minutes": 2.1818853775660196,
+   "policy_loss": -0.000541341258212924,
+   "value_loss": 0.10974640771746635,
+   "entropy": 0.0970056988298893,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 59,
+   "episodes": 3776,
+   "mean_reward_db": 1.085107792623135,
+   "minutes": 2.2289822101593018,
+   "policy_loss": 0.0010789991356432438,
+   "value_loss": 0.020643286989070475,
+   "entropy": 0.1169559583067894,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 60,
+   "episodes": 3840,
+   "mean_reward_db": 1.0356047707346827,
+   "minutes": 2.2693323294321694,
+   "policy_loss": -0.00018981262110173702,
+   "value_loss": 0.02099148603156209,
+   "entropy": 0.105606434866786,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 61,
+   "episodes": 3904,
+   "mean_reward_db": 1.0989242927709264,
+   "minutes": 2.3087427496910093,
+   "policy_loss": 0.0001881718635559082,
+   "value_loss": 0.015959838405251503,
+   "entropy": 0.12866681069135666,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 62,
+   "episodes": 3968,
+   "mean_reward_db": 1.045812487559569,
+   "minutes": 2.3482815861701964,
+   "policy_loss": 0.0004305148031562567,
+   "value_loss": 0.025931146927177906,
+   "entropy": 0.09652590565383434,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 63,
+   "episodes": 4032,
+   "mean_reward_db": 1.0607448737958078,
+   "minutes": 2.389669887224833,
+   "policy_loss": -0.00012138253077864647,
+   "value_loss": 0.032095763832330704,
+   "entropy": 0.08513784036040306,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 64,
+   "episodes": 4096,
+   "mean_reward_db": 1.067923452527241,
+   "minutes": 2.4290963371594745,
+   "policy_loss": -1.9333092495799065e-05,
+   "value_loss": 0.032899584621191025,
+   "entropy": 0.08106390945613384,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 65,
+   "episodes": 4160,
+   "mean_reward_db": 1.0818495580052137,
+   "minutes": 2.4677756309509276,
+   "policy_loss": 4.4051557779312134e-07,
+   "value_loss": 0.036027935799211264,
+   "entropy": 0.09506699629127979,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 66,
+   "episodes": 4224,
+   "mean_reward_db": 1.1046011435370848,
+   "minutes": 2.505203604698181,
+   "policy_loss": -0.0033190434332937002,
+   "value_loss": 0.06177067011594772,
+   "entropy": 0.07235466130077839,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 67,
+   "episodes": 4288,
+   "mean_reward_db": 1.068084625005183,
+   "minutes": 2.5449357906977337,
+   "policy_loss": -0.00012780027464032173,
+   "value_loss": 0.024337350158020854,
+   "entropy": 0.09050093404948711,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 68,
+   "episodes": 4352,
+   "mean_reward_db": 1.0697990874054075,
+   "minutes": 2.5800727526346843,
+   "policy_loss": -0.0016225024592131376,
+   "value_loss": 0.008517345413565636,
+   "entropy": 0.11506355367600918,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 69,
+   "episodes": 4416,
+   "mean_reward_db": 1.0949040025773396,
+   "minutes": 2.6203511714935304,
+   "policy_loss": -0.0019412771798670292,
+   "value_loss": 0.026304838713258505,
+   "entropy": 0.17818892002105713,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 70,
+   "episodes": 4480,
+   "mean_reward_db": 1.051970515051916,
+   "minutes": 2.6589213967323304,
+   "policy_loss": -0.00042311428114771843,
+   "value_loss": 0.0190811799839139,
+   "entropy": 0.12708654254674911,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 71,
+   "episodes": 4544,
+   "mean_reward_db": 1.0683176806739771,
+   "minutes": 2.7074388742446898,
+   "policy_loss": -0.002160068601369858,
+   "value_loss": 0.013515963917598128,
+   "entropy": 0.13073705323040485,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 72,
+   "episodes": 4608,
+   "mean_reward_db": 1.0696883506828971,
+   "minutes": 2.7449248234430947,
+   "policy_loss": -0.00013992853928357363,
+   "value_loss": 0.010790048399940133,
+   "entropy": 0.21461356058716774,
+   "clip_fraction": 0.02734375
+  },
+  {
+   "iteration": 73,
+   "episodes": 4672,
+   "mean_reward_db": 1.0607335771791355,
+   "minutes": 2.7809163769086203,
+   "policy_loss": -0.0013853763230144978,
+   "value_loss": 0.02632904052734375,
+   "entropy": 0.14578334242105484,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 74,
+   "episodes": 4736,
+   "mean_reward_db": 0.9795740531918316,
+   "minutes": 2.81784702539444,
+   "policy_loss": 5.0927046686410904e-05,
+   "value_loss": 0.02023077942430973,
+   "entropy": 0.09835268184542656,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 75,
+   "episodes": 4800,
+   "mean_reward_db": 1.112494299823915,
+   "minutes": 2.856705156962077,
+   "policy_loss": 1.837080344557762e-05,
+   "value_loss": 0.04228903912007809,
+   "entropy": 0.0660051703453064,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 76,
+   "episodes": 4864,
+   "mean_reward_db": 1.071567657913627,
+   "minutes": 2.894413391749064,
+   "policy_loss": -1.2308359146118164e-05,
+   "value_loss": 0.06591096520423889,
+   "entropy": 0.05973647069185972,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 77,
+   "episodes": 4928,
+   "mean_reward_db": 1.0335473863557079,
+   "minutes": 2.931092655658722,
+   "policy_loss": -1.0860618203878403e-05,
+   "value_loss": 0.016863907454535365,
+   "entropy": 0.08555353246629238,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 78,
+   "episodes": 4992,
+   "mean_reward_db": 1.0551866484224806,
+   "minutes": 2.9680160244305926,
+   "policy_loss": -3.075390122830868e-05,
+   "value_loss": 0.011549606220796704,
+   "entropy": 0.09820607304573059,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 79,
+   "episodes": 5056,
+   "mean_reward_db": 1.0678532701223074,
+   "minutes": 3.0040837566057843,
+   "policy_loss": 3.832625225186348e-06,
+   "value_loss": 0.01366426213644445,
+   "entropy": 0.13450728729367256,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 80,
+   "episodes": 5120,
+   "mean_reward_db": 1.0177010792083157,
+   "minutes": 3.039812163511912,
+   "policy_loss": -0.00024710968136787415,
+   "value_loss": 0.02758863498456776,
+   "entropy": 0.1936856471002102,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 81,
+   "episodes": 5184,
+   "mean_reward_db": 1.1114480045120025,
+   "minutes": 3.074764585494995,
+   "policy_loss": -0.0037470031529664993,
+   "value_loss": 0.03529703430831432,
+   "entropy": 0.17021501064300537,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 82,
+   "episodes": 5248,
+   "mean_reward_db": 1.117184780263681,
+   "minutes": 3.113958748181661,
+   "policy_loss": 1.8098391592502594e-05,
+   "value_loss": 0.026655031833797693,
+   "entropy": 0.13236712664365768,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 83,
+   "episodes": 5312,
+   "mean_reward_db": 1.0686609303940617,
+   "minutes": 3.150154701868693,
+   "policy_loss": -0.00044426973909139633,
+   "value_loss": 0.03418576251715422,
+   "entropy": 0.17462148517370224,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 84,
+   "episodes": 5376,
+   "mean_reward_db": 1.0843028730642725,
+   "minutes": 3.1822272618611653,
+   "policy_loss": -0.002838258515112102,
+   "value_loss": 0.053279119078069925,
+   "entropy": 0.09445046074688435,
+   "clip_fraction": 0.01171875
+  },
+  {
+   "iteration": 85,
+   "episodes": 5440,
+   "mean_reward_db": 1.0197028423950742,
+   "minutes": 3.2112725536028544,
+   "policy_loss": 1.3094162568449974e-05,
+   "value_loss": 0.031732686329633,
+   "entropy": 0.12396714277565479,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 86,
+   "episodes": 5504,
+   "mean_reward_db": 0.9840855863103517,
+   "minutes": 3.239207375049591,
+   "policy_loss": -0.0003390018828213215,
+   "value_loss": 0.020835270173847675,
+   "entropy": 0.13448077253997326,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 87,
+   "episodes": 5568,
+   "mean_reward_db": 1.051422125697778,
+   "minutes": 3.2692858576774597,
+   "policy_loss": -0.0004489399725571275,
+   "value_loss": 0.02420772146433592,
+   "entropy": 0.2509620487689972,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 88,
+   "episodes": 5632,
+   "mean_reward_db": 0.9814134735645146,
+   "minutes": 3.3014447490374246,
+   "policy_loss": -0.004940708517096937,
+   "value_loss": 0.04288009274750948,
+   "entropy": 0.41311365365982056,
+   "clip_fraction": 0.01171875
+  },
+  {
+   "iteration": 89,
+   "episodes": 5696,
+   "mean_reward_db": 1.0421793192903346,
+   "minutes": 3.3347992102305093,
+   "policy_loss": -0.002475959714502096,
+   "value_loss": 0.025506938342005014,
+   "entropy": 0.7697370797395706,
+   "clip_fraction": 0.01953125
+  },
+  {
+   "iteration": 90,
+   "episodes": 5760,
+   "mean_reward_db": 1.0746521388293926,
+   "minutes": 3.37235453526179,
+   "policy_loss": 0.00330158369615674,
+   "value_loss": 0.07407857035286725,
+   "entropy": 0.29674261435866356,
+   "clip_fraction": 0.10546875
+  },
+  {
+   "iteration": 91,
+   "episodes": 5824,
+   "mean_reward_db": 1.0119567118019253,
+   "minutes": 3.4040359020233155,
+   "policy_loss": -0.006057277321815491,
+   "value_loss": 0.06323460722342134,
+   "entropy": 0.2360832467675209,
+   "clip_fraction": 0.0234375
+  },
+  {
+   "iteration": 92,
+   "episodes": 5888,
+   "mean_reward_db": 1.0770581820654386,
+   "minutes": 3.4355174263318378,
+   "policy_loss": 0.0020199818536639214,
+   "value_loss": 0.13015335984528065,
+   "entropy": 0.40414807945489883,
+   "clip_fraction": 0.01953125
+  },
+  {
+   "iteration": 93,
+   "episodes": 5952,
+   "mean_reward_db": 1.0509175335307392,
+   "minutes": 3.4662661949793496,
+   "policy_loss": 0.0007794471457600594,
+   "value_loss": 0.05334538593888283,
+   "entropy": 0.379290834069252,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 94,
+   "episodes": 6016,
+   "mean_reward_db": 1.0642858675216735,
+   "minutes": 3.4989906946818032,
+   "policy_loss": -0.009974790969863534,
+   "value_loss": 0.02385050058364868,
+   "entropy": 0.6688830554485321,
+   "clip_fraction": 0.0703125
+  },
+  {
+   "iteration": 95,
+   "episodes": 6080,
+   "mean_reward_db": 1.004270429548697,
+   "minutes": 3.5304352680842084,
+   "policy_loss": -0.004879796411842108,
+   "value_loss": 0.036980561912059784,
+   "entropy": 0.6697861552238464,
+   "clip_fraction": 0.03515625
+  },
+  {
+   "iteration": 96,
+   "episodes": 6144,
+   "mean_reward_db": 1.0336176119111735,
+   "minutes": 3.5655388196309405,
+   "policy_loss": 0.0023381179198622704,
+   "value_loss": 0.02241916861385107,
+   "entropy": 0.6401141732931137,
+   "clip_fraction": 0.1328125
+  },
+  {
+   "iteration": 97,
+   "episodes": 6208,
+   "mean_reward_db": 1.0355775610147744,
+   "minutes": 3.598462156454722,
+   "policy_loss": 0.000639092642813921,
+   "value_loss": 0.02059744531288743,
+   "entropy": 0.7235332727432251,
+   "clip_fraction": 0.0390625
+  },
+  {
+   "iteration": 98,
+   "episodes": 6272,
+   "mean_reward_db": 1.0282052446054848,
+   "minutes": 3.6296475291252137,
+   "policy_loss": -0.0003171926364302635,
+   "value_loss": 0.017997381277382374,
+   "entropy": 0.6713797003030777,
+   "clip_fraction": 0.03125
+  },
+  {
+   "iteration": 99,
+   "episodes": 6336,
+   "mean_reward_db": 1.070125693897718,
+   "minutes": 3.662348759174347,
+   "policy_loss": -0.0024195495061576366,
+   "value_loss": 0.017519579734653234,
+   "entropy": 0.8493363857269287,
+   "clip_fraction": 0.046875
+  },
+  {
+   "iteration": 100,
+   "episodes": 6400,
+   "mean_reward_db": 1.076854626728739,
+   "minutes": 3.696023420492808,
+   "policy_loss": -0.019071886781603098,
+   "value_loss": 0.022754363948479295,
+   "entropy": 0.788296103477478,
+   "clip_fraction": 0.12109375
+  },
+  {
+   "iteration": 101,
+   "episodes": 6464,
+   "mean_reward_db": 1.051715166730074,
+   "minutes": 3.7270604252815245,
+   "policy_loss": -0.00815959321334958,
+   "value_loss": 0.010133040603250265,
+   "entropy": 0.49855422228574753,
+   "clip_fraction": 0.0859375
+  },
+  {
+   "iteration": 102,
+   "episodes": 6528,
+   "mean_reward_db": 1.0394991189187186,
+   "minutes": 3.759227188428243,
+   "policy_loss": -0.0003985832445323467,
+   "value_loss": 0.01609872840344906,
+   "entropy": 0.24012945964932442,
+   "clip_fraction": 0.03515625
+  },
+  {
+   "iteration": 103,
+   "episodes": 6592,
+   "mean_reward_db": 1.102506632114001,
+   "minutes": 3.790795930226644,
+   "policy_loss": -0.0008963332511484623,
+   "value_loss": 0.03570228070020676,
+   "entropy": 0.32310036569833755,
+   "clip_fraction": 0.0390625
+  },
+  {
+   "iteration": 104,
+   "episodes": 6656,
+   "mean_reward_db": 1.1049486014296828,
+   "minutes": 3.8247266968091327,
+   "policy_loss": -0.004952433984726667,
+   "value_loss": 0.031849877908825874,
+   "entropy": 0.2880402281880379,
+   "clip_fraction": 0.03125
+  },
+  {
+   "iteration": 105,
+   "episodes": 6720,
+   "mean_reward_db": 1.0565014967109767,
+   "minutes": 3.8606892466545104,
+   "policy_loss": -0.00411895802244544,
+   "value_loss": 0.017469833604991436,
+   "entropy": 0.5814533680677414,
+   "clip_fraction": 0.05859375
+  },
+  {
+   "iteration": 106,
+   "episodes": 6784,
+   "mean_reward_db": 1.055878271678801,
+   "minutes": 3.8967169443766276,
+   "policy_loss": -0.01075783371925354,
+   "value_loss": 0.015123751945793629,
+   "entropy": 0.6653675884008408,
+   "clip_fraction": 0.078125
+  },
+  {
+   "iteration": 107,
+   "episodes": 6848,
+   "mean_reward_db": 1.0351665132886083,
+   "minutes": 3.9290292779604594,
+   "policy_loss": -0.015897789038717747,
+   "value_loss": 0.019079502439126372,
+   "entropy": 0.7399269789457321,
+   "clip_fraction": 0.26953125
+  },
+  {
+   "iteration": 108,
+   "episodes": 6912,
+   "mean_reward_db": 1.0677916754520276,
+   "minutes": 3.960132133960724,
+   "policy_loss": 0.0015852446667850018,
+   "value_loss": 0.025652230717241764,
+   "entropy": 0.8052556961774826,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 109,
+   "episodes": 6976,
+   "mean_reward_db": 1.0225161032643995,
+   "minutes": 3.992353101571401,
+   "policy_loss": -0.008236287045292556,
+   "value_loss": 0.04007825721055269,
+   "entropy": 0.9307130724191666,
+   "clip_fraction": 0.32421875
+  },
+  {
+   "iteration": 110,
+   "episodes": 7040,
+   "mean_reward_db": 1.0685014833308508,
+   "minutes": 4.024373296896616,
+   "policy_loss": 0.000545344315469265,
+   "value_loss": 0.019634558353573084,
+   "entropy": 0.636238768696785,
+   "clip_fraction": 0.69140625
+  },
+  {
+   "iteration": 111,
+   "episodes": 7104,
+   "mean_reward_db": 1.050698356313935,
+   "minutes": 4.055743992328644,
+   "policy_loss": -0.018215788062661886,
+   "value_loss": 0.016764526953920722,
+   "entropy": 0.6942097693681717,
+   "clip_fraction": 0.0390625
+  },
+  {
+   "iteration": 112,
+   "episodes": 7168,
+   "mean_reward_db": 1.0958016969672837,
+   "minutes": 4.086032275358836,
+   "policy_loss": -0.032563536427915096,
+   "value_loss": 0.02921738801524043,
+   "entropy": 0.598748080432415,
+   "clip_fraction": 0.38671875
+  },
+  {
+   "iteration": 113,
+   "episodes": 7232,
+   "mean_reward_db": 1.0265604754951492,
+   "minutes": 4.118960297107696,
+   "policy_loss": -0.0013770819641649723,
+   "value_loss": 0.05015172669664025,
+   "entropy": 0.5188560038805008,
+   "clip_fraction": 0.34765625
+  },
+  {
+   "iteration": 114,
+   "episodes": 7296,
+   "mean_reward_db": 1.103088966305623,
+   "minutes": 4.149580804506938,
+   "policy_loss": 0.0034809461794793606,
+   "value_loss": 0.08146118745207787,
+   "entropy": 0.5155773684382439,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 115,
+   "episodes": 7360,
+   "mean_reward_db": 1.0514663646129874,
+   "minutes": 4.181116338570913,
+   "policy_loss": 0.0020652455277740955,
+   "value_loss": 0.026363926706835628,
+   "entropy": 0.5776692777872086,
+   "clip_fraction": 0.17578125
+  },
+  {
+   "iteration": 116,
+   "episodes": 7424,
+   "mean_reward_db": 1.0519963831233032,
+   "minutes": 4.211957434813182,
+   "policy_loss": 0.01200531714130193,
+   "value_loss": 0.031954373233020306,
+   "entropy": 0.366466723382473,
+   "clip_fraction": 0.40234375
+  },
+  {
+   "iteration": 117,
+   "episodes": 7488,
+   "mean_reward_db": 1.1054757978863994,
+   "minutes": 4.243322646617889,
+   "policy_loss": -0.0007890247507020831,
+   "value_loss": 0.0337474150583148,
+   "entropy": 0.34551625698804855,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 118,
+   "episodes": 7552,
+   "mean_reward_db": 1.0992822410063572,
+   "minutes": 4.275186944007873,
+   "policy_loss": -0.005937444511801004,
+   "value_loss": 0.0255631641484797,
+   "entropy": 0.32495345920324326,
+   "clip_fraction": 0.02734375
+  },
+  {
+   "iteration": 119,
+   "episodes": 7616,
+   "mean_reward_db": 1.0842436982702528,
+   "minutes": 4.306539968649546,
+   "policy_loss": -0.004062821390107274,
+   "value_loss": 0.01746591622941196,
+   "entropy": 0.13421441987156868,
+   "clip_fraction": 0.08203125
+  },
+  {
+   "iteration": 120,
+   "episodes": 7680,
+   "mean_reward_db": 1.0694303325413637,
+   "minutes": 4.3437972585360205,
+   "policy_loss": 0.0002852932084351778,
+   "value_loss": 0.018539194483309984,
+   "entropy": 0.029743637889623642,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 121,
+   "episodes": 7744,
+   "mean_reward_db": 1.0992411862939822,
+   "minutes": 4.394337097803752,
+   "policy_loss": 1.816125586628914e-05,
+   "value_loss": 0.018398068845272064,
+   "entropy": 0.011534655233845115,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 122,
+   "episodes": 7808,
+   "mean_reward_db": 1.1208754450772584,
+   "minutes": 4.428205541769663,
+   "policy_loss": 9.151641279459e-06,
+   "value_loss": 0.010244909906759858,
+   "entropy": 0.007355536916293204,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 123,
+   "episodes": 7872,
+   "mean_reward_db": 1.0572204898940716,
+   "minutes": 4.460059372584025,
+   "policy_loss": -1.116190105676651e-06,
+   "value_loss": 0.018986460752785206,
+   "entropy": 0.0056317150592803955,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 124,
+   "episodes": 7936,
+   "mean_reward_db": 1.0588789674945969,
+   "minutes": 4.490986295541128,
+   "policy_loss": 9.937211871147156e-07,
+   "value_loss": 0.029840262606739998,
+   "entropy": 0.004187726764939725,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 125,
+   "episodes": 8000,
+   "mean_reward_db": 1.0813799456916409,
+   "minutes": 4.52346644004186,
+   "policy_loss": -4.3446198105812073e-07,
+   "value_loss": 0.01335950754582882,
+   "entropy": 0.005143003887496889,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 126,
+   "episodes": 8064,
+   "mean_reward_db": 1.0758579564995419,
+   "minutes": 4.55570797920227,
+   "policy_loss": -5.909241735935211e-07,
+   "value_loss": 0.01851899130269885,
+   "entropy": 0.0051577650010585785,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 127,
+   "episodes": 8128,
+   "mean_reward_db": 1.0681859503534776,
+   "minutes": 4.586885603268941,
+   "policy_loss": -3.4191180020570755e-07,
+   "value_loss": 0.007308706757612526,
+   "entropy": 0.0043738181702792645,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 128,
+   "episodes": 8192,
+   "mean_reward_db": 1.0343970965943046,
+   "minutes": 4.619582561651866,
+   "policy_loss": -9.285286068916321e-07,
+   "value_loss": 0.010593839455395937,
+   "entropy": 0.004715874441899359,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 129,
+   "episodes": 8256,
+   "mean_reward_db": 1.133288009171296,
+   "minutes": 4.650272675355276,
+   "policy_loss": -1.5066470950841904e-06,
+   "value_loss": 0.030642051249742508,
+   "entropy": 0.003533510724082589,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 130,
+   "episodes": 8320,
+   "mean_reward_db": 1.0456074150131842,
+   "minutes": 4.6821443637212115,
+   "policy_loss": 1.060625072568655e-05,
+   "value_loss": 0.02958853216841817,
+   "entropy": 0.005058149807155132,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 131,
+   "episodes": 8384,
+   "mean_reward_db": 1.0662270579074256,
+   "minutes": 4.7140224496523535,
+   "policy_loss": 7.759779691696167e-06,
+   "value_loss": 0.05323387589305639,
+   "entropy": 0.006613366072997451,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 132,
+   "episodes": 8448,
+   "mean_reward_db": 1.026020967915382,
+   "minutes": 4.744969594478607,
+   "policy_loss": 4.876870661973953e-06,
+   "value_loss": 0.09345306269824505,
+   "entropy": 0.004497079877182841,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 133,
+   "episodes": 8512,
+   "mean_reward_db": 1.0933709738077908,
+   "minutes": 4.776332596937816,
+   "policy_loss": 3.5776756703853607e-06,
+   "value_loss": 0.049398758448660374,
+   "entropy": 0.007215971127152443,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 134,
+   "episodes": 8576,
+   "mean_reward_db": 1.0983769468933153,
+   "minutes": 4.81168839931488,
+   "policy_loss": 4.891771823167801e-06,
+   "value_loss": 0.035976956598460674,
+   "entropy": 0.007445033174008131,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 135,
+   "episodes": 8640,
+   "mean_reward_db": 1.090277026014757,
+   "minutes": 4.84928187529246,
+   "policy_loss": 2.33575701713562e-05,
+   "value_loss": 0.03535194834694266,
+   "entropy": 0.00858890707604587,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 136,
+   "episodes": 8704,
+   "mean_reward_db": 1.071870661123751,
+   "minutes": 4.8873245795567835,
+   "policy_loss": -5.192821845412254e-06,
+   "value_loss": 0.040397786535322666,
+   "entropy": 0.011131661245599389,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 137,
+   "episodes": 8768,
+   "mean_reward_db": 1.0671770528409308,
+   "minutes": 4.9269778768221535,
+   "policy_loss": 1.9837170839309692e-05,
+   "value_loss": 0.024200340267270803,
+   "entropy": 0.015212223632261157,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 138,
+   "episodes": 8832,
+   "mean_reward_db": 1.0827502095051884,
+   "minutes": 4.958290497461955,
+   "policy_loss": -2.446584403514862e-06,
+   "value_loss": 0.0188094861805439,
+   "entropy": 0.015297163045033813,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 139,
+   "episodes": 8896,
+   "mean_reward_db": 1.073150503590602,
+   "minutes": 4.990749494234721,
+   "policy_loss": -2.3049302399158478e-05,
+   "value_loss": 0.016812643501907587,
+   "entropy": 0.016313848551362753,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 140,
+   "episodes": 8960,
+   "mean_reward_db": 1.0973587768683433,
+   "minutes": 5.0250913818677265,
+   "policy_loss": -1.7892802134156227e-05,
+   "value_loss": 0.010597963351756334,
+   "entropy": 0.02090615499764681,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 141,
+   "episodes": 9024,
+   "mean_reward_db": 1.1089064021097454,
+   "minutes": 5.057024919986725,
+   "policy_loss": -1.4594756066799164e-05,
+   "value_loss": 0.019305664813145995,
+   "entropy": 0.024363198783248663,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 142,
+   "episodes": 9088,
+   "mean_reward_db": 1.098580997505671,
+   "minutes": 5.089145771662394,
+   "policy_loss": 5.764281377196312e-05,
+   "value_loss": 0.026159380096942186,
+   "entropy": 0.025130157358944416,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 143,
+   "episodes": 9152,
+   "mean_reward_db": 1.0663432999413267,
+   "minutes": 5.122824033101399,
+   "policy_loss": 4.760315641760826e-05,
+   "value_loss": 0.048686496913433075,
+   "entropy": 0.03143452247604728,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 144,
+   "episodes": 9216,
+   "mean_reward_db": 1.0473111662086143,
+   "minutes": 5.153088712692261,
+   "policy_loss": 8.877180516719818e-05,
+   "value_loss": 0.017597696045413613,
+   "entropy": 0.03697290737181902,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 145,
+   "episodes": 9280,
+   "mean_reward_db": 1.080914488558844,
+   "minutes": 5.183804782231649,
+   "policy_loss": -0.0022140960209071636,
+   "value_loss": 0.0323075195774436,
+   "entropy": 0.037085133604705334,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 146,
+   "episodes": 9344,
+   "mean_reward_db": 1.0475953991094875,
+   "minutes": 5.224980358282725,
+   "policy_loss": 0.0012176583986729383,
+   "value_loss": 0.02539484156295657,
+   "entropy": 0.03557698894292116,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 147,
+   "episodes": 9408,
+   "mean_reward_db": 1.1128948445064313,
+   "minutes": 5.2573331276575725,
+   "policy_loss": 0.00215727835893631,
+   "value_loss": 0.018468582071363926,
+   "entropy": 0.02270247181877494,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 148,
+   "episodes": 9472,
+   "mean_reward_db": 1.0587947306822256,
+   "minutes": 5.299795321623484,
+   "policy_loss": 0.00038218405097723007,
+   "value_loss": 0.027267961762845516,
+   "entropy": 0.05063972529023886,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 149,
+   "episodes": 9536,
+   "mean_reward_db": 1.0635562405064671,
+   "minutes": 5.334629730383555,
+   "policy_loss": -0.00018970255041494966,
+   "value_loss": 0.024011033587157726,
+   "entropy": 0.08317089080810547,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 150,
+   "episodes": 9600,
+   "mean_reward_db": 1.0619030693749572,
+   "minutes": 5.3781265695889795,
+   "policy_loss": -0.0006731417961418629,
+   "value_loss": 0.02230808511376381,
+   "entropy": 0.12607648596167564,
+   "clip_fraction": 0.0234375
+  },
+  {
+   "iteration": 151,
+   "episodes": 9664,
+   "mean_reward_db": 1.0383048043232708,
+   "minutes": 5.411424318949382,
+   "policy_loss": -0.0003484846092760563,
+   "value_loss": 0.03337934613227844,
+   "entropy": 0.19930221512913704,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 152,
+   "episodes": 9728,
+   "mean_reward_db": 1.0535133147688245,
+   "minutes": 5.461797245343527,
+   "policy_loss": -0.00969483028165996,
+   "value_loss": 0.017390009947121143,
+   "entropy": 0.21502847224473953,
+   "clip_fraction": 0.015625
+  },
+  {
+   "iteration": 153,
+   "episodes": 9792,
+   "mean_reward_db": 1.0465342069402275,
+   "minutes": 5.499804655710856,
+   "policy_loss": -0.00045523629523813725,
+   "value_loss": 0.023689687252044678,
+   "entropy": 0.1224087756127119,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 154,
+   "episodes": 9856,
+   "mean_reward_db": 1.1107584362446432,
+   "minutes": 5.533731579780579,
+   "policy_loss": -0.0032390966080129147,
+   "value_loss": 0.033267772290855646,
+   "entropy": 0.1278212759643793,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 155,
+   "episodes": 9920,
+   "mean_reward_db": 1.008791622542784,
+   "minutes": 5.56975075006485,
+   "policy_loss": -0.0012761615216732025,
+   "value_loss": 0.08869416825473309,
+   "entropy": 0.07130338344722986,
+   "clip_fraction": 0.0078125
+  },
+  {
+   "iteration": 156,
+   "episodes": 9984,
+   "mean_reward_db": 0.9469971984324295,
+   "minutes": 5.600498310724894,
+   "policy_loss": -1.4518387615680695e-05,
+   "value_loss": 0.04683549655601382,
+   "entropy": 0.06428620219230652,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 157,
+   "episodes": 10048,
+   "mean_reward_db": 1.0760372106761695,
+   "minutes": 5.635110485553741,
+   "policy_loss": 0.00011211680248379707,
+   "value_loss": 0.05090755969285965,
+   "entropy": 0.039882365614175797,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 158,
+   "episodes": 10112,
+   "mean_reward_db": 1.075969580537718,
+   "minutes": 5.666933453083038,
+   "policy_loss": -7.192138582468033e-07,
+   "value_loss": 0.028422442730516195,
+   "entropy": 0.038804056122899055,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 159,
+   "episodes": 10176,
+   "mean_reward_db": 1.1094776644985629,
+   "minutes": 5.699157277743022,
+   "policy_loss": -0.0009812633506953716,
+   "value_loss": 0.04443989181891084,
+   "entropy": 0.03757792245596647,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 160,
+   "episodes": 10240,
+   "mean_reward_db": 1.0719524442561474,
+   "minutes": 5.7309421817461645,
+   "policy_loss": -5.795620381832123e-06,
+   "value_loss": 0.027061005821451545,
+   "entropy": 0.04648237023502588,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 161,
+   "episodes": 10304,
+   "mean_reward_db": 1.0462848964550995,
+   "minutes": 5.7634510199228925,
+   "policy_loss": 0.00010064523667097092,
+   "value_loss": 0.02128088753670454,
+   "entropy": 0.060638912953436375,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 162,
+   "episodes": 10368,
+   "mean_reward_db": 1.1460819443496653,
+   "minutes": 5.795137242476145,
+   "policy_loss": 5.768798291683197e-05,
+   "value_loss": 0.007185945753008127,
+   "entropy": 0.028360231779515743,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 163,
+   "episodes": 10432,
+   "mean_reward_db": 1.1252599081547512,
+   "minutes": 5.828446900844574,
+   "policy_loss": -5.32553531229496e-05,
+   "value_loss": 0.010484018130227923,
+   "entropy": 0.021102506667375565,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 164,
+   "episodes": 10496,
+   "mean_reward_db": 1.0743997645490215,
+   "minutes": 5.873772692680359,
+   "policy_loss": -1.3229437172412872e-06,
+   "value_loss": 0.014513898408040404,
+   "entropy": 0.015099543146789074,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 165,
+   "episodes": 10560,
+   "mean_reward_db": 1.028761249938452,
+   "minutes": 5.915297583738963,
+   "policy_loss": -4.4577522203326225e-05,
+   "value_loss": 0.008136049611493945,
+   "entropy": 0.01359109696932137,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 166,
+   "episodes": 10624,
+   "mean_reward_db": 1.0235248480252754,
+   "minutes": 5.950356769561767,
+   "policy_loss": 9.02439933270216e-06,
+   "value_loss": 0.020185939501971006,
+   "entropy": 0.013820045161992311,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 167,
+   "episodes": 10688,
+   "mean_reward_db": 1.0653864375703614,
+   "minutes": 5.993865791956583,
+   "policy_loss": 4.9388036131858826e-06,
+   "value_loss": 0.004771450941916555,
+   "entropy": 0.010343797039240599,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 168,
+   "episodes": 10752,
+   "mean_reward_db": 1.1440562959361429,
+   "minutes": 6.0286033590634664,
+   "policy_loss": 2.336408942937851e-05,
+   "value_loss": 0.031015805900096893,
+   "entropy": 0.008595153922215104,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 169,
+   "episodes": 10816,
+   "mean_reward_db": 1.0954975151346766,
+   "minutes": 6.071816603342692,
+   "policy_loss": -1.3848068192601204e-05,
+   "value_loss": 0.02583777718245983,
+   "entropy": 0.011382650816813111,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 170,
+   "episodes": 10880,
+   "mean_reward_db": 1.040542447265865,
+   "minutes": 6.107617866992951,
+   "policy_loss": 1.3692770153284073e-06,
+   "value_loss": 0.023545199539512396,
+   "entropy": 0.0110582634806633,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 171,
+   "episodes": 10944,
+   "mean_reward_db": 1.036211304080218,
+   "minutes": 6.1481874823570255,
+   "policy_loss": 3.0242837965488434e-05,
+   "value_loss": 0.024243395077064633,
+   "entropy": 0.013448674231767654,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 172,
+   "episodes": 11008,
+   "mean_reward_db": 1.0585844207876347,
+   "minutes": 6.182284931341807,
+   "policy_loss": 4.4871121644973755e-06,
+   "value_loss": 0.024422697257250547,
+   "entropy": 0.014372532488778234,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 173,
+   "episodes": 11072,
+   "mean_reward_db": 1.0346411883449926,
+   "minutes": 6.230951742331187,
+   "policy_loss": 1.7564278095960617e-05,
+   "value_loss": 0.015416997019201517,
+   "entropy": 0.017255534417927265,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 174,
+   "episodes": 11136,
+   "mean_reward_db": 1.1313032670482577,
+   "minutes": 6.264638193448385,
+   "policy_loss": 1.6409903764724731e-06,
+   "value_loss": 0.014493035152554512,
+   "entropy": 0.016425878275185823,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 175,
+   "episodes": 11200,
+   "mean_reward_db": 1.0401108251951798,
+   "minutes": 6.2963360746701555,
+   "policy_loss": 6.768782623112202e-05,
+   "value_loss": 0.012747178319841623,
+   "entropy": 0.024615727830678225,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 176,
+   "episodes": 11264,
+   "mean_reward_db": 1.0795934448470668,
+   "minutes": 6.32850532134374,
+   "policy_loss": -1.6026198863983154e-05,
+   "value_loss": 0.018102962989360094,
+   "entropy": 0.024031353648751974,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 177,
+   "episodes": 11328,
+   "mean_reward_db": 1.0781895895760902,
+   "minutes": 6.36037780046463,
+   "policy_loss": -3.7841033190488815e-05,
+   "value_loss": 0.023657973390072584,
+   "entropy": 0.0271176821552217,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 178,
+   "episodes": 11392,
+   "mean_reward_db": 1.0549667341198454,
+   "minutes": 6.3931075970331825,
+   "policy_loss": -1.7952173948287964e-05,
+   "value_loss": 0.032939054537564516,
+   "entropy": 0.027633766178041697,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 179,
+   "episodes": 11456,
+   "mean_reward_db": 1.0702942339402117,
+   "minutes": 6.429345905780792,
+   "policy_loss": -0.0023779491893947124,
+   "value_loss": 0.019104087026789784,
+   "entropy": 0.030590738635510206,
+   "clip_fraction": 0.00390625
+  },
+  {
+   "iteration": 180,
+   "episodes": 11520,
+   "mean_reward_db": 1.0121021419557223,
+   "minutes": 6.463974734147389,
+   "policy_loss": 0.00010149646550416946,
+   "value_loss": 0.044978434685617685,
+   "entropy": 0.014412767486646771,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 181,
+   "episodes": 11584,
+   "mean_reward_db": 1.0355255299923125,
+   "minutes": 6.500693913300832,
+   "policy_loss": 7.9302117228508e-07,
+   "value_loss": 0.03005745867267251,
+   "entropy": 0.0070437322137877345,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 182,
+   "episodes": 11648,
+   "mean_reward_db": 1.050343612690129,
+   "minutes": 6.53900085290273,
+   "policy_loss": 4.43262979388237e-06,
+   "value_loss": 0.015856937039643526,
+   "entropy": 0.005307201528921723,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 183,
+   "episodes": 11712,
+   "mean_reward_db": 1.0481277565281837,
+   "minutes": 6.573235309123993,
+   "policy_loss": -3.4347176551818848e-06,
+   "value_loss": 0.010032278951257467,
+   "entropy": 0.004339589504525065,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 184,
+   "episodes": 11776,
+   "mean_reward_db": 1.0665645375383201,
+   "minutes": 6.613066136837006,
+   "policy_loss": -6.300630047917366e-06,
+   "value_loss": 0.011626422987319529,
+   "entropy": 0.004541698610410094,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 185,
+   "episodes": 11840,
+   "mean_reward_db": 1.126933712271076,
+   "minutes": 6.648025854428609,
+   "policy_loss": 8.055940270423889e-07,
+   "value_loss": 0.0158518236130476,
+   "entropy": 0.0031616610940545797,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 186,
+   "episodes": 11904,
+   "mean_reward_db": 1.0256530411846199,
+   "minutes": 6.688454945882161,
+   "policy_loss": -1.6391277313232422e-06,
+   "value_loss": 0.02542806603014469,
+   "entropy": 0.004323812550865114,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 187,
+   "episodes": 11968,
+   "mean_reward_db": 1.0844282173892799,
+   "minutes": 6.722127032279968,
+   "policy_loss": 2.3194588720798492e-06,
+   "value_loss": 0.021720237098634243,
+   "entropy": 0.002871795033570379,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 188,
+   "episodes": 12032,
+   "mean_reward_db": 1.0783737136641178,
+   "minutes": 6.75588812828064,
+   "policy_loss": -5.2386894822120667e-08,
+   "value_loss": 0.013717345893383026,
+   "entropy": 0.005043588578701019,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 189,
+   "episodes": 12096,
+   "mean_reward_db": 1.074948256997452,
+   "minutes": 6.796122666200002,
+   "policy_loss": -3.5855919122695923e-07,
+   "value_loss": 0.031060241162776947,
+   "entropy": 0.00457540457136929,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 190,
+   "episodes": 12160,
+   "mean_reward_db": 1.159007523548764,
+   "minutes": 6.836086289087931,
+   "policy_loss": -1.184176653623581e-06,
+   "value_loss": 0.03206861112266779,
+   "entropy": 0.004966539214365184,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 191,
+   "episodes": 12224,
+   "mean_reward_db": 1.0986724979676503,
+   "minutes": 6.868576959768931,
+   "policy_loss": 8.228467777371407e-06,
+   "value_loss": 0.04213664913550019,
+   "entropy": 0.0059095293981954455,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 192,
+   "episodes": 12288,
+   "mean_reward_db": 1.0891797009810058,
+   "minutes": 6.901803855101267,
+   "policy_loss": 4.305969923734665e-06,
+   "value_loss": 0.03655659919604659,
+   "entropy": 0.007935790810734034,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 193,
+   "episodes": 12352,
+   "mean_reward_db": 1.0823277575834842,
+   "minutes": 6.9332954565684,
+   "policy_loss": 3.352179192006588e-06,
+   "value_loss": 0.016964693553745747,
+   "entropy": 0.007334926165640354,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 194,
+   "episodes": 12416,
+   "mean_reward_db": 1.0901732906562187,
+   "minutes": 6.964856692155203,
+   "policy_loss": 3.719935193657875e-06,
+   "value_loss": 0.012829570798203349,
+   "entropy": 0.0090428174007684,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 195,
+   "episodes": 12480,
+   "mean_reward_db": 1.0417497776888756,
+   "minutes": 6.995701273282369,
+   "policy_loss": 6.627524271607399e-06,
+   "value_loss": 0.01946396194398403,
+   "entropy": 0.009335808223113418,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 196,
+   "episodes": 12544,
+   "mean_reward_db": 1.0805883797294715,
+   "minutes": 7.030399072170257,
+   "policy_loss": -1.4165183529257774e-05,
+   "value_loss": 0.017839979380369186,
+   "entropy": 0.012582923751324415,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 197,
+   "episodes": 12608,
+   "mean_reward_db": 1.0943914549251157,
+   "minutes": 7.070738053321838,
+   "policy_loss": 5.177920684218407e-06,
+   "value_loss": 0.013199805282056332,
+   "entropy": 0.013789044925943017,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 198,
+   "episodes": 12672,
+   "mean_reward_db": 1.0470069331881673,
+   "minutes": 7.105718394120534,
+   "policy_loss": 1.954101026058197e-05,
+   "value_loss": 0.027160051744431257,
+   "entropy": 0.01646263897418976,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 199,
+   "episodes": 12736,
+   "mean_reward_db": 1.0583506867732773,
+   "minutes": 7.141279133160909,
+   "policy_loss": -2.224929630756378e-06,
+   "value_loss": 0.036614006385207176,
+   "entropy": 0.018790405243635178,
+   "clip_fraction": 0.0
+  },
+  {
+   "iteration": 200,
+   "episodes": 12800,
+   "mean_reward_db": 1.0809023599311143,
+   "minutes": 7.173487567901612,
+   "policy_loss": -0.0004881636705249548,
+   "value_loss": 0.021465925499796867,
+   "entropy": 0.017790363170206547,
+   "clip_fraction": 0.00390625
+  }
+ ]
+}
