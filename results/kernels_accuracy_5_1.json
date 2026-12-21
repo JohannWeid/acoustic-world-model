@@ -1,0 +1,47 @@
+{
+ "rows": [
+  {
+   "wall": "soft",
+   "obstacles": false,
+   "steps": 3000,
+   "kernel": 1.5785825950874996e-06,
+   "numpy_float32_solver": 9.756256188580869e-06,
+   "numpy_float32_abc": 9.823555471381343e-05,
+   "numpy_float32_dc": 1.481493083470831e-06
+  },
+  {
+   "wall": "rigid",
+   "obstacles": false,
+   "steps": 3000,
+   "kernel": 6.830101707940559e-06,
+   "numpy_float32_solver": 1.7202314759754813e-05,
+   "numpy_float32_abc": 0.010245359205625613,
+   "numpy_float32_dc": 6.830101707940559e-06
+  },
+  {
+   "wall": "rigid",
+   "obstacles": true,
+   "steps": 1000,
+   "kernel": 6.672720140661381e-06,
+   "numpy_float32_solver": 1.1963693775371545e-05,
+   "numpy_float32_abc": 0.0031696733727230686,
+   "numpy_float32_dc": 6.672720140661381e-06
+  },
+  {
+   "wall": "rigid",
+   "obstacles": true,
+   "steps": 3000,
+   "kernel": 1.487586571916309e-05,
+   "numpy_float32_solver": 1.5606552860648063e-05,
+   "numpy_float32_abc": 0.00924907004654465,
+   "numpy_float32_dc": 1.487586571916309e-05
+  }
+ ],
+ "kernel_build": {
+  "compiler": "MSVC 1944",
+  "openmp": 200203,
+  "max_threads": 12,
+  "native": true
+ },
+ "seconds": 1.4
+}

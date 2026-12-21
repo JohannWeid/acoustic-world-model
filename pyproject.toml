@@ -9,6 +9,7 @@ dependencies = ["numpy", "scipy", "soundfile", "pystoi", "nara_wpe"]
 ml = ["torch"]
 plot = ["matplotlib"]
 rl = ["gymnasium"]
+kernels = ["cmake", "pybind11"]
 dev = ["pytest"]
 
 [build-system]

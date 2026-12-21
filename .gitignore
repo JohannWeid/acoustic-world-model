@@ -7,3 +7,5 @@ data/
 *.pt
 .venv/
 runs/
+*.pyd
+*.so

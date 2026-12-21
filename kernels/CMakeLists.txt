@@ -1,0 +1,46 @@
+# Fast kernels of the 2D FDTD solver (milestone 5). Built by scripts/build_kernels.py, which passes the
+# Python interpreter and pybind11's CMake directory and copies the modules into src/awm/.
+cmake_minimum_required(VERSION 3.18)
+project(awm_kernels LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+option(AWM_NATIVE "Optimise for the CPU that builds (AVX2 with MSVC, -march=native otherwise)" ON)
+option(AWM_CUDA "Build the CUDA kernels too (needs nvcc and a GPU)" OFF)
+
+find_package(Python 3.10 COMPONENTS Interpreter Development.Module REQUIRED)
+find_package(pybind11 CONFIG REQUIRED)
+find_package(OpenMP COMPONENTS CXX)
+
+pybind11_add_module(_fdtd_cpu fdtd_cpu.cpp)
+if(OpenMP_CXX_FOUND)
+  target_link_libraries(_fdtd_cpu PRIVATE OpenMP::OpenMP_CXX)
+else()
+  message(WARNING "OpenMP not found: the C++ kernels will run on one thread")
+endif()
+if(MSVC)
+  target_compile_options(_fdtd_cpu PRIVATE /O2 /W3 $<$<BOOL:${AWM_NATIVE}>:/arch:AVX2>)
+else()
+  target_compile_options(_fdtd_cpu PRIVATE -O3 -Wall -Wextra $<$<BOOL:${AWM_NATIVE}>:-march=native>)
+endif()
+if(AWM_NATIVE)
+  target_compile_definitions(_fdtd_cpu PRIVATE AWM_NATIVE_FLAG=1)
+endif()
+
+if(AWM_CUDA)
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES native)
+  endif()
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+  # Kernels and their host wrappers in one library compiled by nvcc; the pybind11 module is plain C++.
+  add_library(awm_cuda_kernels STATIC fdtd_cuda.cu)
+  set_target_properties(awm_cuda_kernels PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  target_compile_options(awm_cuda_kernels PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-O3>)
+  pybind11_add_module(_fdtd_cuda fdtd_cuda_module.cpp)
+  target_link_libraries(_fdtd_cuda PRIVATE awm_cuda_kernels CUDA::cudart)
+endif()

@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      AWM_REQUIRE_KERNELS: "1"  # a missing C++ build fails the kernel tests instead of skipping them
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU-only PyTorch)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[dev,rl,kernels]"
+      - name: Build the C++ kernels (MSVC on Windows, gcc on Linux)
+        run: python scripts/build_kernels.py --no-native
+      - name: Tests
+        run: python -m pytest -q
