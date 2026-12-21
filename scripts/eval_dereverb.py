@@ -7,7 +7,9 @@ WPE defaults (40 taps, delay 6) were chosen on the validation split.
 Step 2.1, band-limited pipeline: LibriSpeech speech low-passed to the solver band (about 1.1 kHz),
 convolved with simulated RIRs, target = direct path + first 50 ms. Step 2.3, --full-band: speech is
 not low-passed and the RIRs are hybrid (solver below the crossover, decaying noise above, see
-awm.hybrid); SI-SDR is also reported below and above the crossover. Prints a markdown table and
+awm.hybrid); SI-SDR is also reported below and above the crossover. Step 2.4, --measured FILE: the RIRs
+come from a file of measured RIRs (scripts/prepare_measured_rirs.py) instead of the simulation, and are
+used as they are in both modes; --split then only selects the speakers. Prints a markdown table and
 writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
 not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
 """
@@ -26,6 +28,7 @@ from awm.audio import band_limit, si_sdr  # noqa: E402
 from awm.dereverb import late_reverb_subtraction, wpe  # noqa: E402
 from awm.fdtd import Room  # noqa: E402
 from awm.hybrid import hybrid_rirs  # noqa: E402
+from awm.measured import load_measured  # noqa: E402
 from awm.metrics import stoi  # noqa: E402
 from awm.speech import ReverbSpeechDataset, list_librispeech, load_rirs, split_by_speaker  # noqa: E402
 
@@ -50,12 +53,17 @@ def main():
     ap.add_argument("--wpe-delay", type=int, default=6, help="frames of 8 ms; 6 matches the 50 ms target")
     ap.add_argument("--model", type=Path, nargs="*", default=[], help="checkpoints from train_dereverb.py")
     ap.add_argument("--full-band", action="store_true", help="step 2.3: hybrid RIRs, speech not low-passed")
+    ap.add_argument("--measured", type=Path, default=None, help="step 2.4: measured RIRs instead of simulated ones")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    rirs = load_rirs(args.rirs, args.split)
+    rir_names = None
+    if args.measured:
+        rirs, rir_names, places = load_measured(args.measured)
+    else:
+        rirs = load_rirs(args.rirs, args.split)
     f_solver = Room(fs=rirs.fs).valid_bandwidth
-    if args.full_band:
+    if args.full_band and not args.measured:
         rirs = hybrid_rirs(rirs, f_cross=f_solver)
     utterances = split_by_speaker(list_librispeech(args.speech))[args.split]
     ds = ReverbSpeechDataset(
@@ -65,7 +73,7 @@ def main():
     fs, f_hi = ds.fs, f_solver
     keys = ("si_sdr", "stoi_band", "stoi") + (("si_sdr_low", "si_sdr_high") if args.full_band else ())
     print(
-        f"{args.split}: {len(set(rirs.room))} rooms, {len(rirs.rirs)} RIRs, "
+        f"{args.measured or args.split}: {len(set(rirs.room))} rooms, {len(rirs.rirs)} RIRs, "
         f"{len({u.speaker for u in utterances})} speakers, {len(utterances)} utterances, {len(ds)} items"
     )
 
@@ -96,6 +104,7 @@ def main():
             seconds[name] += time.perf_counter() - t
             rows.append({
                 "item": i, "method": name, "room": d["room"], "rt60": d["rt60"],
+                "rir": rir_names[d["rir"]] if rir_names else d["rir"],
                 "utterance": utterances[d["utterance"]].path.stem,
                 "si_sdr": si_sdr(est, y),
                 "stoi_band": stoi(y, est, fs, f_max=f_hi),

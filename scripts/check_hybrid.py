@@ -14,19 +14,14 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import butter, sosfiltfilt, welch
+from scipy.signal import welch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from awm.audio import band_limit  # noqa: E402
 from awm.fdtd import Room  # noqa: E402
 from awm.hybrid import direct_index, hybrid_rirs  # noqa: E402
-from awm.metrics import schroeder_rt60  # noqa: E402
+from awm.metrics import band_rt60  # noqa: E402
 from awm.speech import load_rirs  # noqa: E402
-
-
-def band_rt60(h, fs, lo, hi):
-    sos = butter(4, [lo, hi], btype="band", fs=fs, output="sos")
-    return schroeder_rt60(sosfiltfilt(sos, h), fs)
 
 
 def late_step_db(h, fs, d):

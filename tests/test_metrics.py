@@ -3,8 +3,8 @@ import pystoi
 from scipy.signal import butter, sosfiltfilt
 
 from awm.audio import band_limit
-from awm.metrics import stoi
-from synthetic import F_HI, FS, syllables
+from awm.metrics import clarity, stoi
+from synthetic import F_HI, FS, decaying_rir, syllables
 
 
 def test_stoi_with_all_bands_equals_pystoi():
@@ -34,3 +34,20 @@ def test_more_noise_gives_lower_band_limited_stoi():
     noise = band_limit(np.random.default_rng(3).standard_normal(len(x)), FS, F_HI)
     scores = [stoi(x, x + a * np.std(x) * noise / np.std(noise), FS, f_max=F_HI) for a in (0.1, 0.5, 2.0)]
     assert scores[0] > scores[1] > scores[2]
+
+
+def test_clarity_matches_exponential_decay():
+    """Direct impulse D, silence for 5 ms, then noise of variance s2 whose energy falls 60 dB in rt60:
+    C50 = 10 log10((D^2 + A (e^(-k 5 ms) - e^(-k 50 ms))) / (A e^(-k 50 ms))), k = 6 ln 10 / rt60,
+    A = s2 fs / k (the sum of the energy envelope)."""
+    import pytest
+
+    s2 = 0.3**2
+    for rt60 in (0.3, 0.6, 0.9):
+        for direct in (3.0, 8.0):  # well above the noise, so the direct sound is the largest peak
+            k = 6 * np.log(10) / rt60
+            a = s2 * FS / k
+            early = direct**2 + a * (np.exp(-k * 0.005) - np.exp(-k * 0.05))
+            expected = 10 * np.log10(early / (a * np.exp(-k * 0.05)))
+            got = np.mean([clarity(decaying_rir(rt60, seconds=1.5, seed=s, f_hi=None, direct=direct), FS) for s in range(4)])
+            assert got == pytest.approx(expected, abs=0.5)

@@ -16,6 +16,7 @@ import numpy as np
 
 UNPROCESSED = "unprocessed"
 RT60_BINS = ((0.0, 0.4), (0.4, 0.7), (0.7, 10.0))
+INPUT_BINS = ((-100.0, 10.0), (10.0, 15.0), (15.0, 100.0))
 
 
 def room_interval(values_by_room):
@@ -63,7 +64,18 @@ def main():
         cells = []
         for lo, hi in RT60_BINS:
             x = [by_item[i][m]["si_sdr"] for i in items if lo <= by_item[i][m]["rt60"] < hi]
-            cells.append(f"{lo:.1f}-{hi:.1f} s: {np.mean(x):6.2f} ({len(x)})")
+            cells.append(f"{lo:.1f}-{hi:.1f} s: {np.mean(x):6.2f} ({len(x)})" if x else f"{lo:.1f}-{hi:.1f} s: -")
+        print(f"  {m:38s} " + "   ".join(cells))
+
+    print("\nSI-SDR gain over the input by RT60 (item means)")
+    for m in methods:
+        if m == UNPROCESSED:
+            continue
+        cells = []
+        for lo, hi in RT60_BINS:
+            g = [by_item[i][m]["si_sdr"] - by_item[i][UNPROCESSED]["si_sdr"] for i in items
+                 if lo <= by_item[i][m]["rt60"] < hi]
+            cells.append(f"{lo:.1f}-{hi:.1f} s: {np.mean(g):+6.2f}" if g else f"{lo:.1f}-{hi:.1f} s: -")
         print(f"  {m:38s} " + "   ".join(cells))
 
     print("\nitems worse than the input (SI-SDR)")
@@ -80,6 +92,24 @@ def main():
               f"{sum(v > 1 for v in loss.values())} lose more than 1 dB")
         print("    by (room, RT60):", dict(sorted(rooms.items(), key=lambda kv: -kv[1])))
         print("    by speaker:", dict(sorted(speakers.items())))
+        if worse:
+            inputs = [by_item[i][UNPROCESSED]["si_sdr"] for i in worse]
+            print(f"    median input SI-SDR of these items {np.median(inputs):.2f} dB "
+                  f"(all items {np.median([by_item[i][UNPROCESSED]['si_sdr'] for i in items]):.2f} dB)")
+            largest = sorted(worse, key=lambda i: -loss[i])[:5]
+            print("    largest losses (dB, RIR):", ", ".join(
+                f"{loss[i]:.2f} {by_item[i][m].get('rir', by_item[i][m]['room'])}" for i in largest))
+
+    print("\nSI-SDR gain by input SI-SDR (item means; items in brackets)")
+    for m in methods:
+        if m == UNPROCESSED:
+            continue
+        cells = []
+        for lo, hi in INPUT_BINS:
+            g = [by_item[i][m]["si_sdr"] - by_item[i][UNPROCESSED]["si_sdr"] for i in items
+                 if lo <= by_item[i][UNPROCESSED]["si_sdr"] < hi]
+            cells.append(f"input {lo:g} to {hi:g} dB: {np.mean(g):+6.2f} ({len(g)})" if g else f"input {lo:g} to {hi:g} dB: -")
+        print(f"  {m:38s} " + "   ".join(cells))
 
     print("\nSI-SDR gain per speaker, room mean removed (items in brackets)")
     for m in methods:

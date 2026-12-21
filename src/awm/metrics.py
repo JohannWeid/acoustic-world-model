@@ -15,6 +15,26 @@ def schroeder_rt60(h: np.ndarray, fs: int, lo_db: float = -5.0, hi_db: float = -
     return -60.0 / slope
 
 
+def band_rt60(h: np.ndarray, fs: int, lo: float = 300.0, hi: float = 900.0) -> float:
+    """`schroeder_rt60` of `h` after a zero-phase band-pass from `lo` to `hi` Hz. The default band lies
+    inside the solver's valid band, so simulated and measured RIRs are measured the same way."""
+    from scipy.signal import butter, sosfiltfilt
+
+    sos = butter(4, [lo, hi], btype="band", fs=fs, output="sos")
+    return schroeder_rt60(sosfiltfilt(sos, np.asarray(h, dtype=np.float64)), fs)
+
+
+def clarity(h: np.ndarray, fs: int, early_ms: float = 50.0) -> float:
+    """C50 in dB: energy in the first `early_ms` from the direct sound (largest peak in the first
+    quarter, as in `audio.align_rir`) against the energy after it. It is the ratio that decides how
+    far the reverberant input is from the 50 ms dereverberation target."""
+    h = np.asarray(h, dtype=np.float64)
+    head = max(1, len(h) // 4)
+    h = h[int(np.argmax(np.abs(h[:head]))):]
+    k = int(round(early_ms * 1e-3 * fs))
+    return float(10 * np.log10(np.sum(h[:k] ** 2) / (np.sum(h[k:] ** 2) + 1e-30)))
+
+
 def stoi(clean: np.ndarray, estimate: np.ndarray, fs: int, f_max: float | None = None) -> float:
     """Short-time objective intelligibility (Taal et al. 2011), computed as in `pystoi`.
 
