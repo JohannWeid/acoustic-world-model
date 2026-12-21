@@ -5,7 +5,9 @@
 WPE defaults (40 taps, delay 6) were chosen on the validation split.
 
 Step 2.1, band-limited pipeline: LibriSpeech speech low-passed to the solver band (about 1.1 kHz),
-convolved with simulated RIRs, target = direct path + first 50 ms. Prints a markdown table and
+convolved with simulated RIRs, target = direct path + first 50 ms. Step 2.3, --full-band: speech is
+not low-passed and the RIRs are hybrid (solver below the crossover, decaying noise above, see
+awm.hybrid); SI-SDR is also reported below and above the crossover. Prints a markdown table and
 writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
 not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
 """
@@ -20,8 +22,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from awm.audio import si_sdr  # noqa: E402
+from awm.audio import band_limit, si_sdr  # noqa: E402
 from awm.dereverb import late_reverb_subtraction, wpe  # noqa: E402
+from awm.fdtd import Room  # noqa: E402
+from awm.hybrid import hybrid_rirs  # noqa: E402
 from awm.metrics import stoi  # noqa: E402
 from awm.speech import ReverbSpeechDataset, list_librispeech, load_rirs, split_by_speaker  # noqa: E402
 
@@ -45,13 +49,21 @@ def main():
     ap.add_argument("--wpe-taps", type=int, nargs="+", default=[40])
     ap.add_argument("--wpe-delay", type=int, default=6, help="frames of 8 ms; 6 matches the 50 ms target")
     ap.add_argument("--model", type=Path, nargs="*", default=[], help="checkpoints from train_dereverb.py")
+    ap.add_argument("--full-band", action="store_true", help="step 2.3: hybrid RIRs, speech not low-passed")
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
     rirs = load_rirs(args.rirs, args.split)
+    f_solver = Room(fs=rirs.fs).valid_bandwidth
+    if args.full_band:
+        rirs = hybrid_rirs(rirs, f_cross=f_solver)
     utterances = split_by_speaker(list_librispeech(args.speech))[args.split]
-    ds = ReverbSpeechDataset(utterances, rirs, n_items=args.n_items, crop_s=args.crop, seed=args.seed)
-    fs, f_hi = ds.fs, ds.f_hi
+    ds = ReverbSpeechDataset(
+        utterances, rirs, n_items=args.n_items, crop_s=args.crop, seed=args.seed,
+        f_hi=None if args.full_band else "solver",
+    )
+    fs, f_hi = ds.fs, f_solver
+    keys = ("si_sdr", "stoi_band", "stoi") + (("si_sdr_low", "si_sdr_high") if args.full_band else ())
     print(
         f"{args.split}: {len(set(rirs.room))} rooms, {len(rirs.rirs)} RIRs, "
         f"{len({u.speaker for u in utterances})} speakers, {len(utterances)} utterances, {len(ds)} items"
@@ -75,6 +87,9 @@ def main():
     for i in range(len(ds)):
         x, y = (s.astype(np.float64) for s in ds[i])
         d = ds.draw(i)
+        if args.full_band:
+            y_low = band_limit(y, fs, f_solver)
+            y_high = y - y_low
         for name, method in methods.items():
             t = time.perf_counter()
             est = method(x, d)
@@ -86,6 +101,10 @@ def main():
                 "stoi_band": stoi(y, est, fs, f_max=f_hi),
                 "stoi": stoi(y, est, fs),
             })
+            if args.full_band:
+                est_low = band_limit(est, fs, f_solver)
+                rows[-1]["si_sdr_low"] = si_sdr(est_low, y_low)
+                rows[-1]["si_sdr_high"] = si_sdr(est - est_low, y_high)
         if (i + 1) % 50 == 0:
             print(f"{i + 1}/{len(ds)} items, {time.time() - t0:.0f} s", flush=True)
 
@@ -94,7 +113,7 @@ def main():
         r = [row for row in rows if row["method"] == name]
         base = [row for row in rows if row["method"] == "unprocessed"]
         s = {"seconds_per_item": seconds[name] / len(ds)}
-        for key in ("si_sdr", "stoi_band", "stoi"):
+        for key in keys:
             by_room, gain_by_room = {}, {}
             for row, b in zip(r, base):
                 by_room.setdefault(row["room"], []).append(row[key])
@@ -115,6 +134,13 @@ def main():
             f"| {name} | {s['si_sdr'][0]:.2f} +- {s['si_sdr'][1]:.2f} | {s['si_sdr_gain'][0]:+.2f} +- {s['si_sdr_gain'][1]:.2f} "
             f"| {s['stoi_band'][0]:.3f} +- {s['stoi_band'][1]:.3f} | {s['stoi'][0]:.3f} | {s['items_worse_than_input']}/{len(ds)} |"
         )
+    if args.full_band:
+        print(f"\nSI-SDR [dB] below and above {f_solver:.0f} Hz (gain over unprocessed):")
+        for name, s in summary.items():
+            print(
+                f"  {name}: below {s['si_sdr_low'][0]:.2f} ({s['si_sdr_low_gain'][0]:+.2f} +- {s['si_sdr_low_gain'][1]:.2f}), "
+                f"above {s['si_sdr_high'][0]:.2f} ({s['si_sdr_high_gain'][0]:+.2f} +- {s['si_sdr_high_gain'][1]:.2f})"
+            )
     print("\nSI-SDR [dB] by RT60: " + ", ".join(f"{lo}-{hi} s" for lo, hi in RT60_BINS))
     for name, s in summary.items():
         print(f"  {name}: " + ", ".join(f"{v:.2f}" for v in s["si_sdr_by_rt60"].values()))

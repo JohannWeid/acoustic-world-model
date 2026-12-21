@@ -1,6 +1,10 @@
-"""Train the mask CRN for dereverberation (milestone 2.2).
+"""Train the mask CRN for dereverberation (milestones 2.2 and 2.3).
 
     python scripts/train_dereverb.py --epochs 20 --items-per-epoch 2000 --device cpu --out runs/crn_2_2.pt
+    python scripts/train_dereverb.py --full-band --channels 16 32 32 32 32 --out runs/crn_2_3.pt
+
+--full-band (step 2.3): hybrid RIRs (awm.hybrid) and speech that is not low-passed; the network then
+models all 257 STFT bins unless --f-max says otherwise.
 
 Training pairs are drawn on the fly from the train rooms and train speakers; every item is a new
 draw. After each epoch the model is scored on the 200 fixed validation items (seed 0, the same ones the
@@ -18,7 +22,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from awm.models import CrnConfig, MaskCRN, n_bins_below, n_parameters, save_model, si_sdr_loss  # noqa: E402
+from awm.hybrid import hybrid_rirs  # noqa: E402
+from awm.models import N_FFT, CrnConfig, MaskCRN, n_bins_below, n_parameters, save_model, si_sdr_loss  # noqa: E402
 from awm.speech import ReverbSpeechDataset, list_librispeech, load_rirs, split_by_speaker  # noqa: E402
 
 
@@ -43,8 +48,10 @@ def main():
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--crop", type=float, default=3.0)
     ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--f-max", type=float, default=1500.0, help="highest modelled frequency in Hz")
+    ap.add_argument("--f-max", type=float, default=None, help="highest modelled frequency in Hz (default 1500, full band 8000)")
     ap.add_argument("--hidden", type=int, default=224)
+    ap.add_argument("--channels", type=int, nargs="+", default=[16, 32, 64], help="encoder channels")
+    ap.add_argument("--full-band", action="store_true", help="step 2.3: hybrid RIRs, speech not low-passed")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--threads", type=int, default=0, help="torch threads, 0 = torch default")
     ap.add_argument("--device", default="cpu")
@@ -58,16 +65,24 @@ def main():
     if args.threads:
         torch.set_num_threads(args.threads)
     utterances = split_by_speaker(list_librispeech(args.speech))
+    rirs = {s: load_rirs(args.rirs, s) for s in ("train", "val")}
+    if args.full_band:
+        rirs = {s: hybrid_rirs(r) for s, r in rirs.items()}
+    f_hi = None if args.full_band else "solver"
+    if args.f_max is None:
+        args.f_max = 8000.0 if args.full_band else 1500.0
     train = ReverbSpeechDataset(
-        utterances["train"], load_rirs(args.rirs, "train"),
-        n_items=args.epochs * args.items_per_epoch, crop_s=args.crop, seed=args.seed,
+        utterances["train"], rirs["train"],
+        n_items=args.epochs * args.items_per_epoch, crop_s=args.crop, seed=args.seed, f_hi=f_hi,
     )
-    val = ReverbSpeechDataset(utterances["val"], load_rirs(args.rirs, "val"), n_items=args.val_items, crop_s=args.crop, seed=0)
+    val = ReverbSpeechDataset(utterances["val"], rirs["val"], n_items=args.val_items, crop_s=args.crop, seed=0, f_hi=f_hi)
     pairs = [val[i] for i in range(len(val))]
     x_val = torch.tensor(np.stack([p[0] for p in pairs]))
     y_val = torch.tensor(np.stack([p[1] for p in pairs]))
 
-    model = MaskCRN(CrnConfig(n_bins=n_bins_below(args.f_max, train.fs), hidden=args.hidden)).to(args.device)
+    n_bins = min(n_bins_below(args.f_max, train.fs), N_FFT // 2 + 1)
+    config = CrnConfig(n_bins=n_bins, channels=tuple(args.channels), hidden=args.hidden)
+    model = MaskCRN(config).to(args.device)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", factor=0.5, patience=2)
     loader = torch.utils.data.DataLoader(

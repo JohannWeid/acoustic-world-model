@@ -64,9 +64,22 @@ def test_unit_mask_returns_the_band_limited_input():
     assert si_sdr(band_limit(y[0].numpy(), FS, 1000), expected) > 30
 
 
-def test_model_is_causal_up_to_the_stft_window():
+FULL_BAND = CrnConfig(n_bins=N_FFT // 2 + 1, channels=(16, 32, 32, 32, 32))  # step 2.3
+
+
+def test_full_band_model_size_and_mask_shape():
+    model = MaskCRN(FULL_BAND).eval()
+    assert 0.8e6 < n_parameters(model) < 1.2e6
+    mag = stft(torch.randn(2, FS)).abs()
+    with torch.no_grad():
+        mask = model(mag)
+    assert mask.shape == mag.shape and mask.min() >= 0 and mask.max() <= 1
+
+
+@pytest.mark.parametrize("config", [CrnConfig(), FULL_BAND], ids=["band-limited", "full-band"])
+def test_model_is_causal_up_to_the_stft_window(config):
     torch.manual_seed(0)
-    model = MaskCRN().eval()
+    model = MaskCRN(config).eval()
     x = torch.randn(1, FS)
     x2 = x.clone()
     k = FS // 2
