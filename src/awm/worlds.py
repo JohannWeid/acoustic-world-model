@@ -140,19 +140,20 @@ class FieldStream:
         self.p_prev, self.p = self.p, step(self.p, self.p_prev, self.s, self.lam2, self.air, "rigid")
         self.age += 1
 
-    def next(self) -> dict:
+    def next(self, horizon: int = 1) -> dict:
+        """With `horizon` K, p_next is the state K steps after p and p_next_prev the one before it."""
         for _ in range(int(self.rng.integers(self.skip[0], self.skip[1] + 1))):
             self._advance()
         for i in np.flatnonzero(self.age >= self.life):
             self._reset(i)
-        p_next = step(self.p, self.p_prev, self.s, self.lam2, self.air, "rigid")
         out = {
             "p_prev": self.p_prev.astype(np.float32),
             "p": self.p.astype(np.float32),
-            "p_next": p_next.astype(np.float32),
             "s": self.s.astype(np.float32),
             "air": self.air.astype(np.float32),
         }
-        self.p_prev, self.p = self.p, p_next
-        self.age += 1
+        for _ in range(horizon):
+            self._advance()
+        out["p_next"] = self.p.astype(np.float32)
+        out["p_next_prev"] = self.p_prev.astype(np.float32)
         return out

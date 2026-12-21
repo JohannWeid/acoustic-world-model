@@ -105,3 +105,16 @@ def test_a_few_training_steps_beat_carrying_the_field_on():
         opt.step()
     assert before == pytest.approx(1.0, abs=0.05)
     assert rel_error() < 0.8
+
+
+def test_stream_horizon_gives_the_solver_state_k_steps_ahead():
+    stream = FieldStream(3, seed=8, max_age=200)
+    lam2, _ = solver_constants()
+    for _ in range(5):
+        b = stream.next(horizon=7)
+        p_prev, p = b["p_prev"].astype(np.float64), b["p"].astype(np.float64)
+        s, air = b["s"].astype(np.float64), b["air"].astype(np.float64)
+        for _ in range(7):
+            p_prev, p = p, step(p, p_prev, s, lam2, air, "rigid")
+        np.testing.assert_allclose(b["p_next"], p, atol=1e-5 * np.abs(p).max())
+        np.testing.assert_allclose(b["p_next_prev"], p_prev, atol=1e-5 * np.abs(p).max())

@@ -7,9 +7,10 @@ the solver's first two states (field at rest, then one solver step) and then run
 on its own output, next to the solver (numpy, float64). As a floor for rounding alone, the same solver
 also runs in float32. Training saw states up to 1000 steps old; later steps are outside that range.
 
-Two variants of the same trained model: `plain`, and `conserve`, where every update is shifted by a
-constant over the air cells so that the step keeps the solver's conserved quantity (`conserve_mean`).
-No retraining.
+Variants of the same trained model, no retraining: `plain`; `conserve`, where every update is shifted
+by a constant over the air cells so that the step keeps the solver's conserved quantity
+(`conserve_mean`, step 3.2); `energy`, which in addition scales the rest of every step so that it has
+the solver's energy balance (`conserve_energy`, step 3.3). `--variants` picks some of them.
 
 Per world and step:
 - relative field error ||p_hat - p|| / ||p||; predicting silence gives 1;
@@ -39,9 +40,9 @@ from awm.fdtd import laplacian, step  # noqa: E402
 from awm.surrogate import load_step_model, predict  # noqa: E402
 from awm.worlds import damping_for, held_out_worlds, solver_constants  # noqa: E402
 
-HORIZONS = (1, 10, 100, 1000, 2000)
+HORIZONS = (1, 10, 100, 1000, 2000, 4000, 8000)
 SNAPSHOTS = (100, 300)
-VARIANTS = {"plain": False, "conserve": True}
+VARIANTS = {"plain": (False, False), "conserve": (True, False), "energy": (True, True)}
 
 
 def batch_energy(p_next, p, lam2, air):
@@ -75,7 +76,7 @@ def boundary_cells(air):
     return air & (solid[:-2, 1:-1] | solid[2:, 1:-1] | solid[1:-1, :-2] | solid[1:-1, 2:])
 
 
-def run(model, worlds, n_steps, n_receivers, seed, conserve=False):
+def run(model, worlds, n_steps, n_receivers, seed, conserve=False, energy=False):
     lam2, _ = solver_constants()
     air = np.stack([w.air for w, _ in worlds]).astype(float)
     s = np.stack([w.s for w, _ in worlds])
@@ -109,7 +110,7 @@ def run(model, worlds, n_steps, n_receivers, seed, conserve=False):
             ref_prev, ref = ref, step(ref, ref_prev, s, lam2, air, "rigid")
             f32_prev, f32 = f32, step(f32, f32_prev, s32, lam32, air32, "rigid")
             t0 = time.perf_counter()
-            t_prev, t_p = t_p, predict(model, t_prev, t_p, t_s, t_air, conserve)
+            t_prev, t_p = t_p, predict(model, t_prev, t_p, t_s, t_air, conserve, energy)
             t_model += time.perf_counter() - t0
             hat, hat_prev = t_p.double().numpy(), t_prev.double().numpy()
             err[k] = rel(hat, ref, (-2, -1))
@@ -190,9 +191,10 @@ def report(name, per_world, summary, horizons):
         print("  Spearman rho (p) of error at step 1000 with:")
         for k, (rho, pv) in summary["spearman_error_1000"].items():
             print(f"    {k:40s} {rho:+.2f} ({pv:.3f})")
-    print("  worlds by error at step 1000:")
-    for r in sorted(per_world, key=lambda r: r["field_error"]["1000"]):
-        print(f"    world {r['world']:2d}: error {r['field_error']['1000']:.3g} (step 100: {r['field_error']['100']:.3g}), "
+    last = str(horizons[-1])
+    print(f"  worlds by error at step {last}:")
+    for r in sorted(per_world, key=lambda r: r["field_error"][last]):
+        print(f"    world {r['world']:2d}: error {r['field_error'][last]:.3g} (step 100: {r['field_error']['100']:.3g}), "
               f"RT60 {r['rt60']:.2f} s, solid {r['solid_fraction']:.2f}, patch {r['has_patch']}, "
               f"max energy {r['max_energy_ratio']:.4g}, late level {r['trace_late_level_db']:+.1f} dB")
 
@@ -206,8 +208,9 @@ def figure(path, results, n_steps):
     import matplotlib.pyplot as plt
 
     ink, ink2, grid = "#191919", "#666666", "#e5e5e5"
-    color = {"plain": "#257de0", "conserve": "#00b894", "float32": "#f47230"}
-    label = {"plain": "surrogate", "conserve": "surrogate, conserving"}
+    color = {"plain": "#257de0", "conserve": "#00b894", "energy": "#6a4ce2", "float32": "#f47230"}
+    label = {"plain": "surrogate", "conserve": "conserving A", "energy": "conserving A and energy balance"}
+    spot = {"plain": (330, 300, "right"), "conserve": (1900, 0.03, "right"), "energy": (1900, 2e-3, "right")}
     plt.rcParams.update({"font.size": 9, "font.family": "sans-serif", "svg.fonttype": "none",
                          "axes.edgecolor": ink2, "axes.labelcolor": ink, "xtick.color": ink2, "ytick.color": ink2,
                          "axes.spines.top": False, "axes.spines.right": False, "axes.titlesize": 10,
@@ -218,6 +221,7 @@ def figure(path, results, n_steps):
     thin = np.unique(np.geomspace(1, n_steps, 300).astype(int)) - 1  # per-world lines on the log axis
     every = steps[::5]  # per-world lines on the linear axis
 
+    plain_any = results[next(iter(results))]
     ax = axes[0]
     ax.axvspan(1000, n_steps, color=grid, alpha=0.7, lw=0)
     for name, res in results.items():
@@ -225,14 +229,15 @@ def figure(path, results, n_steps):
             ax.loglog(k[thin], res["err"][1:, j][thin], color=color[name], alpha=0.15, lw=0.7)
     for name, res in results.items():
         ax.loglog(k, np.median(res["err"][1:], axis=1), color=color[name], lw=2)
-    ax.loglog(k, np.median(results["plain"]["err32"][1:], axis=1), color=color["float32"], lw=2)
+    ax.loglog(k, np.median(plain_any["err32"][1:], axis=1), color=color["float32"], lw=2)
     ax.axhline(1, color=ink2, lw=1, ls="--")
     ax.set_ylim(1e-8, 1e4)
     ax.set_xlim(1, n_steps)
     ax.text(1.3, 1.6, "predicting silence", color=ink2, fontsize=8)
     ax.text(1060, 3e-8, "older than any\ntraining state", color=ink2, fontsize=8)
-    ax.text(330, 300, label["plain"], color=ink, fontsize=8, ha="right")
-    ax.text(1900, 0.03, label["conserve"], color=ink, fontsize=8, ha="right")
+    for name in results:
+        x, y, ha = spot[name]
+        ax.text(x, y, label[name], color=ink, fontsize=8, ha=ha)
     ax.text(2, 2e-8, "solver in float32", color=ink, fontsize=8)
     ax.set_xlabel("rollout step (1 step = 62.5 µs)")
     ax.set_ylabel("relative field error (median bold)")
@@ -240,7 +245,7 @@ def figure(path, results, n_steps):
     ax.grid(True, which="major", color=grid, lw=0.6)
 
     ax = axes[1]
-    plain = results["plain"]
+    plain = results[next(iter(results))]
     order = np.argsort(plain["err"][100])
     j = int(order[len(order) // 2])
     m = min(400, n_steps)
@@ -295,6 +300,7 @@ def main():
                     help="eval_surrogate.py output on the same worlds, to relate drift to one-step errors")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--figure", type=Path, default=None)
+    ap.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=list(VARIANTS))
     args = ap.parse_args()
     if args.threads:
         torch.set_num_threads(args.threads)
@@ -307,9 +313,10 @@ def main():
         tf = {r["world"]: r for r in json.loads(args.teacher_forced.read_text())["worlds"]}
 
     results, out = {}, {}
-    for name, conserve in VARIANTS.items():
+    for name in args.variants:
+        conserve, energy = VARIANTS[name]
         t0 = time.time()
-        res = run(model, worlds, args.n_steps, args.receivers, args.seed, conserve)
+        res = run(model, worlds, args.n_steps, args.receivers, args.seed, conserve, energy)
         print(f"{name}: {args.n_steps} steps of {len(worlds)} worlds in {time.time() - t0:.0f} s "
               f"(surrogate {res['surrogate_seconds']:.0f} s)")
         per_world, summary = analyse(res, worlds, horizons, args.n_steps)
