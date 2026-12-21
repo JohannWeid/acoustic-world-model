@@ -42,9 +42,16 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Trained on the laptop CPU (70 min, 20 x 2000 items) instead of a GPU; stated in the README.
   - [x] Test rooms: +2.00 dB SI-SDR, 0.46 +- 0.31 dB below WPE, 12 of 300 items worse than the input.
   - [ ] Not done: seed variance, a longer GPU run, online WPE as the causal baseline.
-- [ ] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
+- [x] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
       noise tail with the same RT60 gives the high band, joined at the valid bandwidth. This is a modelling
       choice, name it as one.
+  - [x] `src/awm/hybrid.py`: direct impulse and noise tail above 1131 Hz, levels matched below the
+        crossover; 6 tests; `scripts/check_hybrid.py` on all 800 RIRs.
+  - [x] Baselines and a full-band CRN (0.95 M parameters, 257 bins) on the same test items; trained 9 h
+        on the laptop CPU instead of a GPU, stated in the README.
+  - [x] Test rooms: model +2.09 dB, WPE +2.44 dB; model 0.34 +- 0.32 dB behind WPE, behind below the
+        crossover and ahead above it, where the RIR is synthetic.
+  - [ ] Not done: a high band with frequency-dependent decay or early reflections.
 - [ ] 2.4 **Sim-to-real check.** Evaluate on measured RIRs (for example the MIT IR Survey, BUT ReverbDB or
       the ACE challenge set; check each licence). Report how much of the gain survives. A large drop is a
       result, not a failure of the project.
