@@ -5,7 +5,7 @@
 A causal mask network of about 1 M parameters, trained on simulated rooms, against two classical methods: in the
 solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on measured rooms (2.4). It does not beat
 WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
-cold start and loses once that filter has heard 10 s of speech.
+cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on.
 
 ## 2.1 Band-limited dereverberation, classical baselines
 
@@ -453,40 +453,84 @@ python scripts/tune_online_wpe.py --n-items 60 --context 10 --taps 20 40 60 --al
 python scripts/eval_dereverb.py --split test --n-items 300 --full-band --wpe-psd-context 1 --online-wpe --model runs/crn_2_3.pt --engine numpy --jobs 5 --out results/dereverb_2_5_test_full.json
 python scripts/eval_dereverb.py --split test --n-items 300 --full-band --wpe-psd-context 1 --online-wpe --context 10 --online-taps 40 --online-power-frames 5 --online-regularisation 30 --model runs/crn_2_3.pt --engine numpy --jobs 5 --out results/dereverb_2_5_test_full_context.json
 python scripts/eval_dereverb.py --split test --n-items 300 --wpe-psd-context 1 --online-wpe --model runs/crn_2_2.pt --engine numpy --jobs 5 --out results/dereverb_2_5_test_band.json
-python scripts/eval_dereverb.py --measured data/measured/mit.npz --split test --n-items 300 --full-band --wpe-psd-context 1 --online-wpe --model runs/crn_2_3.pt --engine numpy --jobs 5 --out results/dereverb_2_5_mit_full.json
 python scripts/plot_dereverb.py --step 2.5
 ```
 
+The measured rooms use the same commands with `--measured data/measured/air.npz` or `mit.npz` (result files
+`dereverb_2_5_{air,mit}_{band,full,full_context}.json`). No setting was changed for them. A run after 10 s of speech takes 20 min on
+the laptop with 6 processes.
+
 ![SI-SDR gain of online WPE, the mask network and WPE, for a cold start and after 10 s of speech](../results/dereverb_2_5.svg)
 
-SI-SDR gain over the input in dB, the same 300 items as in 2.2 to 2.4. In brackets: items worse than the input.
+SI-SDR gain over the input in dB, the same 300 items per set as in 2.2 to 2.4, means over rooms. In brackets: items worse than
+the input.
 
-| Method | Below 1.1 kHz, cold start | Full band, cold start | Full band, after 10 s | MIT, full band, cold start |
-|---|---|---|---|---|
-| Online WPE (causal) | +1.36 ± 0.60 (60) | +1.29 ± 0.63 (63) | +3.28 ± 0.68 (27) | +0.45 ± 0.34 (86) |
-| Mask CRN (causal) | +2.06 ± 0.44 (9) | +2.08 ± 0.44 (9) | +2.18 ± 0.44 (10) | +1.14 ± 0.20 (36) |
-| WPE, power over 3 frames | +2.77 ± 0.73 (42) | +2.64 ± 0.75 (46) | +3.59 ± 0.71 (24) | +2.40 ± 0.32 (29) |
-| WPE as in 2.1 to 2.4 | +2.51 ± 0.51 (28) | +2.46 ± 0.50 (28) | not run | +2.62 ± 0.24 (15) |
-| CRN minus online WPE, paired | +0.71 ± 0.31 | +0.79 ± 0.33 | -1.10 ± 0.43 | +0.70 ± 0.23 |
+Full band, from a cold start:
+
+| Method | Simulated (20 rooms) | AIR (4 rooms) | MIT (139 places) |
+|---|---|---|---|
+| Online WPE (causal) | +1.29 ± 0.63 (63) | +1.31 ± 0.39 (19) | +0.45 ± 0.34 (86) |
+| Mask CRN (causal) | +2.08 ± 0.44 (9) | +2.24 ± 0.66 (2) | +1.14 ± 0.20 (36) |
+| WPE, power over 3 frames | +2.64 ± 0.75 (46) | +2.49 ± 0.37 (3) | +2.40 ± 0.32 (29) |
+| CRN minus online WPE, paired | +0.79 ± 0.33 | +0.93 ± 0.65 | +0.70 ± 0.23 |
+
+Full band, after 10 s of speech:
+
+| Method | Simulated (20 rooms) | AIR (4 rooms) | MIT (139 places) |
+|---|---|---|---|
+| Online WPE (causal) | +3.28 ± 0.68 (27) | +2.89 ± 0.48 (0) | +3.23 ± 0.28 (18) |
+| Mask CRN (causal) | +2.18 ± 0.44 (10) | +2.33 ± 0.70 (1) | +1.23 ± 0.19 (32) |
+| WPE, power over 3 frames | +3.59 ± 0.71 (24) | +3.07 ± 0.52 (0) | +3.54 ± 0.32 (12) |
+| CRN minus online WPE, paired | -1.10 ± 0.43 | -0.57 ± 1.15 | -2.00 ± 0.23 |
+
+Below 1.1 kHz, from a cold start:
+
+| Method | Simulated (20 rooms) | AIR (4 rooms) | MIT (139 places) |
+|---|---|---|---|
+| Online WPE (causal) | +1.36 ± 0.60 (60) | +1.31 ± 0.40 (20) | +0.47 ± 0.34 (87) |
+| Mask CRN (causal) | +2.06 ± 0.44 (9) | +1.52 ± 0.12 (3) | +0.98 ± 0.20 (49) |
+| WPE, power over 3 frames | +2.77 ± 0.73 (42) | +2.47 ± 0.36 (4) | +2.36 ± 0.32 (30) |
+| CRN minus online WPE, paired | +0.71 ± 0.31 | +0.21 ± 0.31 | +0.52 ± 0.23 |
+
+**How long the filter needs** (`scripts/adaptation_time.py`, 23 min): the same 300 simulated items in the full band, with 0 to 5 s of
+speech before the scored 3 s, and one setting of the filter kept throughout.
+
+```bash
+python scripts/adaptation_time.py --out results/adaptation_2_5.json --figure results/adaptation_2_5.svg
+```
+
+![SI-SDR gain of online WPE with two settings and of the mask network against the seconds of speech heard before](../results/adaptation_2_5.svg)
+
+| Speech before the scored 3 s | 0 s | 1 s | 2 s | 3 s | 5 s |
+|---|---|---|---|---|---|
+| Online WPE, cold-start setting | +1.29 ± 0.63 | +2.25 ± 0.47 | +2.59 ± 0.45 | +2.74 ± 0.45 | +2.92 ± 0.45 |
+| Online WPE, setting for 10 s | -0.34 ± 1.19 | +1.70 ± 0.86 | +2.45 ± 0.75 | +2.74 ± 0.73 | +3.03 ± 0.72 |
+| Mask CRN | +2.08 ± 0.44 | +2.17 ± 0.45 | +2.17 ± 0.44 | +2.17 ± 0.44 | +2.18 ± 0.44 |
+| Cold-start setting minus CRN, paired | -0.79 ± 0.33 | +0.09 ± 0.29 | +0.42 ± 0.31 | +0.57 ± 0.33 | +0.75 ± 0.34 |
+| 10 s setting minus CRN, paired | -2.41 ± 0.79 | -0.46 ± 0.51 | +0.28 ± 0.42 | +0.57 ± 0.43 | +0.85 ± 0.44 |
 
 What the numbers show:
 
-- **From a cold start the network beats the causal WPE**, by 0.79 ± 0.33 dB in the full band, in 18 of 20 rooms and
-  203 of 300 items. The gap is similar on the MIT places. The network makes 9 items worse than the input, the online WPE 63.
-  In STOI the lead is small (0.928 against 0.914).
-- **Once the filter has adapted, the order is reversed.** After 10 s of speech the online WPE is 1.10 ± 0.43 dB
-  ahead, in 17 of 20 rooms, and also in STOI (0.935 against 0.928). It is then only 0.31 ± 0.10 dB behind the WPE that
-  sees everything. The network gains 0.1 dB from the same 10 s: it does not learn the room while it runs.
-- So the network's use is the start of a recording. How many seconds the filter needs to overtake it was not measured,
-  only 0 and 10 s.
+- **From a cold start the network beats the causal WPE**, in the full band by 0.79 ± 0.33 dB on the simulated rooms (18 of
+  20) and by a similar margin on both measured sets. It also fails less often: 9 against 63 simulated items end up worse than the
+  input. In STOI the lead is small (0.928 against 0.914 on the simulated rooms, 0.972 against 0.971 on MIT). Below 1.1 kHz the lead on AIR
+  is within the uncertainty.
+- **Once the filter has adapted, the order is reversed, on MIT by even more than in the simulation.** After 10 s of speech the online WPE is
+  1.10 ± 0.43 dB ahead on the simulated rooms (17 of 20) and 2.00 ± 0.23 dB on MIT (129 of 139 places). It is then only 0.2 to 0.3 dB
+  behind the WPE that sees everything. The network gains 0.1 dB from the same 10 s: it does not learn the room while it runs.
+- **On AIR the case after 10 s is open**: 0.57 ± 1.15 dB for the filter, which wins in three of the four rooms and loses in the fourth.
+- **The filter needs only 1 to 2 s of speech to catch up.** With the cold-start setting it is level with the network after 1 s and ahead
+  after 2 s, in 17 of 20 rooms. So the network's lead is confined to the very start of a recording.
+- **One setting looks sufficient for a device.** On these rooms the cold-start setting is better or level up to 3 s, and after 5 s it is only 0.10 ± 0.30 dB behind the
+  setting made for long recordings.
 - **The smoother power estimate is no clear improvement for the offline WPE.** Against the setting of 2.1 it changes the
-  gain by +0.18 ± 0.30 dB on the simulated test rooms and by -0.22 ± 0.15 dB on MIT. It helps where the input is
+  gain by +0.18 ± 0.30 dB on the simulated test rooms, +0.28 ± 0.24 dB on AIR and -0.22 ± 0.15 dB on MIT. It helps where the input is
   reverberant (+0.5 dB below 10 dB input SI-SDR on the simulated rooms) and hurts where it is nearly dry (-1.4 dB
   above 15 dB). The comparisons in 2.2 to 2.4 stand with either setting.
 
 Limits of these numbers:
 
-- After 10 s only the simulated rooms were scored, and the online WPE was not run on AIR.
+- The measured rooms after 10 s were scored in the full band only, and the time of the change on the simulated rooms only.
 - Speaker and microphone do not move during the 10 s. In a real room they do, and the filter has to adapt again.
 - The network was trained on 3 s items. Training on longer ones might teach it to use the past.
-- The online WPE got its own setting for each case. A device would need one setting for both, or a switch.
+- In the tables for 10 s the online WPE has its own setting. The run with one setting throughout ends at 5 s.

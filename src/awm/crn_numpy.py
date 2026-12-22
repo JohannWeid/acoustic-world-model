@@ -15,6 +15,7 @@ from scipy.special import expit
 
 N_FFT = 512
 HOP = 128
+BLOCK = 128  # frames per block of a convolution
 WINDOW = 0.5 - 0.5 * np.cos(2 * np.pi * np.arange(N_FFT) / N_FFT)  # periodic Hann, as torch.hann_window
 _DTYPES = {"FloatStorage": np.float32, "LongStorage": np.int64}
 
@@ -93,7 +94,11 @@ class NumpyCRN:
         weight, bias = self.w[f"{name}.conv.weight"], self.w[f"{name}.conv.bias"]
         padded = np.pad(x, ((0, 0), (2, 0), (1, 1)))
         patches = np.lib.stride_tricks.sliding_window_view(padded, (3, 3), axis=(1, 2))[:, :, ::stride_f]
-        y = np.tensordot(weight, patches, axes=([1, 2, 3], [0, 3, 4])) + bias[:, None, None]
+        # tensordot copies the patches, 9 times the input, so long signals go through in blocks of frames
+        y = np.concatenate(
+            [np.tensordot(weight, patches[:, t : t + BLOCK], axes=([1, 2, 3], [0, 3, 4]))
+             for t in range(0, x.shape[1], BLOCK)], axis=1,
+        ) + bias[:, None, None]
         y = self._norm(f"{name}.norm", y, axis=0)
         return np.where(y > 0, y, np.expm1(np.minimum(y, 0)))
 

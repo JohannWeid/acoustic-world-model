@@ -29,13 +29,15 @@ FIGURES = {
     },
     # the two WPE share the colour, the hollow marker is the causal one
     "2.5": {
-        "size": (9.5, 3.1),
+        "size": (9.5, 3.4),
         "methods": (("online WPE", "online WPE (classical, causal)", BLUE, False),
                     ("CRN", "mask network (learned, causal)", ORANGE, True),
                     ("WPE", "WPE (classical, sees the whole recording)", BLUE, True)),
-        "panels": (("Full band", (("simulated, cold start", "dereverb_2_5_test_full"),
-                                  ("simulated, after 10 s of speech", "dereverb_2_5_test_full_context"),
-                                  ("measured (MIT), cold start", "dereverb_2_5_mit_full"))),),
+        "panels": tuple(
+            (title, tuple((name, f"dereverb_2_5_{key}_full{suffix}") for name, key in
+                          (("simulated", "test"), ("measured, AIR", "air"), ("measured, MIT", "mit"))))
+            for title, suffix in (("Full band, from a cold start", ""), ("Full band, after 10 s of speech", "_context"))
+        ),
     },
 }
 
@@ -75,12 +77,12 @@ def main():
                         mec="white" if filled else color, mew=1.5 if filled else 2, label=label if row == 0 else None)
         ax.set_yticks(range(len(files)), labels)
         ax.set_ylim(len(files) - 0.5, -0.5)
-        ax.set_xlim(0, None)
         ax.tick_params(axis="y", length=0)
         ax.grid(True, axis="x", color=grid, lw=0.6)
         ax.set_axisbelow(True)
         ax.set_title(title)
         ax.set_xlabel("SI-SDR gain over the input (dB)")
+    axes[0].set_xlim(0, None)  # shared; only now, because it ends the autoscaling
     handles, names = axes[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="lower center", ncols=3, frameon=False, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.08, 1, 1))

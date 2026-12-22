@@ -66,9 +66,9 @@ carries information up to 8 kHz. Two steps, in this order:
 
 - [x] 2.5 **The causal opponent.** Online WPE (recursive least squares) with the network's latency, settings chosen on
       the validation rooms, scored from a cold start and after 10 s of speech in the same room.
-  - [x] Cold start: network 0.79 +- 0.33 dB ahead (full band, simulated), 0.70 +- 0.23 dB on MIT.
-  - [x] After 10 s: online WPE 1.10 +- 0.43 dB ahead (simulated rooms).
-  - [ ] Not done: measured rooms after 10 s, AIR, the time after which the order changes.
+  - [x] Cold start: network 0.79 +- 0.33 dB ahead (full band, simulated), 0.93 +- 0.65 dB on AIR, 0.70 +- 0.23 dB on MIT.
+  - [x] After 10 s: online WPE 1.10 +- 0.43 dB ahead (simulated), 2.00 +- 0.23 dB on MIT, open on AIR (0.57 +- 1.15 dB).
+  - [x] The order changes early: level after 1 s of speech, online WPE ahead after 2 s (+0.42 +- 0.31 dB, simulated).
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.
