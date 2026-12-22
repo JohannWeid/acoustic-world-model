@@ -152,8 +152,8 @@ class ReverbSpeechDataset:
             "position": float(rng.random()),  # crop start as a fraction of the free range
         }
 
-    def clean(self, k: int) -> np.ndarray:
-        """Utterance k, band-limited if `f_hi` is set, zero-padded to at least one crop."""
+    def clean(self, k: int, pad: bool = True) -> np.ndarray:
+        """Utterance k, band-limited if `f_hi` is set, zero-padded to at least one crop if `pad`."""
         u = self.utterances[k]
         if isinstance(u, Utterance):
             u = u.path
@@ -167,22 +167,40 @@ class ReverbSpeechDataset:
             x = np.asarray(u, dtype=np.float64)
         if self.f_hi is not None:
             x = band_limit(x, self.fs, self.f_hi)
-        if len(x) < self.crop:
+        if pad and len(x) < self.crop:
             x = np.pad(x, (0, self.crop - len(x)))
         return x
 
     def crop_start(self, d: dict, n_clean: int) -> int:
         return int(d["position"] * (n_clean - self.crop + 1))
 
-    def __getitem__(self, i: int):
+    def with_context(self, i: int, seconds: float) -> tuple[np.ndarray, np.ndarray, int]:
+        """Item i with the `seconds` before the crop, from the same speaker through the same RIR: the
+        utterance before the crop and, as far as needed, the speaker's previous utterances.
+        Returns (reverberant context + crop, target of the crop, samples of context).
+        Without context this is the item itself; with it, the crop also hears the tail of what came before."""
         d = self.draw(i)
-        clean = self.clean(d["utterance"])
-        h, start = self.rirs.rirs[d["rir"]], self.rirs.direct_sound(d["rir"])
-        # Convolve the whole utterance, then crop, so the crop also hears the reverberation
-        # of the speech before it.
-        reverberant = reverberate(clean, h, start)
-        target = early_target(clean, h, self.fs, self.early_ms, start)
+        k, n = d["utterance"], int(round(seconds * self.fs))
+        clean = self.clean(k)
         s = self.crop_start(d, len(clean))
-        x, y = reverberant[s : s + self.crop], target[s : s + self.crop]
-        g = self.level / (np.sqrt(np.mean(x**2)) + 1e-12)
-        return (g * x).astype(np.float32), (g * y).astype(np.float32)
+        speaker = getattr(self.utterances[k], "speaker", None)
+        same = [j for j, u in enumerate(self.utterances) if getattr(u, "speaker", None) == speaker] if n > s else []
+        before, j = 0, 0
+        parts = [clean]
+        while before + s < n:
+            j += 1
+            parts.insert(0, self.clean(same[(same.index(k) - j) % len(same)], pad=False))
+            before += len(parts[0])
+        s += before
+        speech = np.concatenate(parts)[: s + self.crop]
+        h, start = self.rirs.rirs[d["rir"]], self.rirs.direct_sound(d["rir"])
+        # Convolve everything, then cut, so the first sample kept also hears the reverberation
+        # of the speech before it.
+        reverberant = reverberate(speech, h, start)
+        target = early_target(speech, h, self.fs, self.early_ms, start)
+        g = self.level / (np.sqrt(np.mean(reverberant[s:] ** 2)) + 1e-12)
+        return (g * reverberant[s - n :]).astype(np.float32), (g * target[s:]).astype(np.float32), n
+
+    def __getitem__(self, i: int):
+        x, y, _ = self.with_context(i, 0.0)
+        return x, y

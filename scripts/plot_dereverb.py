@@ -1,7 +1,10 @@
-"""Figure of the dereverberation results (steps 2.2 to 2.4): SI-SDR gain over the unprocessed input of the three
-methods on simulated and measured rooms, in the solver band and in the full band.
+"""Figures of the dereverberation results: SI-SDR gain over the unprocessed input.
 
-    python scripts/plot_dereverb.py --figure results/dereverb_2_4.svg
+    python scripts/plot_dereverb.py --step 2.4 --figure results/dereverb_2_4.svg
+    python scripts/plot_dereverb.py --step 2.5 --figure results/dereverb_2_5.svg
+
+Step 2.4: WPE, the mask network and the subtraction method on simulated and measured rooms, in the solver band and
+in the full band. Step 2.5: the network against the causal WPE, for a cold start and after 10 s of speech.
 
 Reads the result files of eval_dereverb.py; the intervals are theirs (95 %, over rooms). Needs .[plot].
 """
@@ -9,18 +12,42 @@ import argparse
 import json
 from pathlib import Path
 
-METHODS = (("WPE", "WPE (classical, blind)", "#257de0"), ("CRN", "mask network (learned)", "#f47230"),
-           ("late", "late-reverb subtraction (classical, true RT60)", "#00b894"))
-PANELS = (("Speech below 1.1 kHz", ("dereverb_2_2_test", "dereverb_2_4_air_band", "dereverb_2_4_mit_band")),
-          ("Full band", ("dereverb_2_3_test", "dereverb_2_4_air_full", "dereverb_2_4_mit_full")))
-SETS = ("simulated", "measured, AIR", "measured, MIT")
+BLUE, ORANGE, GREEN = "#257de0", "#f47230", "#00b894"
+# methods: (start of the name in the result file, label, colour, filled marker)
+# panels: (title, ((row label, result file), ...))
+FIGURES = {
+    "2.4": {
+        "size": (9.5, 3.1),
+        "methods": (("WPE", "WPE (classical, blind)", BLUE, True), ("CRN", "mask network (learned)", ORANGE, True),
+                    ("late", "late-reverb subtraction (classical, true RT60)", GREEN, True)),
+        "panels": (
+            ("Speech below 1.1 kHz", (("simulated", "dereverb_2_2_test"), ("measured, AIR", "dereverb_2_4_air_band"),
+                                      ("measured, MIT", "dereverb_2_4_mit_band"))),
+            ("Full band", (("simulated", "dereverb_2_3_test"), ("measured, AIR", "dereverb_2_4_air_full"),
+                           ("measured, MIT", "dereverb_2_4_mit_full"))),
+        ),
+    },
+    # the two WPE share the colour, the hollow marker is the causal one
+    "2.5": {
+        "size": (9.5, 3.1),
+        "methods": (("online WPE", "online WPE (classical, causal)", BLUE, False),
+                    ("CRN", "mask network (learned, causal)", ORANGE, True),
+                    ("WPE", "WPE (classical, sees the whole recording)", BLUE, True)),
+        "panels": (("Full band", (("simulated, cold start", "dereverb_2_5_test_full"),
+                                  ("simulated, after 10 s of speech", "dereverb_2_5_test_full_context"),
+                                  ("measured (MIT), cold start", "dereverb_2_5_mit_full"))),),
+    },
+}
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results", type=Path, default=Path("results"))
-    ap.add_argument("--figure", type=Path, default=Path("results/dereverb_2_4.svg"))
+    ap.add_argument("--step", choices=sorted(FIGURES), default="2.5")
+    ap.add_argument("--figure", type=Path, default=None, help="default: results/dereverb_<step>.svg")
     args = ap.parse_args()
+    figure = args.figure or Path(f"results/dereverb_{args.step.replace('.', '_')}.svg")
+    spec = FIGURES[args.step]
 
     import matplotlib
 
@@ -32,20 +59,22 @@ def main():
                          "axes.edgecolor": ink2, "axes.labelcolor": ink, "xtick.color": ink2, "ytick.color": ink,
                          "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
                          "axes.titlesize": 10, "axes.titlecolor": ink, "axes.titlelocation": "left"})
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.1), sharex=True, sharey=True)
-    for ax, (title, files) in zip(axes, PANELS):
+    fig, axes = plt.subplots(1, len(spec["panels"]), figsize=spec["size"], sharex=True, sharey=True, squeeze=False)
+    axes = axes[0]
+    for ax, (title, files) in zip(axes, spec["panels"]):
         labels = []
-        for row, (name, file) in enumerate(zip(SETS, files)):
+        for row, (name, file) in enumerate(files):
             d = json.loads((args.results / f"{file}.json").read_text(encoding="utf-8"))
             n_rooms = len({r["room"] for r in d["rows"]})
             labels.append(f"{name}\n({n_rooms} {'places' if 'MIT' in name else 'rooms'})")
-            for k, (key, label, color) in enumerate(METHODS):
+            for k, (key, label, color, filled) in enumerate(spec["methods"]):
                 mean, half = next(s for m, s in d["summary"].items() if m.startswith(key))["si_sdr_gain"]
                 y = row + 0.24 * (k - 1)
                 ax.plot([mean - half, mean + half], [y, y], color=color, lw=2, solid_capstyle="round")
-                ax.plot([mean], [y], "o", color=color, ms=8, mec="white", mew=1.5, label=label if row == 0 else None)
-        ax.set_yticks(range(len(SETS)), labels)
-        ax.set_ylim(len(SETS) - 0.5, -0.5)
+                ax.plot([mean], [y], "o", color=color if filled else "white", ms=8 if filled else 6.5,
+                        mec="white" if filled else color, mew=1.5 if filled else 2, label=label if row == 0 else None)
+        ax.set_yticks(range(len(files)), labels)
+        ax.set_ylim(len(files) - 0.5, -0.5)
         ax.set_xlim(0, None)
         ax.tick_params(axis="y", length=0)
         ax.grid(True, axis="x", color=grid, lw=0.6)
@@ -55,9 +84,9 @@ def main():
     handles, names = axes[0].get_legend_handles_labels()
     fig.legend(handles, names, loc="lower center", ncols=3, frameon=False, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
-    args.figure.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(args.figure, metadata={"Date": None})
-    print(f"wrote {args.figure}")
+    figure.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(figure, metadata={"Date": None})
+    print(f"wrote {figure}")
 
 
 if __name__ == "__main__":

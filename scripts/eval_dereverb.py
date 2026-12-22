@@ -11,9 +11,10 @@ awm.hybrid); SI-SDR is also reported below and above the crossover. Step 2.4, --
 come from a file of measured RIRs (scripts/prepare_measured_rirs.py) instead of the simulation, and are
 used as they are in both modes; --split then only selects the speakers. Step 5.4: --rirs with the 48 kHz
 file moves the crossover to 3.4 kHz; --band-edges reports SI-SDR in more than two bands. --engine numpy runs the
-models without PyTorch (awm.crn_numpy); --jobs spreads the items over processes, which changes the times but not
-the scores. Prints a markdown table and writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
-not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
+models without PyTorch (awm.crn_numpy). Step 2.5: --online-wpe adds the causal WPE, --context 10 lets every method
+hear 10 s of the same speaker in the same room before the crop, which alone is scored. --jobs spreads the items over processes, which
+changes the times but not the scores. Prints a markdown table and writes per-item scores to --out. Means and 95 %
+intervals are over rooms (items from one room are not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
 """
 import argparse
 import json
@@ -29,7 +30,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from awm.audio import band_limit, si_sdr  # noqa: E402
-from awm.dereverb import late_reverb_subtraction, wpe  # noqa: E402
+from awm.dereverb import late_reverb_subtraction, online_wpe, wpe  # noqa: E402
 from awm.hybrid import hybrid_rirs  # noqa: E402
 from awm.measured import load_measured  # noqa: E402
 from awm.metrics import stoi  # noqa: E402
@@ -66,8 +67,13 @@ class Scorer:
         fs = self.ds.fs
         self.methods = {"unprocessed": lambda x, d: x}
         for taps in args.wpe_taps:
-            self.methods[f"WPE (taps {taps}, delay {args.wpe_delay})"] = (
-                lambda x, d, taps=taps: wpe(x, taps=taps, delay=args.wpe_delay)
+            for c in args.wpe_psd_context:
+                name = f"WPE (taps {taps}, delay {args.wpe_delay}" + (f", psd context {c})" if c else ")")
+                self.methods[name] = lambda x, d, taps=taps, c=c: wpe(x, taps=taps, delay=args.wpe_delay, psd_context=c)
+        if args.online_wpe:
+            self.methods["online WPE"] = lambda x, d: online_wpe(
+                x, taps=args.online_taps, delay=args.wpe_delay, alpha=args.online_alpha,
+                power_frames=args.online_power_frames, regularisation=args.online_regularisation,
             )
         self.methods["late-reverb subtraction, true RT60"] = lambda x, d: late_reverb_subtraction(x, fs, d["rt60"])
         self.parameters = {}
@@ -89,7 +95,8 @@ class Scorer:
 
     def __call__(self, i: int) -> tuple[list[dict], dict]:
         fs, full_band = self.ds.fs, self.args.full_band
-        x, y = (s.astype(np.float64) for s in self.ds[i])
+        x, y, before = self.ds.with_context(i, self.args.context)
+        x, y = x.astype(np.float64), y.astype(np.float64)
         d = self.ds.draw(i)
         if full_band:
             y_low = band_limit(y, fs, self.f_solver)
@@ -98,7 +105,7 @@ class Scorer:
         rows, seconds = [], {}
         for name, method in self.methods.items():
             t = time.perf_counter()
-            est = method(x, d)
+            est = method(x, d)[before:]
             seconds[name] = time.perf_counter() - t
             rows.append({
                 "item": i, "method": name, "room": d["room"], "rt60": d["rt60"],
@@ -140,6 +147,14 @@ def main():
     ap.add_argument("--crop", type=float, default=3.0)
     ap.add_argument("--wpe-taps", type=int, nargs="+", default=[40])
     ap.add_argument("--wpe-delay", type=int, default=6, help="frames of 8 ms; 6 matches the 50 ms target")
+    ap.add_argument("--wpe-psd-context", type=int, nargs="+", default=[0],
+                    help="step 2.5: frames on either side in WPE's power average")
+    ap.add_argument("--online-wpe", action="store_true", help="step 2.5: also score the causal WPE")
+    ap.add_argument("--online-taps", type=int, default=20)
+    ap.add_argument("--online-alpha", type=float, default=0.9999, help="forgetting factor per frame of 8 ms")
+    ap.add_argument("--online-power-frames", type=int, default=3)
+    ap.add_argument("--online-regularisation", type=float, default=100.0)
+    ap.add_argument("--context", type=float, default=0.0, help="step 2.5: seconds of speech before each crop")
     ap.add_argument("--model", type=Path, nargs="*", default=[], help="checkpoints from train_dereverb.py")
     ap.add_argument("--engine", default="torch", choices=["torch", "numpy"], help="what runs the models")
     ap.add_argument("--jobs", type=int, default=1, help="processes; use 1 to compare the times of the methods")

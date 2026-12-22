@@ -4,7 +4,8 @@
 
 A causal mask network of about 1 M parameters, trained on simulated rooms, against two classical methods: in the
 solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on measured rooms (2.4). It does not beat
-WPE anywhere except for a tie on four measured rooms.
+WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
+cold start and loses once that filter has heard 10 s of speech.
 
 ## 2.1 Band-limited dereverberation, classical baselines
 
@@ -89,7 +90,7 @@ laptop CPU in 70 minutes, used RIRs with the direct-sound flaw (see [corrections
 repository; the command below reproduces them up to the randomness of the GPU. How much the result varies
 with the seed has not been measured.
 
-**Evaluation without PyTorch.** Windows now blocks PyTorch's unsigned library on the laptop, so the scores of 2.2 to 2.4 and 5.4 were computed with the same network in numpy
+**Evaluation without PyTorch.** Windows blocked PyTorch's unsigned library on the laptop at the time, so the scores of 2.2 to 2.4 and 5.4 were computed with the same network in numpy
 (`src/awm/crn_numpy.py`, `--engine numpy`). With the first models it gives the SI-SDR of the earlier PyTorch
 evaluation on all 300 test items, to within 0.002 dB (2.2) and 0.00002 dB (2.3).
 
@@ -136,8 +137,7 @@ What the numbers show:
   The largest loss is 1.7 dB, against 8.1 dB for WPE. In the 0.69 s room where WPE lost 3.8 to 5.7 dB
   on four items, the model is 2.09 dB ahead of WPE on average.
 - The model is about 12 times faster than WPE on the same CPU (0.044 against 0.52 s per 3 s item) and
-  causal, where WPE needs the whole item. A fair comparison for a real-time use would be online WPE.
-  That has not been run.
+  causal, where WPE needs the whole item. The fair comparison for a real-time use is online WPE, see 2.5.
 - **WPE failure cases depend on the speaker as well as the room.** 14 of WPE's 28 failures come from
   the one female test speaker. With the room effect removed, her WPE gain is 1.3 dB below the
   average, while the model's gain for her is 0.2 dB above it. With one female speaker in the test set
@@ -329,6 +329,8 @@ python scripts/eval_dereverb.py --measured data/measured/mit.npz --split test --
 python scripts/analyse_dereverb.py results/dereverb_2_4_mit_full.json
 ```
 
+![SI-SDR gain of WPE, the mask network and late-reverb subtraction on simulated and measured rooms](../results/dereverb_2_4.svg)
+
 SI-SDR gain over the unprocessed input in dB, simulated test rooms (2.2 and 2.3) against measured rooms.
 Means and ± as before, over rooms or places. AIR has only 4 rooms, so its intervals are not reliable;
 the per-room results are listed below the table:
@@ -413,3 +415,78 @@ Limits of these numbers:
   cut to 1.2 s. The selection by decay time leaves out dry and very reverberant rooms.
 - No method was tuned on measured rooms. A model trained with clearer rooms, or with real RIRs, may
   transfer better; that has not been tried.
+
+## 2.5 The causal opponent: online WPE
+
+**Why.** In 2.2 to 2.4 the network is causal, but WPE estimates its filter from the whole recording. For use in
+real time, the fair opponent is a WPE that knows only the past.
+
+**Method.** `online_wpe` in `src/awm/dereverb.py` estimates the same filter recursively (recursive least squares), frame
+by frame. Each frame is dereverberated with the filter from the frames before it. The latency is one STFT window (32 ms),
+like the network's. The tests check the recursion against the direct solution of the least-squares problem
+and against `nara_wpe`'s own online step, and that no output depends on later input. Two details matter for a
+fair comparison:
+
+- The library's online step counts the delay from one frame further back than its offline WPE. Here both count alike.
+- The filter starts from nothing. A 3 s item cut out of a recording gives it no time to adapt, a device that is
+  already running does. So every method is scored twice on the same 3 s: on its own (cold start), and after 10 s of
+  the same speaker in the same room. Only the 3 s count in both cases.
+
+**Settings**, chosen on the validation rooms before any test room was scored:
+
+```bash
+python scripts/tune_online_wpe.py --n-items 60     # coarse search over the forgetting factor, 3.5 min
+python scripts/tune_online_wpe.py --taps 10 20 40 --alpha 0.9999 --power-frames 3 5 --regularisation 1 30 100 300 --offline-psd-context 0 1 2 5 --out results/online_wpe_val.json
+python scripts/tune_online_wpe.py --full-band --taps 20 --alpha 0.9999 --power-frames 3 5 --regularisation 30 100 --offline-psd-context 0 1 2 5 --out results/online_wpe_val_full.json
+python scripts/tune_online_wpe.py --n-items 60 --context 10 --taps 20 40 60 --alpha 0.9999 --power-frames 5 10 --regularisation 1 10 30 --offline-psd-context 0 1 2 5 --out results/online_wpe_val_context.json
+```
+
+- Cold start: 20 taps, power averaged over 3 frames, regularisation 100, +1.70 dB. With the library's regularisation
+  of 1, the best setting reaches +0.31 dB: 3 s are too little data for an unrestrained filter.
+- After 10 s: 40 taps, 5 frames, regularisation 30, +3.77 dB. The choice is not critical. All settings with 40 or 60
+  taps lie between +3.77 and +3.88 dB.
+- The same search showed that the offline WPE gains from a smoother power estimate on the validation rooms: averaged over 3
+  frames instead of 1 it reaches +3.34 instead of +2.89 dB. It is used in this section. On the test rooms the
+  advantage did not hold up, see below.
+
+```bash
+python scripts/eval_dereverb.py --split test --n-items 300 --full-band --wpe-psd-context 1 --online-wpe --model runs/crn_2_3.pt --engine numpy --jobs 5 --out results/dereverb_2_5_test_full.json
+python scripts/eval_dereverb.py --split test --n-items 300 --full-band --wpe-psd-context 1 --online-wpe --context 10 --online-taps 40 --online-power-frames 5 --online-regularisation 30 --model runs/crn_2_3.pt --engine numpy --jobs 5 --out results/dereverb_2_5_test_full_context.json
+python scripts/eval_dereverb.py --split test --n-items 300 --wpe-psd-context 1 --online-wpe --model runs/crn_2_2.pt --engine numpy --jobs 5 --out results/dereverb_2_5_test_band.json
+python scripts/eval_dereverb.py --measured data/measured/mit.npz --split test --n-items 300 --full-band --wpe-psd-context 1 --online-wpe --model runs/crn_2_3.pt --engine numpy --jobs 5 --out results/dereverb_2_5_mit_full.json
+python scripts/plot_dereverb.py --step 2.5
+```
+
+![SI-SDR gain of online WPE, the mask network and WPE, for a cold start and after 10 s of speech](../results/dereverb_2_5.svg)
+
+SI-SDR gain over the input in dB, the same 300 items as in 2.2 to 2.4. In brackets: items worse than the input.
+
+| Method | Below 1.1 kHz, cold start | Full band, cold start | Full band, after 10 s | MIT, full band, cold start |
+|---|---|---|---|---|
+| Online WPE (causal) | +1.36 ± 0.60 (60) | +1.29 ± 0.63 (63) | +3.28 ± 0.68 (27) | +0.45 ± 0.34 (86) |
+| Mask CRN (causal) | +2.06 ± 0.44 (9) | +2.08 ± 0.44 (9) | +2.18 ± 0.44 (10) | +1.14 ± 0.20 (36) |
+| WPE, power over 3 frames | +2.77 ± 0.73 (42) | +2.64 ± 0.75 (46) | +3.59 ± 0.71 (24) | +2.40 ± 0.32 (29) |
+| WPE as in 2.1 to 2.4 | +2.51 ± 0.51 (28) | +2.46 ± 0.50 (28) | not run | +2.62 ± 0.24 (15) |
+| CRN minus online WPE, paired | +0.71 ± 0.31 | +0.79 ± 0.33 | -1.10 ± 0.43 | +0.70 ± 0.23 |
+
+What the numbers show:
+
+- **From a cold start the network beats the causal WPE**, by 0.79 ± 0.33 dB in the full band, in 18 of 20 rooms and
+  203 of 300 items. The gap is similar on the MIT places. The network makes 9 items worse than the input, the online WPE 63.
+  In STOI the lead is small (0.928 against 0.914).
+- **Once the filter has adapted, the order is reversed.** After 10 s of speech the online WPE is 1.10 ± 0.43 dB
+  ahead, in 17 of 20 rooms, and also in STOI (0.935 against 0.928). It is then only 0.31 ± 0.10 dB behind the WPE that
+  sees everything. The network gains 0.1 dB from the same 10 s: it does not learn the room while it runs.
+- So the network's use is the start of a recording. How many seconds the filter needs to overtake it was not measured,
+  only 0 and 10 s.
+- **The smoother power estimate is no clear improvement for the offline WPE.** Against the setting of 2.1 it changes the
+  gain by +0.18 ± 0.30 dB on the simulated test rooms and by -0.22 ± 0.15 dB on MIT. It helps where the input is
+  reverberant (+0.5 dB below 10 dB input SI-SDR on the simulated rooms) and hurts where it is nearly dry (-1.4 dB
+  above 15 dB). The comparisons in 2.2 to 2.4 stand with either setting.
+
+Limits of these numbers:
+
+- After 10 s only the simulated rooms were scored, and the online WPE was not run on AIR.
+- Speaker and microphone do not move during the 10 s. In a real room they do, and the filter has to adapt again.
+- The network was trained on 3 s items. Training on longer ones might teach it to use the past.
+- The online WPE got its own setting for each case. A device would need one setting for both, or a switch.

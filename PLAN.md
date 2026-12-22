@@ -42,7 +42,7 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Trained twice (20 x 2000 items): on the laptop CPU (70 min), then after the direct-sound fix (5.4)
         on a T4 (14 min).
   - [x] Test rooms: +2.06 dB SI-SDR, 0.45 +- 0.33 dB below WPE, 9 of 300 items worse than the input.
-  - [ ] Not done: seed variance, a longer run, online WPE as the causal baseline.
+  - [ ] Not done: seed variance, a longer run.
 - [x] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
       noise tail with the same RT60 gives the high band, joined at the valid bandwidth. This is a modelling
       choice, name it as one.
@@ -63,6 +63,12 @@ carries information up to 8 kHz. Two steps, in this order:
         on MIT and more on AIR (solver band +1.52 / +0.98 dB, full band +2.24 / +1.14 dB on AIR / MIT). The 2.3 lead above the
         crossover does not survive. The model fails on nearly dry inputs, which MIT has many of.
   - [ ] Not done: ViSQOL (needed for the milestone 2 acceptance), training on clearer rooms or real RIRs.
+
+- [x] 2.5 **The causal opponent.** Online WPE (recursive least squares) with the network's latency, settings chosen on
+      the validation rooms, scored from a cold start and after 10 s of speech in the same room.
+  - [x] Cold start: network 0.79 +- 0.33 dB ahead (full band, simulated), 0.70 +- 0.23 dB on MIT.
+  - [x] After 10 s: online WPE 1.10 +- 0.43 dB ahead (simulated rooms).
+  - [ ] Not done: measured rooms after 10 s, AIR, the time after which the order changes.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.

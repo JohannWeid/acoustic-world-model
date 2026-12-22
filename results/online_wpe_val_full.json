@@ -1,0 +1,94 @@
+{
+ "args": {
+  "rirs": "data\\rirs.npz",
+  "speech": "data\\LibriSpeech\\dev-clean",
+  "n_items": 200,
+  "context": 0.0,
+  "full_band": true,
+  "taps": [
+   20
+  ],
+  "delay": [
+   6
+  ],
+  "alpha": [
+   0.9999
+  ],
+  "power_frames": [
+   3,
+   5
+  ],
+  "regularisation": [
+   30.0,
+   100.0
+  ],
+  "offline_psd_context": [
+   0,
+   1,
+   2,
+   5
+  ],
+  "jobs": 4,
+  "out": "results\\online_wpe_val_full.json"
+ },
+ "offline_wpe": [
+  {
+   "psd_context": 0,
+   "gain": 2.8365652204184535,
+   "half": 0.2697260754643221
+  },
+  {
+   "psd_context": 1,
+   "gain": 3.2614943582879845,
+   "half": 0.3778220494836446
+  },
+  {
+   "psd_context": 2,
+   "gain": 3.2555120893199976,
+   "half": 0.39781659060832664
+  },
+  {
+   "psd_context": 5,
+   "gain": 2.968425778027236,
+   "half": 0.46793354666400977
+  }
+ ],
+ "settings": [
+  {
+   "taps": 20,
+   "delay": 6,
+   "alpha": 0.9999,
+   "power_frames": 3,
+   "regularisation": 30.0,
+   "gain": 1.369524846086231,
+   "half": 0.5914014194648114
+  },
+  {
+   "taps": 20,
+   "delay": 6,
+   "alpha": 0.9999,
+   "power_frames": 3,
+   "regularisation": 100.0,
+   "gain": 1.6816996448888197,
+   "half": 0.36062461548716823
+  },
+  {
+   "taps": 20,
+   "delay": 6,
+   "alpha": 0.9999,
+   "power_frames": 5,
+   "regularisation": 30.0,
+   "gain": 1.1360435812139886,
+   "half": 0.6798939032223572
+  },
+  {
+   "taps": 20,
+   "delay": 6,
+   "alpha": 0.9999,
+   "power_frames": 5,
+   "regularisation": 100.0,
+   "gain": 1.5469338257197236,
+   "half": 0.4273817911003377
+  }
+ ]
+}

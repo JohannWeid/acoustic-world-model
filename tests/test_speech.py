@@ -24,6 +24,34 @@ def test_items_have_crop_length_and_float32():
     assert np.isclose(np.sqrt(np.mean(x.astype(float) ** 2)), ds.level, rtol=1e-4)
 
 
+def test_context_is_the_speech_before_the_crop():
+    # Without reverberation the last samples are the item itself, and the context is the end of what the
+    # speaker said before: the start of the utterance and then the utterance before it in the list.
+    h = np.zeros(FS // 2)
+    h[40] = 1.0
+    speech = noise_speech()
+    ds = ReverbSpeechDataset(speech, rir_set(h), n_items=4, crop_s=3.0, f_hi=None)
+    for i in range(4):
+        x, y = ds[i]
+        longer, target, n = ds.with_context(i, 6.0)
+        assert n == 6 * FS and len(longer) == n + ds.crop
+        assert np.allclose(longer[n:], x, atol=1e-6) and np.allclose(target, y, atol=1e-6)
+        d = ds.draw(i)
+        k = d["utterance"]
+        said = np.concatenate([speech[(k - 2) % 3], speech[(k - 1) % 3], speech[k]])
+        s = 2 * len(speech[0]) + ds.crop_start(d, len(speech[k]))
+        assert si_sdr(longer[:n].astype(float), said[s - n : s]) > 60
+
+
+def test_context_only_adds_the_tail_of_earlier_speech_to_the_crop():
+    ds = ReverbSpeechDataset(noise_speech(), rir_set(decaying_rir(0.5)), n_items=4, crop_s=3.0)
+    for i in range(4):
+        x, _ = ds[i]
+        longer, _, n = ds.with_context(i, 6.0)
+        # 60 dB of decay after 0.5 s: from 1 s on, only the common gain may differ
+        assert si_sdr(longer[n + FS :].astype(float), x[FS:].astype(float)) > 40
+
+
 def test_delay_only_rir_returns_the_band_limited_clean_crop():
     h = np.zeros(FS // 2)
     h[40] = 1.0  # pure travel time, removed by the alignment

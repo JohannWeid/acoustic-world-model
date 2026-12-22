@@ -1,7 +1,9 @@
 """Classical dereverberation baselines for milestone 2.
 
 - `wpe`: weighted prediction error (Nakatani et al. 2010), single channel, the `nara_wpe`
-  implementation (Drude et al. 2018). Blind: it needs no room parameters.
+  implementation (Drude et al. 2018). Blind: it needs no room parameters. It sees the whole signal.
+- `online_wpe`: the same filter estimated recursively (RLS), frame by frame from the past only. This is
+  the classical opponent with the same latency as the causal mask model: one STFT window, 32 ms.
 - `late_reverb_subtraction`: spectral subtraction of the late reverberation (Lebart et al. 2001).
   It models the late part as an exponentially decaying copy of the past power spectrum and needs
   the RT60. Here it gets the true RT60 of the simulated room (an oracle), which flatters it.
@@ -14,6 +16,7 @@ on the validation rooms (docs/2-dereverberation.md).
 from __future__ import annotations
 
 import numpy as np
+from scipy.linalg.blas import zhemv, zher
 from scipy.signal import istft, stft
 
 
@@ -28,18 +31,91 @@ def wpe(
     taps: int = 40,
     delay: int = 6,
     iterations: int = 3,
+    psd_context: int = 0,
 ) -> np.ndarray:
     """Single-channel WPE. `delay` frames are kept (early part), `taps` frames after them are
-    predicted from the past and subtracted. Defaults: chosen on the validation rooms."""
+    predicted from the past and subtracted. Taps and delay: chosen on the validation rooms. The power that
+    weights the frames is averaged over `psd_context` frames on either side. 0 is the library's default and
+    was used up to step 2.4; 1 is 0.45 dB better on the validation rooms, but not clearly on the test rooms
+    and worse on nearly dry recordings (step 2.5)."""
     from nara_wpe.utils import istft as wpe_istft
     from nara_wpe.utils import stft as wpe_stft
     from nara_wpe.wpe import wpe as nara_wpe
 
     x = np.asarray(x, dtype=np.float64)
     Y = wpe_stft(x, size=n_fft, shift=hop)  # (frames, bins)
-    Z = nara_wpe(Y.T[:, None, :], taps=taps, delay=delay, iterations=iterations)  # (bins, 1, frames)
+    Z = nara_wpe(Y.T[:, None, :], taps=taps, delay=delay, iterations=iterations, psd_context=psd_context)
     z = wpe_istft(Z[:, 0, :].T, size=n_fft, shift=hop)
     return _fit_length(z, len(x))
+
+
+def rls_filter(
+    Y: np.ndarray, power: np.ndarray, taps: int, delay: int, alpha: float, regularisation: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Recursive least squares behind `online_wpe`, one channel. Y and power: (frames, bins).
+
+    Per bin, the filter g after frame T minimises
+        sum_t alpha^(T-t) |Y[t] - g^H w[t]|^2 / power[t] + regularisation * alpha^(T+1) * |g|^2
+    with w[t] = (Y[t - delay], ..., Y[t - delay - taps + 1]). Returns the prediction errors
+    Y[t] - g[t-1]^H w[t], each with the filter from the frames before t, and the last filter (bins, taps).
+
+    Same recursion as `nara_wpe.wpe.online_wpe_step`, which starts one frame further back for the same
+    `delay`. The inverse covariance is kept without its factor alpha^-(t+1), so forgetting costs nothing."""
+    frames, bins = Y.shape
+    newest_first = np.vstack([np.zeros((taps + delay - 1, bins)), Y])[::-1]
+    forget = alpha ** np.arange(1.0, frames + 1)
+    Z, G = np.empty_like(Y), np.zeros((bins, taps), dtype=complex)
+    for f in range(bins):
+        y, g = np.ascontiguousarray(newest_first[:, f]), G[f]
+        weight = (forget * np.maximum(power[:, f], 1e-20)).tolist()
+        P = np.asfortranarray(np.eye(taps, dtype=complex) / regularisation)  # zhemv and zher use the upper half
+        for t in range(frames):
+            now = frames - 1 - t
+            w = y[now + delay : now + delay + taps]
+            z = y[now] - np.vdot(g, w)
+            Pw = zhemv(1.0, P, w)
+            denominator = weight[t] + np.vdot(w, Pw).real
+            P = zher(-1.0 / denominator, Pw, a=P, overwrite_a=1)
+            g += Pw * (z.conjugate() / denominator)
+            Z[t, f] = z
+    return Z, G
+
+
+def causal_power(Y: np.ndarray, frames: int) -> np.ndarray:
+    """Mean |Y|^2 over the last `frames` frames including the current one. Y: (frames, bins)."""
+    power = np.abs(Y) ** 2
+    total, n = power.copy(), np.ones(len(Y))
+    for k in range(1, frames):
+        total[k:] += power[:-k]
+        n[k:] += 1
+    return total / n[:, None]
+
+
+def online_wpe(
+    x: np.ndarray,
+    n_fft: int = 512,
+    hop: int = 128,
+    taps: int = 20,
+    delay: int = 6,
+    alpha: float = 0.9999,
+    power_frames: int = 3,
+    regularisation: float = 100.0,
+) -> np.ndarray:
+    """Causal single-channel WPE: each frame is dereverberated with the filter estimated from the frames
+    before it, then the filter is updated (recursive least squares).
+
+    `alpha` is the forgetting factor per frame, `power_frames` the number of frames, up to the current
+    one, whose mean power weights the update, `regularisation` keeps the filter small until there is
+    enough data (the library uses 1, which costs 1.4 dB here). `delay` counts as in `wpe`. Defaults: chosen on
+    the validation rooms for 3 s items without any speech before them (scripts/tune_online_wpe.py); after
+    10 s of speech, 40 taps with 5 power frames and a regularisation of 30 are better."""
+    from nara_wpe.utils import istft as wpe_istft
+    from nara_wpe.utils import stft as wpe_stft
+
+    x = np.asarray(x, dtype=np.float64)
+    Y = wpe_stft(x, size=n_fft, shift=hop)  # (frames, bins)
+    Z, _ = rls_filter(Y, causal_power(Y, power_frames), taps, delay, alpha, regularisation)
+    return _fit_length(wpe_istft(Z, size=n_fft, shift=hop), len(x))
 
 
 def late_reverb_subtraction(
