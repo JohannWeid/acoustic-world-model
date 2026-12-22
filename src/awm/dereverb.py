@@ -9,7 +9,7 @@
 Both should remove only what comes later than the `early_ms` kept in the target (`audio.early_target`).
 For WPE that is the `delay` in frames: with 128-sample hops at 16 kHz, delay 6 = 48 ms. The library's
 default of 3 frames (24 ms) also removes reflections the target keeps, which costs about 1.3 dB SI-SDR
-on the validation rooms (see README).
+on the validation rooms (docs/2-dereverberation.md).
 """
 from __future__ import annotations
 

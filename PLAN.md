@@ -1,6 +1,6 @@
 # Plan
 
-Status marks: [x] done, [ ] open. Every milestone ends with a README section that reports what was
+Status marks: [x] done, [ ] open. Every milestone ends with a report in `docs/` that says what was
 measured, including failures. Order when time is short: 1, 2, 3, 5, 4.
 
 ## Hardware and where things run
@@ -112,7 +112,7 @@ simulated rooms and on measured rooms, with the model's failure cases listed.
 Acceptance: a plot of error against rollout length, the speed-up (measured, with hardware named), and
 the cases where the surrogate drifts.
 Met: `results/rollout_3_3.svg` and `results/speed_error_3_3.svg`; the speed-up is a slow-down (3.5 to
-50 times on the laptop CPU), reported as such; drift cases in 3.2 and 3.3 of the README.
+50 times on the laptop CPU), reported as such; drift cases in 3.2 and 3.3 of `docs/3-surrogate.md`.
 
 ## Milestone 4: RL on the surrogate
 
@@ -137,7 +137,7 @@ Met: `results/rollout_3_3.svg` and `results/speed_error_3_3.svg`; the speed-up i
 Acceptance: the policy's result on the true solver next to random/grid search, and the gap between
 surrogate and solver.
 Met: `results/placement_4.json` and `results/placement_4.svg`. RL matches the corner rule and does not
-beat it; the surrogate is not cheaper than the solver here, which the README states.
+beat it; the surrogate is not cheaper than the solver here, which the report states.
 
 ## Milestone 5: fast kernels (for the simulation position)
 
@@ -154,7 +154,7 @@ beat it; the surrogate is not cheaper than the solver here, which the README sta
   - [ ] Result of the correctness tests on the GPU (not recorded in the first run).
 - [x] 5.3 Benchmark on a named GPU: time per step against grid size, effective memory bandwidth against the
       GPU's peak, and the speed-up over numpy and over a PyTorch implementation.
-  - [x] CPU half on the laptop: 29 to 590 times faster than numpy; beyond the 12 MB L3 cache bound by the
+  - [x] CPU half on the laptop: 17 to 590 times faster than numpy; beyond the 12 MB L3 cache bound by the
         single memory channel (14 GB/s, triad 16 GB/s, spec 25.6 GB/s).
   - [x] GPU half on a Tesla T4: 243 to 251 GB/s on large grids (spec 320 GB/s), 10 to 11 times faster than
         PyTorch on the same GPU, 480 to 740 times faster than numpy on Colab's CPU (1024 to 4096).
@@ -170,4 +170,6 @@ Acceptance: a bandwidth-against-grid-size plot and a correctness test that runs 
 
 ## Milestone 6: write-up
 
-- [ ] README with the results of all milestones, the limits, and what did not work. Link it from the CV.
+- [x] README with the results of all milestones, the limits, and what did not work; the full reports, one per
+      milestone, are in `docs/`.
+- [ ] Link it from the CV.

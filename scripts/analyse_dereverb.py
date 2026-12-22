@@ -1,4 +1,5 @@
-"""Breakdowns of an `eval_dereverb.py` result file, behind the "what the numbers show" lists in the README.
+"""Breakdowns of an `eval_dereverb.py` result file, behind the "what the numbers show" lists in
+docs/2-dereverberation.md.
 
 Prints, per method: gains over the unprocessed input (room means and 95 % intervals over rooms), also
 below and above the solver band when the file has them; SI-SDR by RT60 range; the items that end up
