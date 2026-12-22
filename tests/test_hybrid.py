@@ -99,3 +99,20 @@ def test_full_band_dataset_carries_energy_above_the_solver_band(tmp_path):
     full_band = ReverbSpeechDataset(utts, hybrid_rirs(solver), n_items=1, f_hi=None)
     assert share_above(band_limited) < 1e-4
     assert share_above(full_band) > 0.3
+
+
+def test_direct_impulse_goes_where_the_direct_sound_is():
+    """With the direct sound given (from the geometry), the high-band impulse sits there even if a later
+    reflection is louder; `hybrid_rirs` takes it from `RirSet.direct` and keeps it."""
+    reflection = np.zeros(FS)
+    reflection[200] = 16.0  # 10 ms after the direct sound at 40, twice as loud once band-limited
+    low = decaying_rir(0.6, direct=8.0) + band_limit(reflection, FS, F_HI)
+    assert direct_index(low) == 200
+    for direct, expected in ((40, 40), (None, 200)):
+        hy = hybrid_rir(low, 0.6, FS, F_HI, np.random.default_rng(0), direct=direct)
+        assert np.argmax(np.abs(high_pass(hy, 1.5 * F_HI)[:400])) == expected
+    rirs = rir_set(low)
+    rirs = type(rirs)(rirs=rirs.rirs, rt60=rirs.rt60, room=rirs.room, fs=FS, direct=np.array([40]))
+    out = hybrid_rirs(rirs)
+    assert np.array_equal(out.direct, [40])
+    assert np.argmax(np.abs(high_pass(out.rirs[0].astype(float), 1.5 * F_HI)[:400])) == 40

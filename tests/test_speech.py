@@ -119,12 +119,32 @@ def test_load_rirs_keeps_rooms_apart(tmp_path):
     meta = np.zeros((n_rooms, 4))
     meta[:, 2] = np.linspace(0.2, 1.0, n_rooms)
     split = np.array(["train"] * 8 + ["val", "test"], dtype="<U5")
-    np.savez(tmp_path / "r.npz", rirs=rirs, meta=meta, split=split, fs=FS)
+    arrival = np.full((n_rooms, n_mics), 10.5 / FS)
+    np.savez(tmp_path / "r.npz", rirs=rirs, meta=meta, split=split, fs=FS, arrival=arrival)
     train, test = load_rirs(tmp_path / "r.npz", "train"), load_rirs(tmp_path / "r.npz", "test")
     assert train.rirs.shape == (8 * n_mics, n) and test.rirs.shape == (n_mics, n)
     assert not set(train.room) & set(test.room)
     assert np.array_equal(test.rirs[1], rirs[9, 1])
     assert np.allclose(test.rt60, 1.0)
+    assert np.all(test.direct == 15)  # rising values: the last of the 6 samples searched from sample 10
+    np.savez(tmp_path / "old.npz", rirs=rirs, meta=meta, split=split, fs=FS)
+    with pytest.raises(ValueError, match="arrival"):
+        load_rirs(tmp_path / "old.npz", "test")
+
+
+def test_dataset_aligns_on_the_stored_direct_sound():
+    """The target keeps what follows the direct sound in `RirSet.direct`, not the largest peak."""
+    h = np.zeros(FS // 2)
+    h[40], h[40 + int(0.03 * FS)] = 0.5, 1.0  # a louder reflection 30 ms after the direct sound
+    rirs = RirSet(rirs=h[None], rt60=np.full(1, 0.5), room=np.zeros(1, int), fs=FS, direct=np.array([40]))
+    ds = ReverbSpeechDataset(noise_speech(), rirs, n_items=2, early_ms=50)
+    x, y = ds[0]
+    d = ds.draw(0)
+    clean = ds.clean(d["utterance"])
+    s = ds.crop_start(d, len(clean))
+    assert np.allclose(x, y, atol=1e-6)  # the reflection is inside the 50 ms kept in the target
+    assert si_sdr(y.astype(float), early_target(clean, h, FS, 50, start=40)[s : s + ds.crop]) > 60
+    assert si_sdr(y.astype(float), early_target(clean, h, FS, 50)[s : s + ds.crop]) < 10
 
 
 def test_simulated_rir_end_to_end():

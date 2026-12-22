@@ -24,13 +24,14 @@ def band_rt60(h: np.ndarray, fs: int, lo: float = 300.0, hi: float = 900.0) -> f
     return schroeder_rt60(sosfiltfilt(sos, np.asarray(h, dtype=np.float64)), fs)
 
 
-def clarity(h: np.ndarray, fs: int, early_ms: float = 50.0) -> float:
-    """C50 in dB: energy in the first `early_ms` from the direct sound (largest peak in the first
-    quarter, as in `audio.align_rir`) against the energy after it. It is the ratio that decides how
-    far the reverberant input is from the 50 ms dereverberation target."""
+def clarity(h: np.ndarray, fs: int, early_ms: float = 50.0, start: int | None = None) -> float:
+    """C50 in dB: energy in the first `early_ms` from the direct sound (index `start`; default the largest
+    peak in the first quarter, see `audio.direct_index`) against the energy after it. It is the ratio that
+    decides how far the reverberant input is from the 50 ms dereverberation target."""
+    from .audio import direct_index
+
     h = np.asarray(h, dtype=np.float64)
-    head = max(1, len(h) // 4)
-    h = h[int(np.argmax(np.abs(h[:head]))):]
+    h = h[direct_index(h) if start is None else start :]
     k = int(round(early_ms * 1e-3 * fs))
     return float(10 * np.log10(np.sum(h[:k] ** 2) / (np.sum(h[k:] ** 2) + 1e-30)))
 

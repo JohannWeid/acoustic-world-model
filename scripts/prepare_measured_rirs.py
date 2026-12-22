@@ -37,8 +37,10 @@ def main():
     sim_rt60 = np.array([band_rt60(h, fs) for h in sim.rirs])
     f_solver = Room(fs=fs).valid_bandwidth
 
-    def c50(rirset):
-        return np.array([clarity(band_limit(h.astype(np.float64), fs, f_solver), fs) for h in rirset.rirs])
+    def c50(rirset):  # simulated: direct sound from the geometry; measured: largest early peak
+        return np.array([clarity(band_limit(h.astype(np.float64), fs, f_solver), fs,
+                                 start=None if rirset.direct is None else rirset.direct[i])
+                         for i, h in enumerate(rirset.rirs)])
 
     def c50_line(name, c, rt):
         bins = [(0.0, 0.4), (0.4, 0.7), (0.7, 1.01)]

@@ -134,7 +134,9 @@ def main():
     if args.log:
         args.log.parent.mkdir(parents=True, exist_ok=True)
         env = {"python": platform.python_version(), "cpu": platform.processor(), "device": args.device,
-               "torch": version("torch"), "threads": torch.get_num_threads()}
+               "torch": version("torch"), "threads": torch.get_num_threads(), "workers": args.workers}
+        if args.device.startswith("cuda"):
+            env["gpu"] = torch.cuda.get_device_name()
         meta = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
         args.log.write_text(json.dumps({
             "args": meta, "env": env, "parameters": n_parameters(model),

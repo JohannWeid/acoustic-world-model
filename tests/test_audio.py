@@ -1,6 +1,6 @@
 import numpy as np
 
-from awm.audio import align_rir, band_limit, early_target, reverberate, si_sdr
+from awm.audio import align_rir, band_limit, direct_index, early_target, reverberate, si_sdr
 
 
 def test_delta_rir_leaves_signal_unchanged():
@@ -45,3 +45,18 @@ def test_band_limit_removes_high_frequencies():
     y = band_limit(x, fs, 1000)
     spec = np.abs(np.fft.rfft(y))
     assert spec[4000] < 0.01 * spec[300]
+
+
+def test_arrival_time_finds_the_direct_sound_behind_a_louder_reflection():
+    """In the 2D rooms, reflections that arrive together can exceed the direct sound. With the arrival
+    time from the geometry the direct sound is found; the largest-peak rule takes the reflection."""
+    fs = 16000
+    h = np.zeros(4000)
+    h[102] = 0.5  # direct sound, peaking 2 samples after the geometric arrival at 100
+    h[400] = 1.0  # louder reflection 18.6 ms later
+    assert direct_index(h) == 400
+    assert direct_index(h, arrival=100) == 102
+    a = align_rir(h, 102)
+    assert a[0] == 0.5 and np.isclose(a[400 - 102], 1.0)
+    x = np.random.default_rng(3).standard_normal(4000)
+    assert np.allclose(early_target(x, h, fs, early_ms=50, start=102), 0.5 * x + np.r_[np.zeros(298), x[:-298]])

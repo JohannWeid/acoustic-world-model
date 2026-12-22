@@ -11,7 +11,8 @@ The script also reads two evaluations with those RIRs if they exist (5 min each)
 
 Both files hold the same 20 test rooms with 4 microphones each. The walls, sources and microphones sit on
 cells of the coarse grid in both, so below the 16 kHz solver's valid bandwidth (1131 Hz) any difference is
-the numerical error of the coarser grid. Three parts:
+the numerical error of the coarser grid. Every RIR is aligned on its direct sound, found from the
+geometry (`RirSet.direct`). Three parts:
 
 1. the 16 kHz solver against the 48 kHz solver, by frequency band, with decay times and C50;
 2. the synthetic band of the hybrid RIRs of step 2.3 (awm.hybrid) between 1131 and 3394 Hz against the
@@ -63,7 +64,7 @@ def compare_low_band(coarse, fine) -> dict:
     The 16 kHz RIRs were low-passed at 1131 Hz when they were made; the 48 kHz ones get the same filter."""
     fs, out = coarse.fs, {"by_band": []}
     reference = band_limit(fine.rirs.astype(float), fs, coarse.f_solver)
-    starts = [direct_index(h) for h in fine.rirs]
+    starts = fine.direct
     for lo, hi in BANDS:
         a, b = bandpass(coarse.rirs, fs, lo, hi), bandpass(reference, fs, lo, hi)
         n50 = int(0.05 * fs)
@@ -73,13 +74,12 @@ def compare_low_band(coarse, fine) -> dict:
         out["by_band"].append({"band": [lo, hi], "error_first_50_ms": spread(early), "error": spread(full),
                                "level_db": spread(level)})
     rt = {name: np.array([band_rt60(h, fs) for h in r.rirs]) for name, r in [("16k", coarse), ("48k", fine)]}
-    offset_ms = np.array([(direct_index(x) - direct_index(y)) / fs * 1e3 for x, y in zip(coarse.rirs, fine.rirs)])
-    out["direct_sound_moved_over_1_ms"] = int(np.sum(np.abs(offset_ms) > 1.0))
+    out["direct_sound_offset_48k_minus_16k_samples"] = spread(fine.direct - coarse.direct)
     out["rt60_300_900_relative_to_target"] = {k: spread(v / coarse.rt60) for k, v in rt.items()}
     out["rt60_1500_3000_relative_to_target_48k"] = spread([band_rt60(h, fs, 1500, 3000) / t
                                                           for h, t in zip(fine.rirs, fine.rt60)])
-    low = [(clarity(bandpass(x, fs, 100, 1100), fs), clarity(bandpass(y, fs, 100, 1100), fs))
-           for x, y in zip(coarse.rirs, reference)]
+    low = [(clarity(bandpass(x, fs, 100, 1100), fs, start=i), clarity(bandpass(y, fs, 100, 1100), fs, start=j))
+           for x, y, i, j in zip(coarse.rirs, reference, coarse.direct, fine.direct)]
     out["c50_100_1100_difference_db"] = spread([a - b for a, b in low])
     return out
 
@@ -93,15 +93,15 @@ def compare_hybrid_band(coarse, fine) -> dict:
     fs, high, low = coarse.fs, (1200.0, 3300.0), (500.0, 900.0)
     w, k20, k50, k220 = (int(s * fs) for s in (0.0025, 0.02, 0.05, 0.22))
 
-    def levels(h):
-        d, hb, lb = direct_index(h), bandpass(h, fs, *high), bandpass(h, fs, *low)
+    def levels(h, d):
+        hb, lb = bandpass(h, fs, *high), bandpass(h, fs, *low)
         e = {"direct": hb[max(0, d - w) : d + w + 1], "early": hb[d + w + 1 : d + k50], "late": hb[d + k20 : d + k220]}
         ref = np.sum(lb[d + k20 : d + k220] ** 2)
         out = {k: 10 * np.log10(np.sum(v**2) / ref) for k, v in e.items()}
         out["c50"] = 10 * np.log10(np.sum(hb[max(0, d - w) : d + k50] ** 2) / np.sum(hb[d + k50 :] ** 2))
         return out
 
-    pairs = [(levels(x), levels(y)) for x, y in zip(hybrid_rirs(coarse).rirs, fine.rirs)]
+    pairs = [(levels(x, i), levels(y, j)) for x, y, i, j in zip(hybrid_rirs(coarse).rirs, fine.rirs, coarse.direct, fine.direct)]
     out = {f"{k}_hybrid_minus_solver_db": spread([a[k] - b[k] for a, b in pairs]) for k in pairs[0][0]}
     density = [np.log(hi / lo) / (hi - lo) for lo, hi in (low, high)]  # mean of 1/f over each band
     out["flat_minus_2d_db"] = float(10 * np.log10(density[0] / density[1]))
@@ -115,34 +115,21 @@ def room_specs(d) -> list:
     return [sample_room_spec(rng, n_mics=d["rirs"].shape[1], fs=int(d["fs"])) for _ in range(len(d["split"]))]
 
 
-def direct_sound(base: Path, coarse, fine) -> dict:
-    """How often the largest peak in the first quarter of the RIR (`audio.align_rir`), which the evaluation
-    takes for the direct sound, lies within 1 ms of the arrival time that the geometry gives."""
-    specs = room_specs(np.load(base))
-
-    def arrivals(rirs):
-        rooms = [refine(specs[i], 1) for i in dict.fromkeys(rirs.room)]
-        return [np.hypot(m[0] - s.source[0], m[1] - s.source[1]) / s.room.c for s in rooms for m in s.mics]
-
-    arrival = arrivals(coarse)
-    out, right = {"n": len(arrival)}, np.ones(len(arrival), bool)
-    for name, r in [("16k", coarse), ("48k", fine)]:
-        late = np.array([direct_index(h) / r.fs - t for h, t in zip(r.rirs, arrival)]) * 1e3
-        right &= np.abs(late) <= 1.0
-        out[name] = {"within_1_ms": int(np.sum(np.abs(late) <= 1.0)), "later_ms": [round(float(x), 1) for x in late if x > 1.0],
-                     "earlier_ms": [round(float(x), 1) for x in late if x < -1.0]}
-    for split in ("train", "val"):
-        r = load_rirs(base, split)
-        late = np.array([direct_index(h) / r.fs - t for h, t in zip(r.rirs, arrivals(r))]) * 1e3
-        out[f"16k_{split}"] = {"n": len(late), "within_1_ms": int(np.sum(np.abs(late) <= 1.0))}
-    out["rirs_right_in_both"] = [int(k) for k in np.flatnonzero(right)]
+def direct_sound(base: Path, fine) -> dict:
+    """The direct sound found from the geometry (`RirSet.direct`) against the rule used before: the largest
+    peak in the first quarter of the RIR. Counts the RIRs where that peak is more than 1 ms later."""
+    out = {}
+    sets = [(f"16k_{s}", load_rirs(base, s)) for s in ("train", "val", "test")] + [("48k_test", fine)]
+    for name, r in sets:
+        late = np.array([direct_index(h) - d for h, d in zip(r.rirs, r.direct)]) / r.fs * 1e3
+        out[name] = {"n": len(late), "peak_later_than_1_ms": int(np.sum(late > 1.0)), "peak_earlier_than_1_ms": int(np.sum(late < -1.0)),
+                     "later_ms": spread(late[late > 1.0]) if np.sum(late > 1.0) > 1 else None}
     return out
 
 
-def dereverb(files: dict, right: list) -> dict:
+def dereverb(files: dict) -> dict:
     """Gains per band from two eval_dereverb.py result files (same items, --band-edges 1131.37 3394.11), and
-    the learned model minus WPE, paired by item; means over rooms +- 1.96 standard errors. Once for all
-    items and once for the items whose RIR has its direct sound found correctly in both files."""
+    the learned model minus WPE, paired by item; means over rooms +- 1.96 standard errors."""
     out = {}
     for name, path in files.items():
         rows = json.loads(Path(path).read_text(encoding="utf-8"))["rows"]
@@ -151,29 +138,28 @@ def dereverb(files: dict, right: list) -> dict:
             by.setdefault(r["method"], {})[r["item"]] = r
         wpe, crn = (next(m for m in by if m.startswith(s)) for s in ("WPE", "CRN"))
         base = by["unprocessed"]
-        for subset, keep in [("all", lambda r: True), ("direct_sound_right", lambda r: r["rir"] in right)]:
-            items = [i for i, r in base.items() if keep(r)]
+        items = list(base)
 
-            def over_rooms(values):
-                rooms = {}
-                for i, v in zip(items, values):
-                    rooms.setdefault(base[i]["room"], []).append(v)
-                m = np.array([np.mean(v) for v in rooms.values()])
-                return [float(m.mean()), float(1.96 * m.std(ddof=1) / np.sqrt(len(m)))]
+        def over_rooms(values):
+            rooms = {}
+            for i, v in zip(items, values):
+                rooms.setdefault(base[i]["room"], []).append(v)
+            m = np.array([np.mean(v) for v in rooms.values()])
+            return [float(m.mean()), float(1.96 * m.std(ddof=1) / np.sqrt(len(m)))]
 
-            res = {"items": len(items), "rooms": len({base[i]["room"] for i in items})}
-            for key in ("si_sdr", "si_sdr_band_0", "si_sdr_band_1", "si_sdr_band_2", "stoi"):
-                res[key] = {"unprocessed": over_rooms([base[i][key] for i in items])}
-                for m in by:
-                    if m != "unprocessed":
-                        res[key][m + " gain"] = over_rooms([by[m][i][key] - base[i][key] for i in items])
-                res[key]["CRN minus WPE"] = over_rooms([by[crn][i][key] - by[wpe][i][key] for i in items])
-            out[f"{name}, {subset}"] = res
+        res = {"items": len(items), "rooms": len({base[i]["room"] for i in items})}
+        for key in ("si_sdr", "si_sdr_band_0", "si_sdr_band_1", "si_sdr_band_2", "stoi"):
+            res[key] = {"unprocessed": over_rooms([base[i][key] for i in items])}
+            for m in by:
+                if m != "unprocessed":
+                    res[key][m + " gain"] = over_rooms([by[m][i][key] - base[i][key] for i in items])
+            res[key]["CRN minus WPE"] = over_rooms([by[crn][i][key] - by[wpe][i][key] for i in items])
+        out[name] = res
     return out
 
 
 def timing(base: Path, n_rooms: int, duration: float) -> dict:
-    d = np.load(base)
+    d = dict(np.load(base))
     specs = room_specs(d)
     test = np.flatnonzero(d["split"] == "test")
     some = test[:n_rooms]
@@ -213,7 +199,7 @@ def main() -> None:
     assert np.array_equal(coarse.room, fine.room) and np.allclose(coarse.rt60, fine.rt60)
     res = {"n_rirs": len(coarse.rirs), "bandwidth": [coarse.f_solver, fine.f_solver],
            "low_band": compare_low_band(coarse, fine), "hybrid_band": compare_hybrid_band(coarse, fine),
-           "direct_sound": direct_sound(args.base, coarse, fine)}
+           "direct_sound": direct_sound(args.base, fine)}
     print("direct sound against the geometry:", res["direct_sound"])
     for r in res["low_band"]["by_band"]:
         print(f"{r['band'][0]:5d}-{r['band'][1]:<5d} Hz: error first 50 ms {r['error_first_50_ms']['median']:.3f}, "
@@ -226,7 +212,7 @@ def main() -> None:
                 for name, s in (v.items() if "mean" not in v else [("", v)]):
                     print(f"{part}: {k} {name}: {s['mean']:.3f} +- {s['std']:.3f} ({s['min']:.3f} to {s['max']:.3f})")
     if args.eval_16k.exists() and args.eval_48k.exists():
-        res["dereverb"] = dereverb({"16k": args.eval_16k, "48k": args.eval_48k}, res["direct_sound"]["rirs_right_in_both"])
+        res["dereverb"] = dereverb({"16k": args.eval_16k, "48k": args.eval_48k})
         for name, r in res["dereverb"].items():
             print(f"{name}: {r['items']} items, {r['rooms']} rooms")
             for key in ("si_sdr", "si_sdr_band_0", "si_sdr_band_1", "si_sdr_band_2", "stoi"):

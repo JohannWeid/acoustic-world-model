@@ -2,7 +2,7 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
 from awm.fdtd import Room, impulse_responses
-from awm.rooms import RoomSpec, refine, room_rirs, sample_room_spec
+from awm.rooms import RoomSpec, arrival_times, refine, room_rirs, sample_room_spec
 
 
 def test_samples_respect_margins_and_ranges():
@@ -58,3 +58,15 @@ def test_refined_grid_has_the_same_geometry_and_converges():
 
     assert error(150, 400) < 0.1  # also checks the level: the unit impulse is weaker on the finer grid
     assert error(150, 400) < 0.5 * error(800, 1100)
+
+
+def test_arrival_time_is_where_the_simulated_direct_sound_peaks():
+    """The low-passed 2D direct sound peaks 0 to 5 samples after the geometric arrival time (1.3 to 3.4
+    over all 800 simulated RIRs); `audio.direct_index` searches that window."""
+    spec = RoomSpec(Room(width=3.0, height=2.5, rt60=0.4), source=(0.8, 0.8), mics=((2.0, 1.2), (2.4, 1.9)))
+    h = room_rirs(spec, 0.05)
+    for t, x in zip(arrival_times(spec), h):
+        near = slice(int(t * 16000) - 16, int(t * 16000) + 17)  # +-1 ms; the first reflection is 3 ms later
+        peak = near.start + int(np.argmax(np.abs(x[near])))
+        assert 0 <= peak - t * 16000 <= 5
+    np.testing.assert_allclose(arrival_times(refine(spec, 3)), arrival_times(spec))

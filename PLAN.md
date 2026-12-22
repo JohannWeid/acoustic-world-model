@@ -160,8 +160,9 @@ beat it; the surrogate is not cheaper than the solver here, which the README sta
 - [x] 5.4 Use the fast solver for a 48 kHz run (valid bandwidth about 3.4 kHz), which removes part of the
       milestone 2 limit. State the cost: about 27 times more work than at 16 kHz.
   - [x] 20 test rooms, 0.86 s per room (numpy at 16 kHz: 1.98 s). WPE stays ahead of the model.
-  - [ ] Milestone 2 takes a later reflection for the direct sound in 26 % of the RIRs. Align by the geometric
-        arrival time, then retrain and re-evaluate 2.1 to 2.3.
+  - [x] Milestone 2 took a later reflection for the direct sound in 26 % of the RIRs. Now aligned by the
+        geometric arrival time; 2.1 and the WPE settings of 2.3 measured again.
+  - [ ] Retrain 2.2 and 2.3 (`notebooks/colab_train.ipynb`), then re-evaluate 2.2 to 2.4 and 5.4.
 
 Acceptance: a bandwidth-against-grid-size plot and a correctness test that runs in CI.
 

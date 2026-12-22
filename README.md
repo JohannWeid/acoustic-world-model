@@ -26,7 +26,9 @@ bandwidth of the laptop's single memory channel. On a Tesla T4 the CUDA kernel t
 version with shared-memory tiles is slower than the naive one.** The result of the correctness tests on the
 GPU is not recorded yet. With the C++ kernel the test rooms were simulated again at 48 kHz (5.4), valid up to
 3.4 kHz: **WPE stays ahead of the learned model. The comparison also showed a flaw in milestone 2: in 26 % of the
-RIRs a later reflection was taken for the direct sound; see 5.4.** ViSQOL is not done.
+simulated RIRs a later reflection was taken for the direct sound.** It is fixed and the baselines of 2.1 are
+measured again; the models of 2.2 and 2.3 are being retrained, so their numbers below still contain the
+flaw. ViSQOL is not done.
 See [PLAN.md](PLAN.md).
 This is a learning and research-practice project, not a competitor to measured-room pipelines.
 
@@ -82,7 +84,7 @@ The three parts share one object, the wave-equation solver:
   `scripts/eval_surrogate.py`, `scripts/rollout_surrogate.py` and `scripts/speed_error.py`: milestone 3.
   `scripts/placement_table.py`, `scripts/train_placement.py` and `scripts/eval_placement.py`: milestone 4.
   `scripts/check_kernels.py`, `scripts/bench_kernels.py` and `scripts/compare_bandwidth.py`: milestone 5.
-- `tests/`: 115 tests (2 need a GPU). Arrival-time difference matches the speed of sound, stability at the CFL limit,
+- `tests/`: 119 tests (2 need a GPU). Arrival-time difference matches the speed of sound, stability at the CFL limit,
   reciprocity, faster decay for shorter RT60, measured RT60 within 10 % of the target for 0.2, 0.5 and
   0.9 s; the dataset returns the band-limited clean signal for a pure-delay RIR and has no energy above
   the solver band; longer RT60 lowers the SI-SDR of the input; the STOI code equals `pystoi` when all
@@ -115,7 +117,7 @@ The three parts share one object, the wave-equation solver:
 pip install -e ".[dev]"
 pytest
 python scripts/rt60_demo.py
-python scripts/generate_rirs.py --n-rooms 200 --out data/rirs.npz
+python scripts/generate_rirs.py --n-rooms 200 --jobs 6 --out data/rirs.npz   # 3.5 min on the laptop
 ```
 
 Measured with `scripts/rt60_demo.py` in a 5 m x 4 m room:
@@ -136,8 +138,17 @@ numpy, i7-1355U laptop on battery with the balanced power plan). 200 rooms take 
   The solver's RIRs are low-passed to that band. Speech carries information up to 8 kHz, so
   results on this solver alone say little about real speech. Milestone 2 deals with this in two
   steps; the fast kernels (step 5.4) widen the band to 3.4 kHz for 27 times more work at 48 kHz.
-- **Direct sound.** Milestone 2 takes the largest peak early in a RIR as the direct sound. In 26 % of the
-  simulated RIRs that is a later reflection. This affects every number of milestone 2; see step 5.4.
+- **Correction (step 5.4): the direct sound.** Every RIR is cut at its direct sound, and the target keeps the
+  50 ms after it. Until step 5.4 the direct sound was taken to be the largest peak in the first quarter of
+  the RIR. Checked against the distance from source to microphone, that peak is a later reflection in 210 of
+  the 800 simulated RIRs (26 %): 168 of 640 for training, 21 of 80 for validation and 21 of 80 for testing,
+  2.4 to 52 ms late. In a 2D room with walls that reflect fully, reflections that arrive together can be
+  louder than the direct sound. For those RIRs the true direct sound was cut off. `generate_rirs.py` now
+  stores the arrival time from the geometry, and the direct sound is the largest value in the 5 samples
+  after it (`audio.direct_index`); the RIRs themselves are unchanged, bit for bit. Measured RIRs keep the
+  largest-peak rule, since their geometry is unknown. Step 2.1 and the WPE settings of 2.3 are measured
+  again. **The models of 2.2 and 2.3 were trained with the flaw, and every result of 2.2 to 2.4 and of the
+  dereverberation part of 5.4 still contains it** until they are retrained.
 - 2D instead of 3D, uniform damping instead of frequency-dependent wall absorption, rectangular
   rooms without obstacles for all RIRs of milestones 1 and 2.
 - **Correction (milestone 3.0).** Until then this README and the solver's docstring called the walls
@@ -163,38 +174,40 @@ python scripts/eval_dereverb.py --split test --n-items 300 --wpe-taps 40 --wpe-d
 ```
 
 Test rooms and speakers, 300 items. Means are over the 20 rooms (per-room means first); ± is a 95 %
-interval over rooms.
+interval over rooms. Measured again after the direct-sound fix (see Limits); before it, WPE gained
++2.47 ± 0.49 dB and the subtraction method +1.03 ± 0.21 dB, and none of the statements below changed.
 
 | Method | SI-SDR [dB] | SI-SDR gain [dB] | STOI, bands below 1.1 kHz | STOI, 15 bands | Items worse than input |
 |---|---|---|---|---|---|
-| Unprocessed | 6.45 ± 2.12 | 0 | 0.861 ± 0.041 | 0.876 | - |
-| WPE, 40 taps, delay 6 frames (48 ms) | 8.92 ± 1.77 | +2.47 ± 0.49 | 0.915 ± 0.024 | 0.924 | 26 / 300 |
-| Late-reverb subtraction, true RT60 | 7.48 ± 1.92 | +1.03 ± 0.21 | 0.881 ± 0.035 | 0.896 | 3 / 300 |
+| Unprocessed | 6.39 ± 2.14 | 0 | 0.861 ± 0.042 | 0.875 | - |
+| WPE, 40 taps, delay 6 frames (48 ms) | 8.90 ± 1.78 | +2.51 ± 0.51 | 0.916 ± 0.024 | 0.924 | 28 / 300 |
+| Late-reverb subtraction, true RT60 | 7.42 ± 1.94 | +1.03 ± 0.21 | 0.881 ± 0.036 | 0.896 | 3 / 300 |
 
 SI-SDR in dB by the RT60 of the room (121, 87 and 92 items):
 
 | Method | RT60 < 0.4 s | 0.4 to 0.7 s | 0.7 s and more |
 |---|---|---|---|
-| Unprocessed | 11.24 | 5.72 | 0.95 |
-| WPE | 13.04 | 7.80 | 4.67 |
-| Late-reverb subtraction | 11.80 | 6.81 | 2.50 |
+| Unprocessed | 11.34 | 5.45 | 0.88 |
+| WPE | 13.12 | 7.58 | 4.72 |
+| Late-reverb subtraction | 11.91 | 6.53 | 2.43 |
 
 What the numbers show:
 
 - WPE is blind, yet it beats the subtraction method that is given the true RT60, on both metrics and
-  in every RT60 range. Its gain grows with the reverberation: +1.8 dB below 0.4 s, +3.7 dB above 0.7 s.
+  in every RT60 range. Its gain grows with the reverberation: +1.8 dB below 0.4 s, +3.9 dB above 0.7 s.
 - **WPE's delay mattered more than the choice of method.** With the library default of 3 frames
   (24 ms), WPE also removes the reflections between 24 and 50 ms that the target keeps. On the
-  validation rooms this cost 1.3 dB (7.40 against 8.67 dB, both with 40 taps), and 29 of 200 items
-  ended up worse than the input instead of 1. I found this after a first test run with delay 3
-  (+0.60 ± 0.86 dB, 101 of 300 items worse; kept in `results/dereverb_2_1_test_delay3.json`). The
+  validation rooms this cost 1.4 dB (7.42 against 8.80 dB, both with 40 taps), and 33 of 200 items
+  ended up worse than the input instead of 2. I found this after a first test run with delay 3
+  (+0.62 ± 0.85 dB after the fix, 104 of 300 items worse; kept in `results/dereverb_2_1_test_delay3.json`). The
   delay was then chosen on the validation rooms, not on the test rooms. More taps helped on validation
   up to the largest value tried (40); larger values were not tried.
-- WPE failure cases: 26 items are worse than the input. 14 of them are in the three 0.2 s rooms,
-  where the input already scores 13.7 to 17.5 dB; there the loss is mostly below 2 dB, once 8.1 dB.
-  The other large losses (3 to 5 dB) are 4 items from one 0.69 s room and 2 from one 0.48 s room.
+- WPE failure cases: 28 items are worse than the input. 14 of them are in the three 0.2 s rooms,
+  where the input already scores about 15 dB (room means 14.8 to 15.3 dB); there the loss is below 2 dB
+  in 13 items, once 8.1 dB. The other large losses (3 to 6 dB) are 4 items from one 0.69 s room, 1 from a
+  0.48 s room and 1 from a 0.30 s room.
 - The subtraction method is safe (3 items worse, by at most 0.6 dB) but removes less.
-- Validation and test agree: WPE gained +2.79 ± 0.29 dB on the validation rooms, +2.47 ± 0.49 dB on
+- Validation and test agree: WPE gained +2.89 ± 0.29 dB on the validation rooms, +2.51 ± 0.51 dB on
   the test rooms.
 
 Limits of these numbers:
@@ -206,9 +219,15 @@ Limits of these numbers:
   speech band and compare filter leakage.
 - 20 test rooms and 4 test speakers. The intervals cover the variation between rooms, not between speakers.
 - ViSQOL is not computed yet (no Windows build; see PLAN.md).
-- Run time per 3 s item on the laptop: WPE 0.58 s, late-reverb subtraction 0.009 s.
+- Run time per 3 s item on the laptop: WPE 0.79 s, late-reverb subtraction 0.019 s, with four evaluations
+  running at the same time (alone, before the fix: 0.58 and 0.009 s).
 
 ## Milestone 2.2: a learned mask model against the baselines
+
+> **Not yet corrected.** The models in this section were trained, and its numbers measured, before the
+> direct-sound fix (see Limits). They are being trained again (`notebooks/colab_train.ipynb`); until then
+> the numbers stand as they were measured.
+
 
 **Model.** A causal convolutional recurrent network (`src/awm/models.py`, 1.05 M parameters). Input: the
 log power of a 512-point STFT (hop 128, 32 ms window) in the 49 bins up to 1.5 kHz. Three causal
@@ -311,12 +330,13 @@ the same zero-phase low-pass filter and its exact complement. What this leaves o
 The high band of every item is therefore simpler than real reverberation. That matters for the results
 below.
 
-Check on all 800 simulated RIRs (`scripts/check_hybrid.py`, `results/hybrid_check.json`):
+Check on all 800 simulated RIRs (`scripts/check_hybrid.py`, `results/hybrid_check.json`; measured again after
+the direct-sound fix):
 
 | Check | Result |
 |---|---|
 | Direct sound at the same sample as in the solver RIR | 800 of 800 |
-| Late level step across the crossover (1.5 to 2.5 kHz against 0.57 to 0.9 kHz, from 50 ms on) | mean +0.15 dB; 90 % of RIRs within -2.8 to +3.1 dB; extremes -7.8 and +7.9 dB |
+| Late level step across the crossover (1.5 to 2.5 kHz against 0.57 to 0.9 kHz, from 50 ms on) | mean +0.08 dB; 90 % of RIRs within -2.8 to +3.0 dB; extremes -7.8 and +6.3 dB |
 | Decay time 2 to 4 kHz (synthetic part) against the target RT60 | mean error +0.2 %, mean absolute 2.6 %, largest 15 % |
 | Decay time 300 to 900 Hz (solver part) against the target RT60, for comparison | mean error +1.1 %, mean absolute 4.5 %, largest 24 % |
 
@@ -326,8 +346,11 @@ checked where that spread comes from. The unit tests compare against a known ful
 **Setup.** As in 2.1 and 2.2 (same rooms, speakers, split, 300 test items and 50 ms target), except that
 the speech is not low-passed and every RIR is the hybrid one. The target is the full-band speech through
 the first 50 ms of the hybrid RIR. WPE's taps were chosen again on the validation rooms: 20, 40 and
-60 taps gave +2.44, +2.73 and +2.77 dB. I kept 40, because 60 adds 0.04 dB for 45 % more time
-(`results/dereverb_2_3_val.json`).
+60 taps gave +2.53, +2.84 and +2.87 dB (before the direct-sound fix: +2.44, +2.73 and +2.77 dB). I kept 40,
+because 60 adds 0.03 dB for 54 % more time (`results/dereverb_2_3_val.json`).
+
+> **Not yet corrected from here on.** The model below was trained, and the rest of this section measured,
+> before the direct-sound fix (see Limits). It is being trained again (`notebooks/colab_train.ipynb`).
 
 **Model.** The same causal CRN, now with a mask on all 257 STFT bins up to 8 kHz instead of 49. To stay
 near 1 M parameters, the encoder has five convolution layers of 16 to 32 channels, each after the first
@@ -421,6 +444,11 @@ Limits of these numbers, in addition to those of 2.1 and 2.2:
 
 ## Milestone 2.4: measured rooms
 
+> **Not yet corrected.** The models in this section were trained, and its numbers measured, before the
+> direct-sound fix (see Limits). They are being trained again (`notebooks/colab_train.ipynb`); until then
+> the numbers stand as they were measured.
+
+
 **Question.** How much of the gain measured on simulated rooms survives in real rooms? Nothing was
 retrained or tuned for this step. WPE keeps the settings chosen on the simulated validation rooms
 (40 taps, delay 6). The late-reverb subtraction gets the measured decay time. The learned models are
@@ -485,12 +513,13 @@ Standard STOI, full band: unprocessed 0.885 / 0.900 / 0.964 (simulated / AIR / M
 0.977, late-reverb subtraction 0.908 / 0.914 / 0.965, mask CRN 0.927 / 0.932 / 0.972.
 
 How far the input is from the target depends on C50, the energy in the first 50 ms after the direct
-sound against the energy after it. Median C50 below 1.1 kHz, by decay time (`prepare_measured_rirs.py`):
+sound against the energy after it. Median C50 below 1.1 kHz, by decay time (`prepare_measured_rirs.py`; the
+simulated column is measured again after the direct-sound fix):
 
 | Decay time | Simulated test rooms | AIR | MIT |
 |---|---|---|---|
-| 0.2 to 0.4 s | +9.9 dB | +11.8 dB | +14.7 dB |
-| 0.4 to 0.7 s | +6.3 dB | +4.3 dB | +10.8 dB |
+| 0.2 to 0.4 s | +10.3 dB | +11.8 dB | +14.7 dB |
+| 0.4 to 0.7 s | +6.2 dB | +4.3 dB | +10.8 dB |
 | 0.7 to 1.0 s | +1.3 dB | +2.8 dB | +8.0 dB |
 
 What the numbers show:
@@ -517,7 +546,7 @@ What the numbers show:
   100 of the 300 MIT items have an input above 15 dB, against 19 of 300 simulated ones. The largest
   losses come from an Irish pub, a bike path outdoors and an atrium, the same places where WPE loses most.
 - **The real rooms differ from the simulated ones in C50 more than in decay time.** At equal decay time,
-  the MIT places have a C50 4.5 to 6.7 dB higher than the simulated rooms. AIR is closer to them. That fits
+  the MIT places have a C50 4.4 to 6.7 dB higher than the simulated rooms. AIR is closer to them. That fits
   the model doing worst on MIT, but it does not explain everything: on items with an input below 10 dB,
   the model gains +1.1 dB (solver band) and +1.7 dB (full band) on MIT, against +2.4 and +2.5 dB on the
   simulated rooms. WPE gains +2.2 against +2.9 dB there. Above 15 dB input, WPE still gains 2.3 dB on
@@ -994,6 +1023,9 @@ cells with its halo into shared memory.
 
 ### 48 kHz: the solver up to 3.4 kHz (step 5.4)
 
+> **Not yet corrected.** This step was measured before the direct-sound fix (see Limits), which moves the
+> windows that start at the direct sound. It will be measured again with the retrained model.
+
 The 20 test rooms of milestone 2 again, with the solver at 48 kHz on a grid three times finer. Its valid
 bandwidth is then 3394 Hz instead of 1131. Walls, sources and microphones sit on the same points as on the
 16 kHz grid, so below 1.1 kHz every difference is the numerical error of the coarser grid. The RIRs are
@@ -1054,15 +1086,12 @@ the late part and 6.6 dB louder in the direct sound. A point impulse in 2D has a
   distinguishable from zero in either set). The missing reflections do not explain it, nor why the
   lead turns into a deficit on measured rooms (2.4).
 
-**A flaw in milestone 2, found on the way.** Training and evaluation take the largest peak in the first quarter of a
-RIR as the direct sound and cut everything before it. Checked against the distance from source to
-microphone, that peak is a later reflection in 21 of the 80 test RIRs (3 to 27 ms late), 21 of 80 for
-validation and 168 of 640 for training; at 48 kHz still in 10 of 80. In a 2D room with fully reflecting walls,
-reflections that arrive together can exceed the direct sound. For those RIRs the methods were given a room whose
-true direct sound had been removed. All methods saw the same data. On the 212 test items whose RIR is right in both
-sets, WPE is further ahead: the model is 0.63 ± 0.23 dB behind at 16 kHz and 0.68 ± 0.24 dB at 48 kHz. So the
-conclusion of milestone 2 holds, but its numbers contain this error and the models were trained with it. It is
-not corrected yet: that needs new training runs.
+**A flaw in milestone 2, found on the way.** Checked against the distance from source to microphone, the
+largest early peak, which milestone 2 took for the direct sound, is a later reflection in 21 of the 80 test RIRs
+at 16 kHz and in 10 of 80 at 48 kHz. All numbers of this step were measured with that rule. On the 212 test items
+whose RIR was right in both sets, WPE was further ahead than on all items: the model was 0.63 ± 0.23 dB behind at
+16 kHz and 0.68 ± 0.24 dB at 48 kHz (`results/bandwidth_5_4.json` of commit 98d6e3b). The fix is described under
+Limits; this step will be measured again with the retrained model.
 
 ## Roadmap
 
@@ -1083,7 +1112,7 @@ university cluster or a rented cloud GPU). The detailed plan with acceptance cri
 ```text
 src/awm/       solver, room sampler, audio helpers, metrics, speech dataset, baselines, surrogate, placement task, PPO
 kernels/       the solver in C++ (OpenMP) and CUDA, pybind11 modules, CMake
-notebooks/     Colab notebook for the GPU build, tests and benchmark
+notebooks/     Colab notebooks: GPU build, tests and benchmark; retraining the dereverberation models
 tests/         unit tests (run on every push by .github/workflows/tests.yml)
 scripts/       demos, RIR generation, speech download, training, evaluation and analysis
 results/       per-item scores behind the README tables (JSON), figures (SVG)

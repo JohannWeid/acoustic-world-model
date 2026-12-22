@@ -43,6 +43,15 @@ def sample_room_spec(
     return RoomSpec(room=room, source=source, mics=tuple(mics))
 
 
+def arrival_times(spec: RoomSpec) -> np.ndarray:
+    """Time in s at which the direct sound reaches each microphone, between the grid cells the solver uses
+    for the source and the microphones. The same for a refined room (`refine`): its cells are on the
+    coarse grid."""
+    r = spec.room
+    s = np.array(r.to_cell(*spec.source))
+    return np.array([np.hypot(*(np.array(r.to_cell(*m)) - s)) * r.dx / r.c for m in spec.mics])
+
+
 def refine(spec: RoomSpec, factor: int) -> RoomSpec:
     """The same room on a grid `factor` times finer in space and time. Walls, source and microphones are
     first moved to where the coarse grid puts them (up to half a coarse cell, 1.5 cm at 16 kHz); every

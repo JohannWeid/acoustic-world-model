@@ -17,7 +17,6 @@ import numpy as np
 from scipy.signal import welch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from awm.audio import band_limit  # noqa: E402
 from awm.fdtd import Room  # noqa: E402
 from awm.hybrid import direct_index, hybrid_rirs  # noqa: E402
 from awm.metrics import band_rt60  # noqa: E402
@@ -45,12 +44,13 @@ def main():
         fs = solver.fs
         f_cross = Room(fs=fs).valid_bandwidth
         hybrid = hybrid_rirs(solver)
-        for h_s, h_h, rt, room in zip(solver.rirs, hybrid.rirs, solver.rt60, solver.room):
-            d = direct_index(band_limit(h_s.astype(np.float64), fs, f_cross))
+        for i, (h_h, rt, room) in enumerate(zip(hybrid.rirs, solver.rt60, solver.room)):
+            d = solver.direct_sound(i)  # from the geometry
             h_h = h_h.astype(np.float64)
             rows.append({
                 "split": split, "room": int(room), "rt60": float(rt),
-                "direct_moved": int(direct_index(h_h) != d),
+                # the hybrid's largest value within 5 samples of the solver's direct sound must stay on it
+                "direct_moved": int(direct_index(h_h, d - 5, search=10) != d),
                 "late_step_db": late_step_db(h_h, fs, d),
                 "rt60_high": band_rt60(h_h, fs, 2000, 4000),
                 "rt60_low": band_rt60(h_h, fs, 300, 900),

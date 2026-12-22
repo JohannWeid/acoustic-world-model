@@ -3,7 +3,7 @@
 The solver is only valid up to about fs / (10 sqrt 2), 1.1 kHz at 16 kHz. Speech reaches 8 kHz. A
 hybrid RIR keeps the solver below a crossover frequency and adds a synthetic high band above it:
 
-- a direct-path impulse at the arrival time of the solver's direct sound,
+- a direct-path impulse at the solver's direct sound (`RirSet.direct`, found from the geometry),
 - white noise whose energy falls 60 dB in the room's RT60, starting at the same time.
 
 Both levels are matched to the solver RIR in a reference band just below the crossover, so the
@@ -19,14 +19,10 @@ from __future__ import annotations
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
 
-from .audio import band_limit
+from .audio import band_limit, direct_index
 from .speech import RirSet
 
-
-def direct_index(h: np.ndarray) -> int:
-    """Index of the direct sound: the same rule as `audio.align_rir` (largest peak in the first quarter)."""
-    head = max(1, len(h) // 4)
-    return int(np.argmax(np.abs(h[:head])))
+__all__ = ["direct_index", "hybrid_rir", "hybrid_rirs"]
 
 
 def hybrid_rir(
@@ -38,6 +34,7 @@ def hybrid_rir(
     ref_band: tuple[float, float] = (0.5, 0.8),
     tail_window_ms: tuple[float, float] = (20.0, 220.0),
     direct_window_ms: float = 2.5,
+    direct: int | None = None,
 ) -> np.ndarray:
     """Full-band RIR: `h` below `f_cross`, a direct impulse and a decaying noise tail above it.
 
@@ -45,10 +42,11 @@ def hybrid_rir(
         well below `f_cross`, where the low-pass filter is still flat.
     tail_window_ms: time window after the direct sound in which the noise level is matched.
     direct_window_ms: half-width of the window around the direct sound in which its level is matched.
+    direct: index of the direct sound; default the largest early peak (`audio.direct_index`).
     """
     low = band_limit(np.asarray(h, dtype=np.float64), fs, f_cross)
     n = len(low)
-    d = direct_index(low)
+    d = direct_index(low) if direct is None else int(direct)
     t = (np.arange(n) - d) / fs
     envelope = np.where(t >= 0, 10.0 ** (-3.0 * np.clip(t, 0, None) / rt60), 0.0)  # energy -60 dB at rt60
     tail = rng.standard_normal(n) * envelope
@@ -82,8 +80,8 @@ def hybrid_rirs(rirs: RirSet, f_cross: float | None = None, seed: int = 0) -> Ri
         f_cross = rirs.f_solver
     out = np.stack(
         [
-            hybrid_rir(h, rt, rirs.fs, f_cross, np.random.default_rng([seed, int(room), i]))
+            hybrid_rir(h, rt, rirs.fs, f_cross, np.random.default_rng([seed, int(room), i]), direct=rirs.direct_sound(i))
             for i, (h, rt, room) in enumerate(zip(rirs.rirs, rirs.rt60, rirs.room))
         ]
     ).astype(np.float32)
-    return RirSet(rirs=out, rt60=rirs.rt60, room=rirs.room, fs=rirs.fs, bandwidth=rirs.bandwidth)
+    return RirSet(rirs=out, rt60=rirs.rt60, room=rirs.room, fs=rirs.fs, bandwidth=rirs.bandwidth, direct=rirs.direct)

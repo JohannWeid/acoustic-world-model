@@ -16,7 +16,7 @@ from typing import Sequence, Union
 
 import numpy as np
 
-from .audio import band_limit, early_target, reverberate
+from .audio import band_limit, direct_index, early_target, reverberate
 from .fdtd import Room
 
 
@@ -65,6 +65,10 @@ class RirSet:
     room: np.ndarray  # (n,) room index in the source file
     fs: int
     bandwidth: float | None = None  # highest frequency the solver covers; None: its valid bandwidth at fs
+    direct: np.ndarray | None = None  # (n,) index of the direct sound; None: largest early peak (measured RIRs)
+
+    def direct_sound(self, i: int) -> int:
+        return direct_index(self.rirs[i]) if self.direct is None else int(self.direct[i])
 
     @property
     def f_solver(self) -> float:
@@ -72,18 +76,25 @@ class RirSet:
 
 
 def load_rirs(path, split: str) -> RirSet:
-    """The RIRs of one split of a `scripts/generate_rirs.py` file."""
-    d = np.load(path)
-    rooms = np.flatnonzero(d["split"] == split)
-    if len(rooms) == 0:
-        raise ValueError(f"no rooms in split {split!r}")
-    n_mics = d["rirs"].shape[1]
+    """The RIRs of one split of a `scripts/generate_rirs.py` file. The direct sound of each RIR is found
+    from the arrival time that the file stores (`audio.direct_index`)."""
+    with np.load(path) as f:
+        if "arrival" not in f.files:
+            raise ValueError(f"{path} has no arrival times (made before they were stored): run scripts/generate_rirs.py again")
+        split_of, meta, fs = f["split"], f["meta"], int(f["fs"])
+        rooms = np.flatnonzero(split_of == split)
+        if len(rooms) == 0:
+            raise ValueError(f"no rooms in split {split!r}")
+        all_rirs, arrival = f["rirs"], f["arrival"][rooms].reshape(-1)
+    n_mics = all_rirs.shape[1]
+    rirs = all_rirs[rooms].reshape(len(rooms) * n_mics, -1)
     return RirSet(
-        rirs=d["rirs"][rooms].reshape(len(rooms) * n_mics, -1),
-        rt60=np.repeat(d["meta"][rooms, 2], n_mics),
+        rirs=rirs,
+        rt60=np.repeat(meta[rooms, 2], n_mics),
         room=np.repeat(rooms, n_mics),
-        fs=int(d["fs"]),
-        bandwidth=float(d["meta"][rooms[0], 3]),
+        fs=fs,
+        bandwidth=float(meta[rooms[0], 3]),
+        direct=np.array([direct_index(h, int(np.floor(t * fs))) for h, t in zip(rirs, arrival)]),
     )
 
 
@@ -166,11 +177,11 @@ class ReverbSpeechDataset:
     def __getitem__(self, i: int):
         d = self.draw(i)
         clean = self.clean(d["utterance"])
-        h = self.rirs.rirs[d["rir"]]
+        h, start = self.rirs.rirs[d["rir"]], self.rirs.direct_sound(d["rir"])
         # Convolve the whole utterance, then crop, so the crop also hears the reverberation
         # of the speech before it.
-        reverberant = reverberate(clean, h)
-        target = early_target(clean, h, self.fs, self.early_ms)
+        reverberant = reverberate(clean, h, start)
+        target = early_target(clean, h, self.fs, self.early_ms, start)
         s = self.crop_start(d, len(clean))
         x, y = reverberant[s : s + self.crop], target[s : s + self.crop]
         g = self.level / (np.sqrt(np.mean(x**2)) + 1e-12)

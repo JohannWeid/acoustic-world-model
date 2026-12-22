@@ -11,23 +11,37 @@ def band_limit(x: np.ndarray, fs: int, f_hi: float) -> np.ndarray:
     return sosfiltfilt(sos, x, axis=-1)
 
 
-def align_rir(h: np.ndarray) -> np.ndarray:
-    """Cut the travel time: the direct path (largest peak in the first part) moves to index 0,
+def direct_index(h: np.ndarray, arrival: int | None = None, search: int = 5) -> int:
+    """Index of the direct sound in a RIR.
+
+    arrival: the sample at which the direct sound arrives by the geometry (rounded down), known for
+        simulated RIRs. The result is then the largest |h| in the `search` samples after it: the low-pass
+        filter and the 2D wave equation put the solver's peak 0.2 to 3.4 samples after the geometric
+        arrival at 16 kHz.
+    Without `arrival` (measured RIRs, whose geometry is unknown) it is the largest peak in the first
+    quarter. In the simulated 2D rooms that rule takes a later reflection for the direct sound in about a
+    quarter of the RIRs: reflections from walls that reflect fully arrive together and add up."""
+    h = np.abs(np.asarray(h))
+    if arrival is None:
+        return int(np.argmax(h[: max(1, len(h) // 4)]))
+    return int(arrival) + int(np.argmax(h[int(arrival) : int(arrival) + search + 1]))
+
+
+def align_rir(h: np.ndarray, start: int | None = None) -> np.ndarray:
+    """Cut the travel time: the direct sound (index `start`, default `direct_index(h)`) moves to index 0,
     so that reverberated and clean signals line up in time."""
-    head = max(1, len(h) // 4)
-    start = int(np.argmax(np.abs(h[:head])))
-    return h[start:]
+    return h[direct_index(h) if start is None else start :]
 
 
-def reverberate(clean: np.ndarray, rir: np.ndarray) -> np.ndarray:
+def reverberate(clean: np.ndarray, rir: np.ndarray, start: int | None = None) -> np.ndarray:
     """Clean signal filtered through the (aligned) RIR, same length as the input."""
-    return fftconvolve(clean, align_rir(rir))[: len(clean)]
+    return fftconvolve(clean, align_rir(rir, start))[: len(clean)]
 
 
-def early_target(clean: np.ndarray, rir: np.ndarray, fs: int, early_ms: float = 50.0) -> np.ndarray:
+def early_target(clean: np.ndarray, rir: np.ndarray, fs: int, early_ms: float = 50.0, start: int | None = None) -> np.ndarray:
     """What a dereverberation model should output: the clean signal through the direct path
-    and the early reflections only (first `early_ms` after the direct sound)."""
-    h = align_rir(rir)
+    and the early reflections only (first `early_ms` after the direct sound at index `start`)."""
+    h = align_rir(rir, start)
     h_early = h[: max(1, int(early_ms * 1e-3 * fs))]
     return fftconvolve(clean, h_early)[: len(clean)]
 
