@@ -10,15 +10,18 @@ not low-passed and the RIRs are hybrid (solver below the crossover, decaying noi
 awm.hybrid); SI-SDR is also reported below and above the crossover. Step 2.4, --measured FILE: the RIRs
 come from a file of measured RIRs (scripts/prepare_measured_rirs.py) instead of the simulation, and are
 used as they are in both modes; --split then only selects the speakers. Step 5.4: --rirs with the 48 kHz
-file moves the crossover to 3.4 kHz; --band-edges reports SI-SDR in more than two bands. Prints a markdown table and
-writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
+file moves the crossover to 3.4 kHz; --band-edges reports SI-SDR in more than two bands. --engine numpy runs the
+models without PyTorch (awm.crn_numpy); --jobs spreads the items over processes, which changes the times but not
+the scores. Prints a markdown table and writes per-item scores to --out. Means and 95 % intervals are over rooms (items from one room are
 not independent): per-room means first, then their mean +- 1.96 * std / sqrt(n_rooms).
 """
 import argparse
 import json
+import os
 import platform
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from importlib.metadata import version
 from pathlib import Path
 
@@ -42,6 +45,91 @@ def interval(values_by_room: dict) -> tuple[float, float]:
     return float(means.mean()), float(half)
 
 
+class Scorer:
+    """The items, the methods and the scores of one evaluation; calling it scores one item."""
+
+    def __init__(self, args):
+        self.args, self.rir_names = args, None
+        if args.measured:
+            rirs, self.rir_names, _ = load_measured(args.measured)
+        else:
+            rirs = load_rirs(args.rirs, args.split)
+        self.f_solver = rirs.f_solver
+        if args.full_band and not args.measured:
+            rirs = hybrid_rirs(rirs, f_cross=self.f_solver)
+        self.rirs = rirs
+        self.utterances = split_by_speaker(list_librispeech(args.speech))[args.split]
+        self.ds = ReverbSpeechDataset(
+            self.utterances, rirs, n_items=args.n_items, crop_s=args.crop, seed=args.seed,
+            f_hi=None if args.full_band else "solver",
+        )
+        fs = self.ds.fs
+        self.methods = {"unprocessed": lambda x, d: x}
+        for taps in args.wpe_taps:
+            self.methods[f"WPE (taps {taps}, delay {args.wpe_delay})"] = (
+                lambda x, d, taps=taps: wpe(x, taps=taps, delay=args.wpe_delay)
+            )
+        self.methods["late-reverb subtraction, true RT60"] = lambda x, d: late_reverb_subtraction(x, fs, d["rt60"])
+        self.parameters = {}
+        for path in args.model:
+            if args.engine == "numpy":
+                from awm.crn_numpy import enhance_numpy, load_model, n_parameters
+            else:
+                from awm.models import enhance_numpy, load_model, n_parameters
+
+            net = load_model(path)
+            self.parameters[path] = n_parameters(net)
+            self.methods[f"CRN mask ({path.stem})"] = lambda x, d, net=net: enhance_numpy(net, x)
+        n_bands = len(args.band_edges) + 1 if args.band_edges else 0
+        self.band_keys = tuple(f"si_sdr_band_{k}" for k in range(n_bands))
+
+    def bands(self, x):
+        lows = [band_limit(x, self.ds.fs, f) for f in self.args.band_edges] + [x]
+        return [lows[0]] + [b - a for a, b in zip(lows, lows[1:])]
+
+    def __call__(self, i: int) -> tuple[list[dict], dict]:
+        fs, full_band = self.ds.fs, self.args.full_band
+        x, y = (s.astype(np.float64) for s in self.ds[i])
+        d = self.ds.draw(i)
+        if full_band:
+            y_low = band_limit(y, fs, self.f_solver)
+            y_high = y - y_low
+        y_bands = self.bands(y) if self.band_keys else []
+        rows, seconds = [], {}
+        for name, method in self.methods.items():
+            t = time.perf_counter()
+            est = method(x, d)
+            seconds[name] = time.perf_counter() - t
+            rows.append({
+                "item": i, "method": name, "room": d["room"], "rt60": d["rt60"],
+                "rir": self.rir_names[d["rir"]] if self.rir_names else d["rir"],
+                "utterance": self.utterances[d["utterance"]].path.stem,
+                "si_sdr": si_sdr(est, y),
+                "stoi_band": stoi(y, est, fs, f_max=self.f_solver),
+                "stoi": stoi(y, est, fs),
+            })
+            if full_band:
+                est_low = band_limit(est, fs, self.f_solver)
+                rows[-1]["si_sdr_low"] = si_sdr(est_low, y_low)
+                rows[-1]["si_sdr_high"] = si_sdr(est - est_low, y_high)
+            if self.band_keys:
+                rows[-1].update({k: si_sdr(e, r) for k, e, r in zip(self.band_keys, self.bands(est), y_bands)})
+        return rows, seconds
+
+
+_scorer = None  # one per worker process
+
+
+def _init_worker(args):
+    global _scorer
+    no_power_throttling()
+    _scorer = Scorer(args)
+
+
+def _score(i: int):
+    return _scorer(i)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rirs", type=Path, default=Path("data/rirs.npz"))
@@ -53,6 +141,8 @@ def main():
     ap.add_argument("--wpe-taps", type=int, nargs="+", default=[40])
     ap.add_argument("--wpe-delay", type=int, default=6, help="frames of 8 ms; 6 matches the 50 ms target")
     ap.add_argument("--model", type=Path, nargs="*", default=[], help="checkpoints from train_dereverb.py")
+    ap.add_argument("--engine", default="torch", choices=["torch", "numpy"], help="what runs the models")
+    ap.add_argument("--jobs", type=int, default=1, help="processes; use 1 to compare the times of the methods")
     ap.add_argument("--full-band", action="store_true", help="step 2.3: hybrid RIRs, speech not low-passed")
     ap.add_argument("--measured", type=Path, default=None, help="step 2.4: measured RIRs instead of simulated ones")
     ap.add_argument("--band-edges", type=float, nargs="*", default=[], help="Hz; SI-SDR per band between them")
@@ -60,74 +150,32 @@ def main():
     args = ap.parse_args()
     no_power_throttling()
 
-    rir_names = None
-    if args.measured:
-        rirs, rir_names, places = load_measured(args.measured)
-    else:
-        rirs = load_rirs(args.rirs, args.split)
-    f_solver = rirs.f_solver
-    if args.full_band and not args.measured:
-        rirs = hybrid_rirs(rirs, f_cross=f_solver)
-    utterances = split_by_speaker(list_librispeech(args.speech))[args.split]
-    ds = ReverbSpeechDataset(
-        utterances, rirs, n_items=args.n_items, crop_s=args.crop, seed=args.seed,
-        f_hi=None if args.full_band else "solver",
-    )
+    scorer = Scorer(args)
+    ds, methods, band_keys, f_solver = scorer.ds, scorer.methods, scorer.band_keys, scorer.f_solver
     fs, f_hi = ds.fs, f_solver
-    keys = ("si_sdr", "stoi_band", "stoi") + (("si_sdr_low", "si_sdr_high") if args.full_band else ())
+    keys = ("si_sdr", "stoi_band", "stoi") + (("si_sdr_low", "si_sdr_high") if args.full_band else ()) + band_keys
     print(
-        f"{args.measured or args.split}: {len(set(rirs.room))} rooms, {len(rirs.rirs)} RIRs, "
-        f"{len({u.speaker for u in utterances})} speakers, {len(utterances)} utterances, {len(ds)} items"
+        f"{args.measured or args.split}: {len(set(scorer.rirs.room))} rooms, {len(scorer.rirs.rirs)} RIRs, "
+        f"{len({u.speaker for u in scorer.utterances})} speakers, {len(scorer.utterances)} utterances, {len(ds)} items"
     )
+    for path, n in scorer.parameters.items():
+        print(f"{path}: {n} parameters")
 
-    methods = {"unprocessed": lambda x, d: x}
-    for taps in args.wpe_taps:
-        methods[f"WPE (taps {taps}, delay {args.wpe_delay})"] = (
-            lambda x, d, taps=taps: wpe(x, taps=taps, delay=args.wpe_delay)
-        )
-    methods["late-reverb subtraction, true RT60"] = lambda x, d: late_reverb_subtraction(x, fs, d["rt60"])
-    for path in args.model:
-        from awm.models import enhance_numpy, load_model, n_parameters
-
-        net = load_model(path)
-        print(f"{path}: {n_parameters(net)} parameters")
-        methods[f"CRN mask ({path.stem})"] = lambda x, d, net=net: enhance_numpy(net, x)
-
-    def bands(x):
-        lows = [band_limit(x, fs, f) for f in args.band_edges] + [x]
-        return [lows[0]] + [b - a for a, b in zip(lows, lows[1:])]
-
-    band_keys = tuple(f"si_sdr_band_{k}" for k in range(len(args.band_edges) + 1)) if args.band_edges else ()
-    keys += band_keys
     rows, seconds = [], {m: 0.0 for m in methods}
     t0 = time.time()
-    for i in range(len(ds)):
-        x, y = (s.astype(np.float64) for s in ds[i])
-        d = ds.draw(i)
-        if args.full_band:
-            y_low = band_limit(y, fs, f_solver)
-            y_high = y - y_low
-        y_bands = bands(y) if band_keys else []
-        for name, method in methods.items():
-            t = time.perf_counter()
-            est = method(x, d)
-            seconds[name] += time.perf_counter() - t
-            rows.append({
-                "item": i, "method": name, "room": d["room"], "rt60": d["rt60"],
-                "rir": rir_names[d["rir"]] if rir_names else d["rir"],
-                "utterance": utterances[d["utterance"]].path.stem,
-                "si_sdr": si_sdr(est, y),
-                "stoi_band": stoi(y, est, fs, f_max=f_hi),
-                "stoi": stoi(y, est, fs),
-            })
-            if args.full_band:
-                est_low = band_limit(est, fs, f_solver)
-                rows[-1]["si_sdr_low"] = si_sdr(est_low, y_low)
-                rows[-1]["si_sdr_high"] = si_sdr(est - est_low, y_high)
-            if band_keys:
-                rows[-1].update({k: si_sdr(e, r) for k, e, r in zip(band_keys, bands(est), y_bands)})
+    pool = None
+    if args.jobs > 1:
+        # one BLAS thread per worker, read when a worker imports numpy
+        os.environ.update({v: "1" for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")})
+        pool = ProcessPoolExecutor(args.jobs, initializer=_init_worker, initargs=(args,))
+    for i, (r, s) in enumerate(pool.map(_score, range(len(ds)), chunksize=5) if pool else map(scorer, range(len(ds)))):
+        rows += r
+        for name in methods:
+            seconds[name] += s[name]
         if (i + 1) % 50 == 0:
             print(f"{i + 1}/{len(ds)} items, {time.time() - t0:.0f} s", flush=True)
+    if pool:
+        pool.shutdown()
 
     summary = {}
     for name in methods:
@@ -178,7 +226,9 @@ def main():
         env = {"python": platform.python_version(), "cpu": platform.processor()}
         env.update({p: version(p) for p in ("numpy", "scipy", "pystoi", "nara_wpe")})
         if args.model:
-            env["torch"] = version("torch")
+            env["engine"] = args.engine
+            if args.engine == "torch":
+                env["torch"] = version("torch")
         def plain(v):
             return [plain(x) for x in v] if isinstance(v, list) else str(v) if isinstance(v, Path) else v
 

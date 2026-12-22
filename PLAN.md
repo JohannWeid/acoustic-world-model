@@ -39,17 +39,18 @@ carries information up to 8 kHz. Two steps, in this order:
       network of about 1 M parameters, loss on SI-SDR or on the magnitude. Train on GPU (Colab) if it
       takes more than ten minutes on CPU.
   - [x] Causal CRN, 1.05 M parameters, SI-SDR loss, tests for STFT round trip, causality and training.
-  - [x] Trained on the laptop CPU (70 min, 20 x 2000 items) instead of a GPU; stated in the README.
-  - [x] Test rooms: +2.00 dB SI-SDR, 0.46 +- 0.31 dB below WPE, 12 of 300 items worse than the input.
-  - [ ] Not done: seed variance, a longer GPU run, online WPE as the causal baseline.
+  - [x] Trained twice (20 x 2000 items): on the laptop CPU (70 min), then after the direct-sound fix (5.4)
+        on a T4 (14 min).
+  - [x] Test rooms: +2.06 dB SI-SDR, 0.45 +- 0.33 dB below WPE, 9 of 300 items worse than the input.
+  - [ ] Not done: seed variance, a longer run, online WPE as the causal baseline.
 - [x] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
       noise tail with the same RT60 gives the high band, joined at the valid bandwidth. This is a modelling
       choice, name it as one.
   - [x] `src/awm/hybrid.py`: direct impulse and noise tail above 1131 Hz, levels matched below the
         crossover; 6 tests; `scripts/check_hybrid.py` on all 800 RIRs.
   - [x] Baselines and a full-band CRN (0.95 M parameters, 257 bins) on the same test items; trained 9 h
-        on the laptop CPU instead of a GPU, stated in the README.
-  - [x] Test rooms: model +2.09 dB, WPE +2.44 dB; model 0.34 +- 0.32 dB behind WPE, behind below the
+        on the laptop CPU, then after the direct-sound fix 13 min on a T4.
+  - [x] Test rooms: model +2.08 dB, WPE +2.46 dB; model 0.38 +- 0.32 dB behind WPE, behind below the
         crossover and ahead above it, where the RIR is synthetic.
   - [ ] Not done: a high band with frequency-dependent decay or early reflections.
 - [x] 2.4 **Sim-to-real check.** Evaluate on measured RIRs (for example the MIT IR Survey, BUT ReverbDB or
@@ -59,7 +60,7 @@ carries information up to 8 kHz. Two steps, in this order:
         BUT ReverbDB (8.7 GB) and ACE (CC BY-ND, registration) not used. RIRs kept by decay time
         0.2 to 1.0 s, a rule fixed before evaluating: 17 AIR RIRs in 4 rooms, 166 MIT places.
   - [x] No retraining or tuning. WPE keeps its gain (+2.2 to +2.6 dB); the learned models keep about half
-        (solver band +1.08 / +0.87 dB, full band +2.23 / +1.04 dB on AIR / MIT). The 2.3 lead above the
+        on MIT and more on AIR (solver band +1.52 / +0.98 dB, full band +2.24 / +1.14 dB on AIR / MIT). The 2.3 lead above the
         crossover does not survive. The model fails on nearly dry inputs, which MIT has many of.
   - [ ] Not done: ViSQOL (needed for the milestone 2 acceptance), training on clearer rooms or real RIRs.
 
@@ -162,7 +163,8 @@ beat it; the surrogate is not cheaper than the solver here, which the README sta
   - [x] 20 test rooms, 0.86 s per room (numpy at 16 kHz: 1.98 s). WPE stays ahead of the model.
   - [x] Milestone 2 took a later reflection for the direct sound in 26 % of the RIRs. Now aligned by the
         geometric arrival time; 2.1 and the WPE settings of 2.3 measured again.
-  - [ ] Retrain 2.2 and 2.3 (`notebooks/colab_train.ipynb`), then re-evaluate 2.2 to 2.4 and 5.4.
+  - [x] 2.2 and 2.3 trained again (`notebooks/colab_train.ipynb`), 2.2 to 2.4 and 5.4 measured again: WPE stays
+        ahead by about the same margin.
 
 Acceptance: a bandwidth-against-grid-size plot and a correctness test that runs in CI.
 

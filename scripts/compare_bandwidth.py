@@ -191,7 +191,7 @@ def main() -> None:
     ap.add_argument("--eval-16k", type=Path, default=Path("results/dereverb_5_4_16k.json"))
     ap.add_argument("--eval-48k", type=Path, default=Path("results/dereverb_5_4_48k.json"))
     ap.add_argument("--timing-rooms", type=int, default=4)
-    ap.add_argument("--no-timing", action="store_true")
+    ap.add_argument("--no-timing", action="store_true", help="keep the timing of an existing --out file")
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     no_power_throttling()
@@ -220,6 +220,8 @@ def main() -> None:
     if not args.no_timing:
         res["timing"] = timing(args.base, args.timing_rooms, coarse.rirs.shape[1] / coarse.fs)
         print("float32 error of the kernel at 48 kHz:", res["timing"]["float32_error_48k_first_100_ms"])
+    elif args.out and args.out.exists():
+        res["timing"] = json.loads(args.out.read_text(encoding="utf-8")).get("timing")
     if args.out:
         args.out.write_text(json.dumps(res, indent=1), encoding="utf-8")
         print(f"wrote {args.out}")

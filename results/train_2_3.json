@@ -1,7 +1,7 @@
 {
  "args": {
-  "rirs": "data\\rirs.npz",
-  "speech": "data\\LibriSpeech\\dev-clean",
+  "rirs": "data/rirs.npz",
+  "speech": "data/LibriSpeech/dev-clean",
   "epochs": 20,
   "items_per_epoch": 2000,
   "batch_size": 16,
@@ -17,165 +17,167 @@
    32
   ],
   "full_band": true,
-  "workers": 3,
-  "threads": 6,
-  "device": "cpu",
+  "workers": 2,
+  "threads": 0,
+  "device": "cuda",
   "seed": 1,
   "val_items": 200,
-  "out": "runs\\crn_2_3.pt",
-  "log": "results\\train_2_3.json"
+  "out": "runs/crn_2_3.pt",
+  "log": "results/train_2_3.json"
  },
  "env": {
-  "python": "3.12.10",
-  "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
-  "device": "cpu",
-  "torch": "2.16.0+cpu",
-  "threads": 6
+  "python": "3.13.18",
+  "cpu": "x86_64",
+  "device": "cuda",
+  "torch": "2.14.1+cu130",
+  "threads": 1,
+  "workers": 2,
+  "gpu": "Tesla T4"
  },
  "parameters": 952147,
- "val_unprocessed": 6.121260820403695,
- "val_untrained": 4.764988929480314,
- "best_val": 8.7555511033535,
+ "val_unprocessed": 6.146019630893133,
+ "val_untrained": 4.775198059529066,
+ "best_val": 8.833035619854927,
  "history": [
   {
    "epoch": 1,
-   "train_si_sdr": 8.692918621063232,
-   "val_si_sdr": 7.57952965259552,
+   "train_si_sdr": 8.708741855621337,
+   "val_si_sdr": 7.403631517887115,
    "lr": 0.001,
-   "minutes": 26.889002327124278
+   "minutes": 0.6540575544039409
   },
   {
    "epoch": 2,
-   "train_si_sdr": 9.306355445861817,
-   "val_si_sdr": 7.916687679290772,
+   "train_si_sdr": 9.284226264953613,
+   "val_si_sdr": 7.77667000323534,
    "lr": 0.001,
-   "minutes": 53.38058485984802
+   "minutes": 1.2938993215560912
   },
   {
    "epoch": 3,
-   "train_si_sdr": 9.450292942047119,
-   "val_si_sdr": 8.007025120556355,
+   "train_si_sdr": 9.458663875579834,
+   "val_si_sdr": 7.767886325418949,
    "lr": 0.001,
-   "minutes": 79.88406927585602
+   "minutes": 1.9133752663930257
   },
   {
    "epoch": 4,
-   "train_si_sdr": 9.55553430557251,
-   "val_si_sdr": 8.094574596881866,
+   "train_si_sdr": 9.55272951889038,
+   "val_si_sdr": 8.126986888349057,
    "lr": 0.001,
-   "minutes": 106.41406574249268
+   "minutes": 2.543763323624929
   },
   {
    "epoch": 5,
-   "train_si_sdr": 9.540881847381591,
-   "val_si_sdr": 8.332838883399964,
+   "train_si_sdr": 9.55367928314209,
+   "val_si_sdr": 8.361153907179833,
    "lr": 0.001,
-   "minutes": 132.90459773143132
+   "minutes": 3.1769118984540303
   },
   {
    "epoch": 6,
-   "train_si_sdr": 9.647680599212647,
-   "val_si_sdr": 8.33601428091526,
+   "train_si_sdr": 9.633718475341796,
+   "val_si_sdr": 8.374903354942798,
    "lr": 0.001,
-   "minutes": 159.4539319475492
+   "minutes": 3.8015177130699156
   },
   {
    "epoch": 7,
-   "train_si_sdr": 9.571286075592042,
-   "val_si_sdr": 8.270206054449082,
+   "train_si_sdr": 9.58783111190796,
+   "val_si_sdr": 8.289114495962858,
    "lr": 0.001,
-   "minutes": 186.34676456054052
+   "minutes": 4.424490729967753
   },
   {
    "epoch": 8,
-   "train_si_sdr": 9.700567878723145,
-   "val_si_sdr": 8.440679082870483,
+   "train_si_sdr": 9.731032264709473,
+   "val_si_sdr": 8.567555122375488,
    "lr": 0.001,
-   "minutes": 213.43266379038494
+   "minutes": 5.059853168328603
   },
   {
    "epoch": 9,
-   "train_si_sdr": 9.781337970733643,
-   "val_si_sdr": 8.446777802109718,
+   "train_si_sdr": 9.774930881500245,
+   "val_si_sdr": 8.585332980006934,
    "lr": 0.001,
-   "minutes": 240.60046884218852
+   "minutes": 5.68930332660675
   },
   {
    "epoch": 10,
-   "train_si_sdr": 9.939474895477295,
-   "val_si_sdr": 8.373744351863861,
+   "train_si_sdr": 9.940843894958496,
+   "val_si_sdr": 8.434796948619187,
    "lr": 0.001,
-   "minutes": 267.6464789470037
+   "minutes": 6.313494865099589
   },
   {
    "epoch": 11,
-   "train_si_sdr": 9.720664356231689,
-   "val_si_sdr": 8.39904906153679,
+   "train_si_sdr": 9.724290538787843,
+   "val_si_sdr": 8.25206030637026,
    "lr": 0.001,
-   "minutes": 294.65642425616585
+   "minutes": 6.935108435153961
   },
   {
    "epoch": 12,
-   "train_si_sdr": 9.88794697189331,
-   "val_si_sdr": 8.607232168912887,
-   "lr": 0.001,
-   "minutes": 321.7634323636691
+   "train_si_sdr": 9.903459274291992,
+   "val_si_sdr": 8.533696595430374,
+   "lr": 0.0005,
+   "minutes": 7.564108006159464
   },
   {
    "epoch": 13,
-   "train_si_sdr": 9.926943954467774,
-   "val_si_sdr": 8.65115054666996,
-   "lr": 0.001,
-   "minutes": 348.9076189915339
+   "train_si_sdr": 10.005692096710206,
+   "val_si_sdr": 8.706613321006298,
+   "lr": 0.0005,
+   "minutes": 8.200215641657511
   },
   {
    "epoch": 14,
-   "train_si_sdr": 10.005056018829345,
-   "val_si_sdr": 8.581746379733085,
-   "lr": 0.001,
-   "minutes": 376.0515953938166
+   "train_si_sdr": 10.083702484130859,
+   "val_si_sdr": 8.637765407860279,
+   "lr": 0.0005,
+   "minutes": 8.807988329728444
   },
   {
    "epoch": 15,
-   "train_si_sdr": 9.895600799560548,
-   "val_si_sdr": 8.648591293692588,
-   "lr": 0.001,
-   "minutes": 403.15854415098823
+   "train_si_sdr": 10.00937495803833,
+   "val_si_sdr": 8.766695820987225,
+   "lr": 0.0005,
+   "minutes": 9.436696620782216
   },
   {
    "epoch": 16,
-   "train_si_sdr": 9.891785011291503,
-   "val_si_sdr": 8.749899435043336,
-   "lr": 0.001,
-   "minutes": 430.350107896328
+   "train_si_sdr": 9.945525848388671,
+   "val_si_sdr": 8.791561232805252,
+   "lr": 0.0005,
+   "minutes": 10.074204071362812
   },
   {
    "epoch": 17,
-   "train_si_sdr": 10.060272708892823,
-   "val_si_sdr": 8.7555511033535,
-   "lr": 0.001,
-   "minutes": 457.9506225426992
+   "train_si_sdr": 10.13187269973755,
+   "val_si_sdr": 8.813466066718101,
+   "lr": 0.0005,
+   "minutes": 10.70290599266688
   },
   {
    "epoch": 18,
-   "train_si_sdr": 10.133318016052247,
-   "val_si_sdr": 8.740870378613472,
-   "lr": 0.001,
-   "minutes": 484.9543507615725
+   "train_si_sdr": 10.190043479919433,
+   "val_si_sdr": 8.833035619854927,
+   "lr": 0.0005,
+   "minutes": 11.316641755898793
   },
   {
    "epoch": 19,
-   "train_si_sdr": 9.995781108856201,
-   "val_si_sdr": 8.584900233745575,
-   "lr": 0.001,
-   "minutes": 512.348970468839
+   "train_si_sdr": 10.069144218444825,
+   "val_si_sdr": 8.792975237965583,
+   "lr": 0.0005,
+   "minutes": 11.952139759063721
   },
   {
    "epoch": 20,
-   "train_si_sdr": 10.033025314331054,
-   "val_si_sdr": 8.677480397224427,
+   "train_si_sdr": 10.088905776977539,
+   "val_si_sdr": 8.738406892716885,
    "lr": 0.0005,
-   "minutes": 540.675698419412
+   "minutes": 12.587081988652548
   }
  ]
 }
