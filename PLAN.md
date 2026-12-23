@@ -42,7 +42,12 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Trained twice (20 x 2000 items): on the laptop CPU (70 min), then after the direct-sound fix (5.4)
         on a T4 (14 min).
   - [x] Test rooms: +2.06 dB SI-SDR, 0.45 +- 0.33 dB below WPE, 9 of 300 items worse than the input.
-  - [ ] Not done: seed variance, a longer run.
+  - [ ] Seed variance of 2.2 and 2.3: three further trainings of each model, seeds 2 to 4, otherwise the
+        settings of the reported runs (`scripts/train_seeds.py`, `notebooks/colab_seeds.ipynb`). Fixed before
+        the results are known: the same test items as before (simulated rooms, AIR, MIT), all four seeds
+        reported and none left out, per seed the difference to WPE, over the seeds mean and standard
+        deviation. The mean of the four seeds then replaces the single run as the headline number.
+  - [ ] Not done: a longer run.
 - [x] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
       noise tail with the same RT60 gives the high band, joined at the valid bandwidth. This is a modelling
       choice, name it as one.
@@ -157,7 +162,8 @@ beat it; the surrogate is not cheaper than the solver here, which the report sta
 - [ ] 5.2 CUDA kernel, first naive, then with shared memory tiling. Correctness against 5.1.
   - [x] Written (`kernels/fdtd_cuda.cu`), tests in `tests/test_kernels.py`, Colab notebook.
   - [x] Built and timed on a Tesla T4 (Colab). The tiled version is 1.4 to 1.5 times slower than the naive.
-  - [ ] Result of the correctness tests on the GPU (not recorded in the first run).
+  - [ ] Result of the correctness tests on the GPU (not recorded in the first run; `notebooks/colab_seeds.ipynb`
+        runs them again and saves the output).
 - [x] 5.3 Benchmark on a named GPU: time per step against grid size, effective memory bandwidth against the
       GPU's peak, and the speed-up over numpy and over a PyTorch implementation.
   - [x] CPU half on the laptop: 17 to 590 times faster than numpy; beyond the 12 MB L3 cache bound by the
