@@ -52,6 +52,19 @@ def test_context_only_adds_the_tail_of_earlier_speech_to_the_crop():
         assert si_sdr(longer[n + FS :].astype(float), x[FS:].astype(float)) > 40
 
 
+def test_recording_ends_with_the_item_and_has_a_target_throughout():
+    h = np.zeros(FS // 2)
+    h[40], h[40 + FS // 5] = 1.0, 0.5  # an echo after 200 ms, later than the 50 ms the target keeps
+    ds = ReverbSpeechDataset(noise_speech(), rir_set(h), n_items=3, crop_s=3.0, f_hi=None)
+    for i in range(3):
+        x, y = ds.recording(i, 6.0)
+        longer, target, n = ds.with_context(i, 6.0)
+        assert len(x) == len(y) == 9 * FS
+        assert np.array_equal(x, longer) and np.array_equal(y[n:], target)
+        echo = np.concatenate([np.zeros(FS // 5), 0.5 * y[: -FS // 5]])
+        assert np.allclose(x[FS // 5 :], (y + echo)[FS // 5 :], atol=1e-5)
+
+
 def test_delay_only_rir_returns_the_band_limited_clean_crop():
     h = np.zeros(FS // 2)
     h[40] = 1.0  # pure travel time, removed by the alignment

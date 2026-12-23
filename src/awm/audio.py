@@ -54,3 +54,12 @@ def si_sdr(estimate: np.ndarray, reference: np.ndarray, eps: float = 1e-12) -> f
     target = alpha * reference
     noise = estimate - target
     return float(10 * np.log10((np.dot(target, target) + eps) / (np.dot(noise, noise) + eps)))
+
+
+def si_sdr_windows(estimate: np.ndarray, reference: np.ndarray, window: int, quiet_db: float = 20.0) -> np.ndarray:
+    """SI-SDR in consecutive windows of `window` samples. NaN where the reference is more than `quiet_db` below
+    its mean power over the whole signal (pauses): the ratio means nothing there."""
+    n = len(reference) // window
+    e, r = (s[: n * window].reshape(n, window) for s in (estimate, reference))
+    speech = np.mean(r**2, axis=1) > 10 ** (-quiet_db / 10) * np.mean(r**2)
+    return np.array([si_sdr(a, b) if keep else np.nan for a, b, keep in zip(e, r, speech)])

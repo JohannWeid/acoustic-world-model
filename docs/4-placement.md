@@ -83,3 +83,8 @@ turned out to have a one-line answer, and RL found exactly that answer and nothi
 Limits: one patch on 64 tiles, small 2D rooms, damping in the medium rather than wall absorption, 62.5 ms
 of decay, one training run per simulator, 20 test rooms (10 for the surrogate's table), and an optimistic
 oracle.
+
+**The corner rule is no advice for real rooms.** Here an absorber damps the pressure in the air of its tile. A real panel sits on a wall
+and absorbs through the motion of the air in it. Measurements in a reverberation room ([Cucharero, Hänninen and Lokki
+2019](https://www.mdpi.com/2624-599X/1/3/38)) found corners less efficient than other places in a mostly diffuse field; where
+room modes dominated, material on the surfaces that cause the modes worked best.

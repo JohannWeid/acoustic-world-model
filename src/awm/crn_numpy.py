@@ -151,6 +151,14 @@ def n_parameters(model: NumpyCRN) -> int:
     return sum(np.size(v) for k, v in model.w.items() if not k.endswith(buffers))
 
 
+def mask_numpy(model: NumpyCRN, x: np.ndarray) -> np.ndarray:
+    return model.mask(np.abs(stft(np.asarray(x, dtype=np.float32))))
+
+
+def apply_mask(mask: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """The network's output for x, given its mask."""
+    return istft(mask * stft(np.asarray(x, dtype=np.float32)), len(x))
+
+
 def enhance_numpy(model: NumpyCRN, x: np.ndarray) -> np.ndarray:
-    spec = stft(np.asarray(x, dtype=np.float32))
-    return istft(model.mask(np.abs(spec)) * spec, len(x))
+    return apply_mask(mask_numpy(model, x), x)

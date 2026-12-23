@@ -1,6 +1,6 @@
 import numpy as np
 
-from awm.audio import align_rir, band_limit, direct_index, early_target, reverberate, si_sdr
+from awm.audio import align_rir, band_limit, direct_index, early_target, reverberate, si_sdr, si_sdr_windows
 
 
 def test_delta_rir_leaves_signal_unchanged():
@@ -60,3 +60,13 @@ def test_arrival_time_finds_the_direct_sound_behind_a_louder_reflection():
     assert a[0] == 0.5 and np.isclose(a[400 - 102], 1.0)
     x = np.random.default_rng(3).standard_normal(4000)
     assert np.allclose(early_target(x, h, fs, early_ms=50, start=102), 0.5 * x + np.r_[np.zeros(298), x[:-298]])
+
+
+def test_windowed_si_sdr_scores_each_window_and_skips_pauses():
+    rng = np.random.default_rng(0)
+    y = rng.standard_normal(4500)
+    y[2000:3000] *= 0.05  # 26 dB quieter: a pause
+    x = y + 0.1 * rng.standard_normal(4500)
+    scores = si_sdr_windows(x, y, 1000)
+    assert len(scores) == 4 and list(np.isnan(scores)) == [False, False, True, False]  # the last 500 samples are dropped
+    assert scores[1] == si_sdr(x[1000:2000], y[1000:2000])

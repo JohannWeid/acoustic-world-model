@@ -42,11 +42,13 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Trained twice (20 x 2000 items): on the laptop CPU (70 min), then after the direct-sound fix (5.4)
         on a T4 (14 min).
   - [x] Test rooms: +2.06 dB SI-SDR, 0.45 +- 0.33 dB below WPE, 9 of 300 items worse than the input.
-  - [ ] Seed variance of 2.2 and 2.3: three further trainings of each model, seeds 2 to 4, otherwise the
+  - [x] Seed variance of 2.2 and 2.3: three further trainings of each model, seeds 2 to 4, otherwise the
         settings of the reported runs (`scripts/train_seeds.py`, `notebooks/colab_seeds.ipynb`). Fixed before
         the results are known: the same test items as before (simulated rooms, AIR, MIT), all four seeds
         reported and none left out, per seed the difference to WPE, over the seeds mean and standard
         deviation. The mean of the four seeds then replaces the single run as the headline number.
+  - [x] Result: gain over the input, mean of four seeds (standard deviation over seeds): full band +2.12 (0.03) dB simulated,
+        +2.15 (0.07) AIR, +1.05 (0.09) MIT; solver band +2.03 (0.07), +1.53 (0.10), +0.92 (0.10). No conclusion changes.
   - [ ] Not done: a longer run.
 - [x] 2.3 **Full band through a hybrid RIR.** The solver gives the low band, an exponentially decaying
       noise tail with the same RT60 gives the high band, joined at the valid bandwidth. This is a modelling
@@ -74,6 +76,36 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Cold start: network 0.79 +- 0.33 dB ahead (full band, simulated), 0.93 +- 0.65 dB on AIR, 0.70 +- 0.23 dB on MIT.
   - [x] After 10 s: online WPE 1.10 +- 0.43 dB ahead (simulated), 2.00 +- 0.23 dB on MIT, open on AIR (0.57 +- 1.15 dB).
   - [x] The order changes early: level after 1 s of speech, online WPE ahead after 2 s (+0.42 +- 0.31 dB, simulated).
+
+- [x] 2.6 **The network helps the filter.** 2.5 compares a network with a filter that gets no help. The published way out of the
+      slow start is a filter that uses the network's estimate. If it closes the gap, handing over from one to the other has no
+      point. Fixed before any test room is scored:
+  - [x] Methods, all causal with one STFT window (32 ms) of latency: the mask network; online WPE; DNN-WPE (Kinoshita et al. 2017:
+        the network's output power weights the same filter); online FCP (Wang et al. 2021: the filter predicts the late
+        reverberation from the network's output instead of the reverberant past). No new training.
+  - [x] Items: 10 s of running speech of one speaker in one room, every method starting from nothing at 0 s. SI-SDR gain over
+        the input in ten windows of 1 s. Windows whose target is more than 20 dB below the item's mean power are left out, for
+        all methods alike. Means over rooms, paired differences, 95 % intervals over rooms.
+  - [x] Settings on the validation rooms only, one per method for the whole 10 s, chosen by the mean gain over the ten windows.
+        Plain online WPE is searched again by the same criterion, so that no method has an advantage.
+        Chosen before the test, on 40 validation items with seed 1 (`results/assisted_filter_val_*.json`), all with 40 taps, delay 6 and
+        forgetting 0.9999: online WPE 5 power frames, regularisation 100; DNN-WPE 3 frames, 1000, floor 0.01; online FCP 8 frames, 3.
+        Best fixed switching time: 2 s.
+  - [x] Correction after the first test run (23.12.2026): one of the four seeds behaved differently in the first second. Cause: the networks
+        were trained with SI-SDR, which ignores the level, so their outputs are too quiet by a factor of 1.1 to 1.5, and the helped
+        filters took the missing level for reverberation. Now each output is brought to the target's level with one factor per network from the
+        validation rooms, the settings of the two helped filters are searched again there, and the test is repeated. The rules stay. The first
+        run is kept (`results/time_course_2_6_*_unmatched.json`). New settings: DNN-WPE as before; online FCP 8 power frames,
+        regularisation 3, network output scaled by 0.3 (`results/assisted_filter_val_{level,share}.json`).
+  - [x] Test: 300 items each on the simulated rooms, AIR and MIT, all four seeds of 2.3, mean and spread over the seeds.
+  - [x] Decision. *The gap is closed* if an assisted filter is in no window more than 0.2 dB below the better of network and online
+        WPE (means over seeds, on the simulated rooms and on MIT; AIR has 4 rooms and is only reported). *A hand-over is worth
+        building* only if an oracle that picks the better output in every window is on average at least 0.3 dB above the best fixed
+        switching time, which is itself chosen on the validation rooms.
+  - [x] Result: the gap is not closed. DNN-WPE, the better helped filter, is 1.22 dB (simulated) and 1.11 dB (MIT) behind the network in the first
+        second, 0.43 and 0.27 dB in the second. From the third second on it is the best method on both sets. Oracle minus fixed switch:
+        0.57 dB simulated, 0.24 dB MIT, so a cleverer hand-over is not worth building. Not planned, to be tested on new rooms: network for 2 s,
+        then DNN-WPE.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.

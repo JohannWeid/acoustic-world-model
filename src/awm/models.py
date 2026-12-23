@@ -134,6 +134,14 @@ def load_model(path, device: str = "cpu") -> MaskCRN:
 
 
 @torch.no_grad()
+def mask_numpy(model: MaskCRN, x: np.ndarray, device: str = "cpu") -> np.ndarray:
+    """The mask (bins, frames) behind `enhance_numpy`, for filters that use the network's estimate."""
+    model.eval()
+    spec = stft(torch.as_tensor(np.asarray(x, dtype=np.float32), device=device)[None])
+    return model(spec.abs())[0].cpu().numpy()
+
+
+@torch.no_grad()
 def enhance_numpy(model: MaskCRN, x: np.ndarray, device: str = "cpu") -> np.ndarray:
     model.eval()
     y = model.enhance(torch.as_tensor(np.asarray(x, dtype=np.float32), device=device)[None])

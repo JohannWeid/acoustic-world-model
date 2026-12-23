@@ -11,42 +11,44 @@ the surrogate was meant to be a cheap world for an agent to practise in.
 This is a learning and research-practice project. Every learned model is measured next to a classical baseline on
 rooms it has not seen, and the results are reported as they came out. **In short: no learned model here beats the best
 classical method for its task; the best ones tie with it.** Under one restriction a learned model is ahead: in real
-time, at the very start of a recording, the speech network beats the causal version of the classical method. After one
-second of speech that method has caught up.
+time, in the first two seconds of a recording, the speech network beats the causal version of the classical method. After
+that the classical filter is ahead, and it gets better still when the network guides it.
 
 ## Results
 
 | Question | Answer | Report |
 |---|---|---|
-| Does a network trained on simulated rooms remove reverberation better than a classical method? | **No.** On 20 held-out simulated rooms it gains 2.08 dB SI-SDR, the classical method WPE 2.46 dB. On 139 measured places (MIT IR Survey) it is 1.14 against 2.62 dB. | [2](docs/2-dereverberation.md) |
+| Does a network trained on simulated rooms remove reverberation better than a classical method? | **No.** On 20 held-out simulated rooms it gains 2.12 dB SI-SDR (mean of four trainings), the classical method WPE 2.46 dB. On 139 measured places (MIT IR Survey) it is 1.05 against 2.62 dB. | [2](docs/2-dereverberation.md) |
 | Can a neural surrogate replace the solver? | **Not here.** Its one-step error is 0.23 % of the field, but run on its own output it diverges. With two of the solver's balance laws built in it stays stable, and is 50 times slower than the solver. | [3](docs/3-surrogate.md) |
-| Does reinforcement learning on the surrogate carry over to the solver? | **Yes, but there was little to learn.** The policy scores the same as one trained on the solver, 95 % of the best placement. So does a one-line rule: use a corner. | [4](docs/4-placement.md) |
+| Does reinforcement learning on the surrogate carry over to the solver? | **Yes, but there was little to learn.** The policy scores the same as one trained on the solver, 95 % of the best placement. So does a one-line rule: use a corner. That rule holds for this 2D model, it is no advice for real rooms ([why](docs/4-placement.md)). | [4](docs/4-placement.md) |
 | How fast can the solver be? | **17 to 590 times faster than numpy** in C++ on a laptop CPU, depending on the grid size, and on a 4096 x 4096 grid 22 times faster again on a Tesla T4. | [5](docs/5-kernels.md) |
-| And in real time, where the classical method may not look ahead either? | **Only at the very start.** From a cold start the network gains 2.08 dB, online WPE 1.29 dB. After 1 s of speech in the same room they are level, after 10 s it is 2.18 against 3.28 dB, and on the MIT places 1.23 against 3.23 dB. | [2.5](docs/2-dereverberation.md#25-the-causal-opponent-online-wpe) |
+| And in real time, where the classical method may not look ahead either? | **Only in the first two seconds.** In the first second the network gains 1.81 dB and online WPE loses 0.59 dB. In the third they are level, in the tenth it is 2.13 against 3.22 dB, and on the MIT places 1.01 against 2.93 dB. | [2.5](docs/2-dereverberation.md#25-the-causal-opponent-online-wpe), [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
+| Can the network help the filter over its slow start? | **Not over the start, but afterwards.** A filter guided by the network is still 1.2 dB behind the network alone in the first second. From the third second on it is the best of all, by 0.2 to 0.6 dB on the simulated rooms and on MIT. | [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
 | Does a solver with three times the bandwidth change the first answer? | **No.** With rooms simulated at 48 kHz, valid up to 3.4 kHz instead of 1.1 kHz, WPE stays ahead by about the same margin. | [5.4](docs/5-kernels.md#54-the-solver-at-48-khz-valid-up-to-34-khz) |
 
 ### Speech dereverberation
 
-![SI-SDR gain of online WPE, the mask network and WPE, for a cold start and after 10 s of speech](results/dereverb_2_5.svg)
+![SI-SDR gain of the mask network, online WPE and two filters guided by the network in each of the first ten seconds, on simulated rooms and on MIT](results/time_course_2_6.svg)
 
 Gain in SI-SDR (scale-invariant signal-to-distortion ratio), means over rooms with 95 % intervals. WPE (weighted
 prediction error) estimates its filter blindly from the recording; online WPE does so frame by frame, from the past only.
 The network is a causal convolutional recurrent network of about 1 M parameters that estimates a mask on the STFT, trained
-on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are not in the training set. WPE is drawn here
-with a smoother power estimate than in the first comparison. From a cold start that moves it from 2.46 to 2.64 dB (simulated),
-from 2.21 to 2.49 dB (AIR) and from 2.62 to 2.40 dB (MIT), and changes none of the conclusions.
+on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are not in the training set. DNN-WPE and online FCP
+(dashed) are filters that use the network's output. The network's curves are means over four trainings.
 
 - **WPE keeps its gain on measured rooms, the network only part of it.** On the MIT set the network keeps about
-  half, and in the full band makes 36 of 300 items worse than the input (WPE: 15), mostly ones that were nearly dry
-  already.
+  half, and in the full band makes 27 to 43 of 300 items worse than the input, depending on the training (WPE: 15), mostly ones
+  that were nearly dry already.
 - **One exception:** in the full band the network is level with WPE on AIR. That is four rooms, too few to
   rely on.
-- **What the network does better:** on simulated rooms it fails less often (full band: 9 against 28 of 300 items worse
-  than the input) and never badly (at most 1.2 dB worse, WPE 7.8 dB). In the solver's band it was about 12 times faster
+- **What the network does better:** on simulated rooms it fails less often (full band: 5 to 10 against 28 of 300 items worse
+  than the input) and never badly (at most 2.1 dB worse, WPE 7.8 dB). In the solver's band it was about 12 times faster
   on the same CPU, in the full band about 5 times.
-- **It needs no time to adapt, but the filter needs little.** From a cold start the network is 0.79 ± 0.33 dB ahead of online
-  WPE. After 1 s of speech they are level, and after 10 s the filter is ahead by 1.10 ± 0.43 dB on the simulated rooms and by
-  2.00 ± 0.23 dB on the MIT places. The network hardly gains from those 10 s.
+- **It needs no time to adapt, but the filter needs little.** In the first second the network is 2.41 ± 0.63 dB ahead of online
+  WPE, in the third they are level. In the tenth the filter is ahead by 1.08 ± 0.38 dB on the simulated rooms and by
+  1.92 ± 0.30 dB on the MIT places. The network does not get better over those 10 s; it was trained on items of 3 s.
+- **The training seed hardly matters.** Over four trainings the network's gain has a standard deviation of 0.03 dB on the simulated
+  rooms and 0.09 dB on MIT ([details](docs/2-dereverberation.md#four-trainings-instead-of-one)).
 
 ### The surrogate as a world model
 
@@ -79,12 +81,14 @@ from 2.21 to 2.49 dB (AIR) and from 2.62 to 2.40 dB (MIT), and changes none of t
   the direct sound. It surfaced when the rooms were simulated again at 48 kHz. The direct sound now comes from the
   geometry; both networks were trained again and everything was measured again. The comparison with WPE hardly
   moved ([details](docs/1-solver.md#corrections)).
+- **A level mistake in the comparison of 2.6.** The network's output has no meaningful level, because its training ignores it. The guided filters
+  took the missing level for reverberation. It showed because one of the four trainings behaved differently. The levels are now matched and the
+  test was repeated ([details](docs/2-dereverberation.md#26-the-network-helps-the-filter)).
 - **Three claims corrected.** The solver's walls were called rigid, but they are pressure-release walls
   ([details](docs/1-solver.md#corrections)). A first accuracy table for the C++ kernel rested on single runs, and
   the tests on Linux contradicted it ([details](docs/5-kernels.md)). The C++ speed-up was first summarised as 29 to
   590 times; at 128 x 128 it is only 17.
-- **Not done:** ViSQOL, training with several seeds, training on measured
-  rooms, and a surrogate on a coarser grid.
+- **Not done:** ViSQOL, training on measured rooms or on longer recordings, moving speakers, noise, and a surrogate on a coarser grid.
 
 ## Limits
 
@@ -97,7 +101,8 @@ from 2.21 to 2.49 dB (AIR) and from 2.62 to 2.40 dB (MIT), and changes none of t
   networks.
 - 20 simulated test rooms and 4 test speakers, one of them female. The surrogate and the placement task use
   64 x 64 grids, rooms of 1.9 m.
-- One training run per reported model. How much the results vary with the seed was not measured.
+- The speech networks were trained four times, the surrogate and the placement policies once. How much those vary with the seed was not
+  measured.
 
 ## Run it
 

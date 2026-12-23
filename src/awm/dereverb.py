@@ -4,6 +4,8 @@
   implementation (Drude et al. 2018). Blind: it needs no room parameters. It sees the whole signal.
 - `online_wpe`: the same filter estimated recursively (RLS), frame by frame from the past only. This is
   the classical opponent with the same latency as the causal mask model: one STFT window, 32 ms.
+- `dnn_wpe` and `online_fcp`: the same recursion helped by the mask network, still causal and with the same
+  latency (step 2.6).
 - `late_reverb_subtraction`: spectral subtraction of the late reverberation (Lebart et al. 2001).
   It models the late part as an exponentially decaying copy of the past power spectrum and needs
   the RT60. Here it gets the true RT60 of the simulated room (an oracle), which flatters it.
@@ -50,7 +52,8 @@ def wpe(
 
 
 def rls_filter(
-    Y: np.ndarray, power: np.ndarray, taps: int, delay: int, alpha: float, regularisation: float
+    Y: np.ndarray, power: np.ndarray, taps: int, delay: int, alpha: float, regularisation: float,
+    estimate: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Recursive least squares behind `online_wpe`, one channel. Y and power: (frames, bins).
 
@@ -59,10 +62,15 @@ def rls_filter(
     with w[t] = (Y[t - delay], ..., Y[t - delay - taps + 1]). Returns the prediction errors
     Y[t] - g[t-1]^H w[t], each with the filter from the frames before t, and the last filter (bins, taps).
 
+    With `estimate`, a guess D of the wanted signal (frames, bins), this becomes forward convolutive prediction:
+    w[t] holds past frames of D instead of Y, and g is fitted to Y - D, the reverberation according to that guess.
+    The output is still Y[t] - g[t-1]^H w[t].
+
     Same recursion as `nara_wpe.wpe.online_wpe_step`, which starts one frame further back for the same
     `delay`. The inverse covariance is kept without its factor alpha^-(t+1), so forgetting costs nothing."""
     frames, bins = Y.shape
-    newest_first = np.vstack([np.zeros((taps + delay - 1, bins)), Y])[::-1]
+    source = Y if estimate is None else estimate
+    newest_first = np.vstack([np.zeros((taps + delay - 1, bins)), source])[::-1]
     forget = alpha ** np.arange(1.0, frames + 1)
     Z, G = np.empty_like(Y), np.zeros((bins, taps), dtype=complex)
     for f in range(bins):
@@ -72,11 +80,12 @@ def rls_filter(
         for t in range(frames):
             now = frames - 1 - t
             w = y[now + delay : now + delay + taps]
-            z = y[now] - np.vdot(g, w)
+            z = Y[t, f] - np.vdot(g, w)
             Pw = zhemv(1.0, P, w)
             denominator = weight[t] + np.vdot(w, Pw).real
             P = zher(-1.0 / denominator, Pw, a=P, overwrite_a=1)
-            g += Pw * (z.conjugate() / denominator)
+            error = z if estimate is None else z - estimate[t, f]
+            g += Pw * (error.conjugate() / denominator)
             Z[t, f] = z
     return Z, G
 
@@ -116,6 +125,71 @@ def online_wpe(
     Y = wpe_stft(x, size=n_fft, shift=hop)  # (frames, bins)
     Z, _ = rls_filter(Y, causal_power(Y, power_frames), taps, delay, alpha, regularisation)
     return _fit_length(wpe_istft(Z, size=n_fft, shift=hop), len(x))
+
+
+def _network_estimate(Y: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """The mask of the network (bins, its frames) applied to the STFT Y of the filter (frames, bins).
+
+    Both use 512-point windows every 128 samples, but the network's frame k is centred on sample 128 k and the
+    filter's frame t ends there plus 128: frame t belongs to k = t - 1. Frames the network does not have
+    keep the input (the first one, which no causal mask covers yet) or the last mask (the fade-out)."""
+    k = np.minimum(np.arange(len(Y)) - 1, mask.shape[1] - 1)
+    D = Y * mask[:, k].T
+    D[0] = Y[0]
+    return D
+
+
+def dnn_wpe(
+    x: np.ndarray,
+    mask: np.ndarray,
+    taps: int = 40,
+    delay: int = 6,
+    alpha: float = 0.9999,
+    power_frames: int = 3,
+    regularisation: float = 1000.0,
+    floor: float = 0.01,
+) -> np.ndarray:
+    """Online WPE weighted with the power of the network's output (Kinoshita et al. 2017) instead of the
+    power of the reverberant input. `mask` is the network's mask for x (`models.mask_numpy`).
+
+    The weight is at least `floor` times the input's power: where the mask is close to 0 the frame would
+    otherwise get an almost unlimited weight. Defaults: chosen on the validation rooms for 10 s recordings from a cold
+    start (scripts/tune_assisted_filter.py)."""
+    from nara_wpe.utils import istft as wpe_istft
+    from nara_wpe.utils import stft as wpe_stft
+
+    x = np.asarray(x, dtype=np.float64)
+    Y = wpe_stft(x, size=512, shift=128)
+    power = np.maximum(causal_power(_network_estimate(Y, mask), power_frames), floor * causal_power(Y, power_frames))
+    Z, _ = rls_filter(Y, power, taps, delay, alpha, regularisation)
+    return _fit_length(wpe_istft(Z, size=512, shift=128), len(x))
+
+
+def online_fcp(
+    x: np.ndarray,
+    mask: np.ndarray,
+    taps: int = 40,
+    delay: int = 6,
+    alpha: float = 0.9999,
+    power_frames: int = 8,
+    regularisation: float = 3.0,
+    share: float = 1.0,
+) -> np.ndarray:
+    """Forward convolutive prediction (Wang et al. 2021) with the recursion of `online_wpe`: the filter predicts the
+    late reverberation from past frames of the network's output, and that prediction is subtracted from
+    the input. The frames are weighted with the input's power, as in `online_wpe`.
+
+    `mask` must give the output its true level (a network trained with SI-SDR does not: scale it first). `share` scales the
+    output on purpose: below 1 the filter is fitted to the reverberation plus a part of the wanted signal, which moves it
+    towards WPE, where the whole input is predicted."""
+    from nara_wpe.utils import istft as wpe_istft
+    from nara_wpe.utils import stft as wpe_stft
+
+    x = np.asarray(x, dtype=np.float64)
+    Y = wpe_stft(x, size=512, shift=128)
+    D = share * _network_estimate(Y, mask)
+    Z, _ = rls_filter(Y, causal_power(Y, power_frames), taps, delay, alpha, regularisation, estimate=D)
+    return _fit_length(wpe_istft(Z, size=512, shift=128), len(x))
 
 
 def late_reverb_subtraction(

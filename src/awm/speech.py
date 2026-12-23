@@ -179,6 +179,13 @@ class ReverbSpeechDataset:
         utterance before the crop and, as far as needed, the speaker's previous utterances.
         Returns (reverberant context + crop, target of the crop, samples of context).
         Without context this is the item itself; with it, the crop also hears the tail of what came before."""
+        x, y = self.recording(i, seconds)
+        n = len(x) - self.crop
+        return x, y[n:], n
+
+    def recording(self, i: int, seconds: float) -> tuple[np.ndarray, np.ndarray]:
+        """`with_context`, but with the target of the context as well: (reverberant, target), both
+        `seconds` plus one crop long."""
         d = self.draw(i)
         k, n = d["utterance"], int(round(seconds * self.fs))
         clean = self.clean(k)
@@ -199,7 +206,7 @@ class ReverbSpeechDataset:
         reverberant = reverberate(speech, h, start)
         target = early_target(speech, h, self.fs, self.early_ms, start)
         g = self.level / (np.sqrt(np.mean(reverberant[s:] ** 2)) + 1e-12)
-        return (g * reverberant[s - n :]).astype(np.float32), (g * target[s:]).astype(np.float32), n
+        return (g * reverberant[s - n :]).astype(np.float32), (g * target[s - n :]).astype(np.float32)
 
     def __getitem__(self, i: int):
         x, y, _ = self.with_context(i, 0.0)

@@ -1,7 +1,9 @@
 import numpy as np
+import pytest
 
 from awm.audio import band_limit, si_sdr
-from awm.dereverb import late_reverb_subtraction, online_wpe, rls_filter, wpe
+from awm.crn_numpy import stft as network_stft
+from awm.dereverb import _network_estimate, dnn_wpe, late_reverb_subtraction, online_fcp, online_wpe, rls_filter, wpe
 from awm.speech import ReverbSpeechDataset
 from synthetic import F_HI, FS, decaying_rir, rir_set, syllables
 
@@ -65,6 +67,95 @@ def test_rls_filter_matches_the_library():
         z, P, g = online_wpe_step(padded[t : t + taps + delay], power[t], P, g, alpha, taps, delay - 1)
         np.testing.assert_allclose(Z[t], z[:, 0], atol=1e-10)
     np.testing.assert_allclose(G, g[:, :, 0], atol=1e-10)
+
+
+def test_rls_filter_with_an_estimate_is_forward_convolutive_prediction():
+    # Now the filter predicts Y - D from past frames of D, and the output is still Y minus the prediction.
+    from nara_wpe.wpe import build_y_tilde
+
+    rng = np.random.default_rng(3)
+    frames, bins, taps, delay, alpha, regularisation = 120, 3, 8, 2, 0.99, 2.0
+    Y, D, power = complex_noise(rng, frames, bins), complex_noise(rng, frames, bins), rng.uniform(0.5, 2.0, (frames, bins))
+    Z, G = rls_filter(Y, power, taps, delay, alpha, regularisation, estimate=D)
+    for f in range(bins):
+        W = np.array(build_y_tilde(D[None, :, f], taps, delay))
+        weighted = W * alpha ** np.arange(frames - 1, -1, -1.0) / power[:, f]
+        R = weighted @ W.conj().T + regularisation * alpha**frames * np.eye(taps)
+        np.testing.assert_allclose(G[f], np.linalg.solve(R, weighted @ (Y - D)[:, f].conj()), atol=1e-12)
+    # the last output uses the filter from the frames before it
+    _, before = rls_filter(Y[:-1], power[:-1], taps, delay, alpha, regularisation, estimate=D[:-1])
+    np.testing.assert_allclose(Z[-1], [Y[-1, f] - np.vdot(before[f], D[-1 - delay :: -1, f][:taps]) for f in range(bins)])
+
+
+def causal_mask(x):
+    """Stands in for the network: a mask in its layout that depends on the current frame only."""
+    power = np.abs(network_stft(x)) ** 2
+    return power / (power + 1.0)
+
+
+def ideal_mask(x, y):
+    return np.minimum(np.abs(network_stft(y)) / (np.abs(network_stft(x)) + 1e-9), 1.0)
+
+
+@pytest.mark.parametrize("position", [3000, 8000, 8064, 12345])
+def test_mask_and_filter_frames_line_up(position):
+    # A click must be loudest in the frame that also gets the mask of the network's loudest frame.
+    from nara_wpe.utils import stft
+
+    x = np.zeros(16000)
+    x[position] = 1.0
+    Y = stft(x, size=512, shift=128)
+    loudest = np.argmax(np.sum(np.abs(network_stft(x)) ** 2, axis=0))
+    mask = np.zeros((257, network_stft(x).shape[1]))
+    mask[:, loudest] = 1.0
+    kept = np.flatnonzero(np.any(_network_estimate(Y, mask)[1:] != 0, axis=1)) + 1
+    assert list(kept) == [np.argmax(np.sum(np.abs(Y) ** 2, axis=1))]
+
+
+def test_dnn_wpe_without_a_mask_is_online_wpe():
+    x = syllables(seconds=1.5)
+    ones = np.ones((257, 1 + len(x) // 128))
+    settings = {"taps": 10, "power_frames": 3, "regularisation": 100.0}
+    np.testing.assert_allclose(dnn_wpe(x, ones, **settings), online_wpe(x, **settings), atol=1e-12)
+
+
+def test_online_fcp_without_a_mask_does_nothing():
+    # The network says there is no reverberation, so there is nothing to predict.
+    x = syllables(seconds=1.5)
+    np.testing.assert_allclose(online_fcp(x, np.ones((257, 1 + len(x) // 128)), taps=10), x, atol=1e-12)
+
+
+def test_online_fcp_needs_the_level_of_the_estimate():
+    # A dry signal and a perfect estimate that is too quiet: the filter takes the missing level for reverberation and harms the
+    # signal. This is why scripts/time_course.py matches the level first.
+    x = syllables(seconds=1.5)
+    ones = np.ones((257, 1 + len(x) // 128))
+    assert si_sdr(online_fcp(x, 0.6 * ones, taps=10), x) < 30
+    np.testing.assert_allclose(online_fcp(x, 0.6 * ones, taps=10), online_fcp(x, ones, taps=10, share=0.6), atol=1e-12)
+
+
+@pytest.mark.parametrize("method", [dnn_wpe, online_fcp])
+def test_assisted_filters_are_causal(method):
+    # As for online WPE; the mask is recomputed, so a misplaced frame of the mask would show up here.
+    x = syllables(seconds=2.0)
+    cut, changed = 16000, x.copy()
+    changed[cut:] = syllables(seconds=2.0, seed=9)[cut:]
+    a, b = method(x, causal_mask(x), taps=10), method(changed, causal_mask(changed), taps=10)
+    np.testing.assert_allclose(a[: cut - 512], b[: cut - 512], atol=1e-9)
+    assert np.abs(a[cut:] - b[cut:]).max() > 0.1
+
+
+@pytest.mark.parametrize("method", [dnn_wpe, online_fcp])
+def test_assisted_filters_do_not_depend_on_the_level(method):
+    x, _ = reverberant_items(0.8, n=1)[0]
+    mask = causal_mask(x)
+    np.testing.assert_allclose(method(100 * x, mask, taps=10), 100 * method(x, mask, taps=10), rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize("method", [dnn_wpe, online_fcp])
+def test_assisted_filters_reduce_reverberation_with_an_ideal_mask(method):
+    gains = [si_sdr(method(x, ideal_mask(x, y)), y) - si_sdr(x, y) for x, y in reverberant_items(0.8)]
+    assert np.mean(gains) > 0.5
 
 
 def test_online_wpe_is_causal():

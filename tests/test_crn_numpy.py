@@ -45,3 +45,7 @@ def test_numpy_model_equals_the_pytorch_model(tmp_path, n_bins, channels):
     reference = models.enhance_numpy(net, noisy)
     assert len(ours) == len(x)
     assert np.linalg.norm(ours - reference) < 1e-3 * np.linalg.norm(reference)
+    # the filters of step 2.6 get the mask from either and the output from the mask
+    assert np.allclose(models.mask_numpy(net, noisy), crn_numpy.mask_numpy(copy, noisy), atol=1e-4)
+    from_mask = crn_numpy.apply_mask(models.mask_numpy(net, noisy), noisy)
+    assert np.linalg.norm(from_mask - reference) < 1e-3 * np.linalg.norm(reference)

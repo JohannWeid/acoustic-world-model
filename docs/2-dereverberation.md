@@ -5,7 +5,9 @@
 A causal mask network of about 1 M parameters, trained on simulated rooms, against two classical methods: in the
 solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on measured rooms (2.4). It does not beat
 WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
-cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on.
+cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
+make up for the first two seconds, but is the best method after them. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
 
@@ -87,8 +89,8 @@ learning rate halved when the validation score stalls. The checkpoint with the b
 validation items was kept. That was epoch 19 of 20 (validation 8.44 dB). The run took 14 minutes on a
 Tesla T4 (Google Colab, `notebooks/colab_train.ipynb`). This is the second training: the first one, on the
 laptop CPU in 70 minutes, used RIRs with the direct-sound flaw (see [corrections](1-solver.md#corrections)). Weights are not in the
-repository; the command below reproduces them up to the randomness of the GPU. How much the result varies
-with the seed has not been measured.
+repository; the command below reproduces them up to the randomness of the GPU. The numbers of this section belong to
+this one training (seed 1). Three more trainings are in [their own section](#four-trainings-instead-of-one).
 
 **Evaluation without PyTorch.** Windows blocked PyTorch's unsigned library on the laptop at the time, so the scores of 2.2 to 2.4 and 5.4 were computed with the same network in numpy
 (`src/awm/crn_numpy.py`, `--engine numpy`). With the first models it gives the SI-SDR of the earlier PyTorch
@@ -151,7 +153,7 @@ Limits of these numbers, in addition to those of 2.1:
 - The model was trained and tested on the same simulator, with the same RIR generator and the same
   band limit. A gap to WPE on simulated rooms says nothing yet about measured rooms (step 2.4), where
   WPE needs no retraining and the model may not transfer.
-- One architecture and one training run, with no tuning of size, loss or learning rate beyond the
+- One architecture, with no tuning of size, loss or learning rate beyond the
   first setting. The model has had 40 000 training items, that is 14 minutes on a T4. A longer run may
   close part of the gap. Whether it would has not been measured.
 - The model only changes magnitudes and keeps the reverberant phase.
@@ -286,7 +288,7 @@ Limits of these numbers, in addition to those of 2.1 and 2.2:
 - Above 1.1 kHz the rooms are not simulated. Every result in the high band, and every full-band number
   that includes it, depends on the hybrid RIR and its limits listed above. The test that can show how
   much of this carries over to real rooms is the one on measured RIRs (step 2.4).
-- One training run, with an architecture changed from 2.2 to stay at about 1 M parameters. Whether a
+- An architecture changed from 2.2 to stay at about 1 M parameters. Whether a
   larger or longer-trained model would close the gap to WPE has not been measured.
 
 ## 2.4 Measured rooms
@@ -377,7 +379,8 @@ What the numbers show:
   and in the two stairway RIRs with the longest decay (by about 1 dB). It is behind in the meeting room
   (by 0.8 to 1.8 dB) and in the third stairway RIR (1.3 dB); in the office it is 0.7 dB behind to level. Why
   the full-band model does better than the solver-band model below 1.1 kHz on AIR (+2.20 against +1.52 dB) I
-  have not found out. On MIT the two are close (+1.14 and +0.98 dB).
+  have not found out. It is not the seed: over the whole band all four full-band trainings (+2.07 to +2.24 dB) are ahead of all four
+  solver-band trainings (+1.41 to +1.65 dB). On MIT the two are close (+1.14 and +0.98 dB).
 - **The full-band model's lead above the crossover does not survive.** On the hybrid RIRs it was
   0.97 dB ahead of WPE above 1.1 kHz; on real high-frequency reverberation it is 0.55 dB (AIR) and
   2.31 dB (MIT) behind. That is the limit stated in 2.3, now measured.
@@ -391,8 +394,9 @@ What the numbers show:
 - **Training again changed the models' transfer more than their score at home.** The measured RIRs are the
   same as before the direct-sound fix, so only the models differ. The first solver-band model gained +1.08 dB
   on AIR and +0.87 dB on MIT, the new one +1.52 and +0.98 dB; the full-band model went from +2.23 to +2.24
-  and from +1.04 to +1.14 dB. With one training run each, the correct alignment cannot be told apart from the
-  randomness of training.
+  and from +1.04 to +1.14 dB. Four trainings with the correct alignment tell most of this apart from chance: only the old
+  +1.08 dB on AIR lies outside their range (+1.41 to +1.65 dB), the other three old values lie inside. There was only one
+  training with the old alignment.
 - **The real rooms differ from the simulated ones in C50 more than in decay time.** At equal decay time,
   the MIT places have a C50 4.4 to 6.7 dB higher than the simulated rooms. AIR is closer to them. That fits
   the model doing worst on MIT, but it does not explain everything: on items with an input below 10 dB,
@@ -517,7 +521,8 @@ What the numbers show:
   is within the uncertainty.
 - **Once the filter has adapted, the order is reversed, on MIT by even more than in the simulation.** After 10 s of speech the online WPE is
   1.10 ± 0.43 dB ahead on the simulated rooms (17 of 20) and 2.00 ± 0.23 dB on MIT (129 of 139 places). It is then only 0.2 to 0.3 dB
-  behind the WPE that sees everything. The network gains 0.1 dB from the same 10 s: it does not learn the room while it runs.
+  behind the WPE that sees everything. The network gains 0.1 dB from the same 10 s: it does not learn the room while it runs. It was
+  trained on items of 3 s, though, so this may be a result of the training rather than of this kind of network.
 - **On AIR the case after 10 s is open**: 0.57 ± 1.15 dB for the filter, which wins in three of the four rooms and loses in the fourth.
 - **The filter needs only 1 to 2 s of speech to catch up.** With the cold-start setting it is level with the network after 1 s and ahead
   after 2 s, in 17 of 20 rooms. So the network's lead is confined to the very start of a recording.
@@ -533,4 +538,164 @@ Limits of these numbers:
 - The measured rooms after 10 s were scored in the full band only, and the time of the change on the simulated rooms only.
 - Speaker and microphone do not move during the 10 s. In a real room they do, and the filter has to adapt again.
 - The network was trained on 3 s items. Training on longer ones might teach it to use the past.
+- The network's numbers in this section come from one training. Section 2.6 repeats the comparison second by second with four.
 - In the tables for 10 s the online WPE has its own setting. The run with one setting throughout ends at 5 s.
+
+## Four trainings instead of one
+
+**Why.** Every number of the network in 2.2 to 2.5 comes from one training. Another random start gives other weights, and a
+difference of 0.4 dB to WPE could be luck.
+
+**Method.** Both models were trained three more times on a T4 (seeds 2, 3 and 4; `notebooks/colab_seeds.ipynb`), with all other settings
+read from the log of the first run. The rule was written into [PLAN.md](../PLAN.md) (step 2.2) before the trainings started: the same
+300 items per set as before, all four seeds reported, none left out. The scores of seed 1 reproduce the earlier files to within
+0.0002 dB.
+
+```bash
+python scripts/train_seeds.py --seeds 2 3 4 --device cuda --workers 2 --keep DIR   # 75 min on a T4
+python scripts/eval_dereverb.py --split test --n-items 300 --full-band --wpe-taps 40 --wpe-delay 6 --online-wpe --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt runs/crn_2_3_seed3.pt runs/crn_2_3_seed4.pt --engine numpy --jobs 4 --out results/seeds_2_3_test.json
+python scripts/summarise_seeds.py results/seeds_2_3_test.json results/seeds_2_3_air.json results/seeds_2_3_mit.json results/seeds_2_2_test.json results/seeds_2_2_air.json results/seeds_2_2_mit.json --out results/seeds_summary.json
+```
+
+The other five files use the same command with `--measured data/measured/air.npz` or `mit.npz`, and without `--full-band` and with the
+`crn_2_2` models for the solver band.
+
+SI-SDR gain in dB from a cold start. ± is the 95 % interval over rooms, "sd" the standard deviation over the four trainings:
+
+| | Simulated, full band | AIR, full band | MIT, full band | Simulated, solver band | AIR, solver band | MIT, solver band |
+|---|---|---|---|---|---|---|
+| CRN, seed 1 (reported above) | +2.08 | +2.24 | +1.14 | +2.06 | +1.52 | +0.98 |
+| CRN, seed 2 | +2.12 | +2.16 | +1.10 | +2.01 | +1.41 | +0.81 |
+| CRN, seed 3 | +2.13 | +2.11 | +1.01 | +1.95 | +1.53 | +0.84 |
+| CRN, seed 4 | +2.15 | +2.07 | +0.94 | +2.11 | +1.65 | +1.03 |
+| **CRN, mean of the four** | **+2.12 ± 0.43** (sd 0.03) | **+2.15 ± 0.69** (sd 0.07) | **+1.05 ± 0.19** (sd 0.09) | **+2.03 ± 0.43** (sd 0.07) | **+1.53 ± 0.22** (sd 0.10) | **+0.92 ± 0.19** (sd 0.10) |
+| CRN minus WPE, paired | -0.35 ± 0.32 | -0.06 ± 1.16 | -1.57 ± 0.20 | -0.48 ± 0.33 | -0.67 ± 0.66 | -1.65 ± 0.20 |
+| CRN minus online WPE, paired | +0.83 ± 0.34 | +0.84 ± 0.71 | +0.60 ± 0.23 | +0.68 ± 0.31 | +0.22 ± 0.33 | +0.45 ± 0.23 |
+
+What the numbers show:
+
+- **The conclusions do not depend on the seed.** In both bands all four trainings are behind WPE on the simulated rooms and on MIT, and ahead of the
+  cold-started online WPE on all three sets, on AIR in the solver band within the uncertainty. On AIR in the full band they stay level with
+  WPE (+0.03 to -0.14 dB).
+- **The rooms matter more than the training.** The gains spread by 0.03 to 0.10 dB over the trainings (standard deviation). The intervals
+  over rooms are 2 to 15 times as wide.
+- **Seed 1 was a lucky one on MIT, by little.** It has the best full-band gain there (+1.14 against +1.05 dB on average).
+- The spread is larger on the measured sets (0.07 to 0.10 dB) than on the simulated rooms (0.03 and 0.07 dB): the trainings agree more on
+  rooms like those they were trained on.
+
+Limits: four trainings give a rough standard deviation. All of them share the training rooms and speakers, so the choice
+of these 160 rooms is not covered. The tables by frequency band, RT60 and item in 2.2 to 2.4, 5.4, and the numbers after 1 to 10 s of speech in 2.5
+belong to seed 1. Section 2.6 follows all four over 10 s.
+
+## 2.6 The network helps the filter
+
+**Why.** 2.5 suggests starting with the network and handing over to the filter. The published way out of the filter's slow start is
+another one: let the network help the filter. If that closes the gap, a hand-over has no point.
+
+**Methods**, all causal, with one STFT window (32 ms) of latency, and no new training:
+
+- **Mask network** (2.3) and **online WPE** (2.5) on their own.
+- **DNN-WPE** ([Kinoshita et al. 2017](https://doi.org/10.21437/Interspeech.2017-733)): the same filter, weighted with the power of the
+  network's output instead of the power of the reverberant input.
+- **Online FCP**, forward convolutive prediction ([Wang et al. 2021](https://arxiv.org/abs/2108.07376)): the filter predicts the late
+  reverberation from past frames of the network's output instead of the reverberant past.
+
+`dnn_wpe` and `online_fcp` in `src/awm/dereverb.py` share the recursion of `online_wpe`. The tests compare online FCP with the
+direct solution of its least-squares problem and DNN-WPE under a mask of ones with online WPE, and check that the network's frames line up
+with the filter's and that no output depends on later input.
+
+**Rule.** Fixed in [PLAN.md](../PLAN.md) before any test room was scored. Items are 10 s of running speech, every method starts from
+nothing. Scored is the SI-SDR gain in ten windows of 1 s, pauses left out, with all four trainings of 2.3. *The gap is closed* if a helped
+filter is in no window more than 0.2 dB below the better of network and online WPE, on the simulated rooms and on MIT. *A hand-over is worth
+building* only if an oracle that picks the better output in every window is on average at least 0.3 dB above the best fixed switching time.
+
+**A correction after the first test run.** One of the four trainings behaved differently in the first second. The cause was mine: the networks
+were trained with SI-SDR, which ignores the level, and their outputs are too quiet by a factor of 1.09 to 1.50, different for each training. The
+helped filters took the missing level for reverberation. Now one factor per network, measured on the validation rooms, restores the level.
+The settings of the two helped filters were searched again on the validation rooms and the test was repeated. The first run is kept in
+`results/time_course_2_6_*_unmatched.json`. It leads to the same decisions: there, DNN-WPE gains 2.69 dB on the simulated rooms over the 10 s (now
+2.71) and online FCP 2.31 dB (now 2.12: the new setting is better on the validation rooms, not on the test rooms).
+
+**Settings** on 40 validation items, one per method for the whole 10 s, chosen by the mean gain over the ten windows. All use 40 taps, a delay of 6
+frames and a forgetting factor of 0.9999:
+
+| Method | Power frames | Regularisation | Other | Mean gain | First second |
+|---|---|---|---|---|---|
+| Online WPE | 5 | 100 | | +3.03 dB | +0.28 dB |
+| DNN-WPE | 3 | 1000 | power at least 0.01 of the input's | +3.00 dB | +0.92 dB |
+| Online FCP | 8 | 3 | network output scaled by 0.3 | +3.05 dB | +0.10 dB |
+| Mask network | | | | +2.65 dB | +2.08 dB |
+
+- Online FCP as published uses the output at its full level. That gives +2.57 dB, with +1.00 dB in the first second. Scaled down, the
+  filter fits a part of the wanted signal too and behaves more like WPE.
+- No setting of any search gains more than 1.10 dB in the first second. The choice of settings does not explain the gap there.
+- The best fixed switching time from the network to online WPE is 2 s.
+
+```bash
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 6 --out results/assisted_filter_val_coarse.json
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 6 --taps 40 --wpe-power-frames 5 --wpe-regularisation 100 --dnn-power-frames 3 --dnn-regularisation 300 500 1000 2000 --fcp-delay 6 --fcp-power-frames 3 8 --fcp-regularisation 3 10 30 100 --fcp-share 1.0 0.7 --out results/assisted_filter_val_level.json   # 11 min
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 6 --taps 40 --wpe-power-frames 5 --wpe-regularisation 100 --dnn-power-frames 3 --dnn-regularisation 1000 --fcp-delay 6 --fcp-power-frames 8 --fcp-regularisation 1 3 10 --fcp-share 0.15 0.3 --out results/assisted_filter_val_share.json
+python scripts/time_course.py --split test --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt runs/crn_2_3_seed3.pt runs/crn_2_3_seed4.pt --switch 2 --jobs 6 --out results/time_course_2_6_test.json   # 40 min
+python scripts/time_course.py --replot results/time_course_2_6_test.json results/time_course_2_6_mit.json --figure results/time_course_2_6.svg
+```
+
+The measured rooms use `--measured data/measured/mit.npz` or `air.npz`. The files `assisted_filter_val_{coarse,edges,fcp}.json` were made before the
+correction. From them only the setting of online WPE is still used, which does not depend on a network.
+
+![SI-SDR gain of the mask network, online WPE, DNN-WPE and online FCP in each of the first ten seconds, on simulated rooms and on MIT](../results/time_course_2_6.svg)
+
+SI-SDR gain over the input in dB, 300 items per set, means over rooms and over the four trainings:
+
+| Simulated (20 rooms), second | 1 | 2 | 3 | 4 | 5 | 10 | all ten |
+|---|---|---|---|---|---|---|---|
+| Mask network | +1.81 ± 0.44 | +2.17 ± 0.43 | +2.00 ± 0.45 | +2.23 ± 0.46 | +2.14 ± 0.45 | +2.13 ± 0.46 | +2.11 ± 0.43 |
+| Online WPE | -0.59 ± 0.99 | +0.89 ± 0.86 | +1.97 ± 0.61 | +2.33 ± 0.68 | +2.59 ± 0.71 | +3.22 ± 0.62 | +2.21 ± 0.67 |
+| DNN-WPE | +0.59 ± 0.43 | +1.74 ± 0.52 | +2.61 ± 0.41 | +2.84 ± 0.45 | +2.97 ± 0.48 | +3.46 ± 0.40 | +2.71 ± 0.41 |
+| Online FCP | -0.78 ± 1.09 | +0.89 ± 0.86 | +1.93 ± 0.59 | +2.28 ± 0.61 | +2.51 ± 0.65 | +3.10 ± 0.50 | +2.12 ± 0.63 |
+| DNN-WPE minus the better of network and online WPE | -1.22 ± 0.16 | -0.43 ± 0.22 | +0.61 ± 0.27 | +0.52 ± 0.27 | +0.38 ± 0.28 | +0.24 ± 0.26 | +0.13 ± 0.17 |
+
+| MIT (139 places), second | 1 | 2 | 3 | 4 | 5 | 10 | all ten |
+|---|---|---|---|---|---|---|---|
+| Mask network | +0.81 ± 0.22 | +0.99 ± 0.21 | +1.04 ± 0.17 | +1.03 ± 0.19 | +1.10 ± 0.17 | +1.01 ± 0.19 | +1.03 ± 0.17 |
+| Online WPE | -2.07 ± 0.49 | -0.39 ± 0.51 | +1.58 ± 0.32 | +2.18 ± 0.38 | +2.67 ± 0.33 | +2.93 ± 0.35 | +1.87 ± 0.31 |
+| DNN-WPE | -0.30 ± 0.31 | +0.72 ± 0.36 | +2.16 ± 0.26 | +2.57 ± 0.31 | +3.04 ± 0.30 | +3.25 ± 0.31 | +2.45 ± 0.25 |
+| Online FCP | -2.78 ± 0.54 | -0.70 ± 0.54 | +1.28 ± 0.35 | +1.90 ± 0.41 | +2.41 ± 0.36 | +2.71 ± 0.36 | +1.57 ± 0.34 |
+| DNN-WPE minus the better of network and online WPE | -1.11 ± 0.24 | -0.27 ± 0.24 | +0.58 ± 0.17 | +0.40 ± 0.16 | +0.37 ± 0.16 | +0.32 ± 0.14 | +0.15 ± 0.10 |
+
+Combinations of two outputs, computed from the scores (gain over all ten windows):
+
+| | Simulated | AIR (4 rooms) | MIT |
+|---|---|---|---|
+| Network for 2 s, then online WPE | +2.58 ± 0.57 | +2.54 ± 0.17 | +2.29 ± 0.26 |
+| Oracle: the better of these two in every window | +3.15 ± 0.51 | +3.03 ± 0.29 | +2.54 ± 0.23 |
+| Oracle minus fixed switch, paired | +0.57 ± 0.17 | +0.49 ± 0.38 | +0.24 ± 0.05 |
+| Not planned: network for 2 s, then DNN-WPE | +2.87 ± 0.39 | +2.51 ± 0.34 | +2.59 ± 0.23 |
+
+What the numbers show:
+
+- **The gap at the start is not closed.** In the first second the network is 1.22 dB (simulated) and 1.11 dB (MIT) ahead of the better helped
+  filter, in the second one 0.43 and 0.27 dB. By the rule, neither DNN-WPE nor online FCP passes. In the first second on MIT all three filters
+  make the recordings worse on average.
+- **From the third second on, the helped filter is the best method.** DNN-WPE is then 0.23 to 0.61 dB above the better of the other two on the simulated
+  rooms and 0.27 to 0.58 dB on MIT. So the network is of use after the start as well, as a guide for the filter. On AIR
+  DNN-WPE is level with online WPE from the third second on. That DNN-WPE improves on online WPE was known: Kinoshita et al. report it for speech
+  recognition.
+- **Online FCP does not help here.** It is level with online WPE on the simulated rooms, behind it on MIT, and ahead only on the four AIR rooms (by up to 0.36 dB, within
+  the uncertainty).
+- **A cleverer hand-over: yes in the simulation, no on MIT.** The oracle is 0.57 dB above the fixed switch on the simulated rooms and 0.24 dB on MIT,
+  where the threshold was 0.3 dB. The rule did not say what to do when the sets disagree. Since the oracle also profits from
+  chance differences in single windows and no real system can reach it, I take this as a no.
+- **Network first, then the helped filter** is on average better than the planned switch by 0.30 ± 0.21 dB on the simulated rooms and 0.29 ± 0.10 dB on MIT, and
+  level on AIR (-0.02 ± 0.22 dB). This was not in the plan; I computed it after seeing the first test run. On the validation rooms it was not ahead (+3.19
+  against +3.29 dB), so it needs new rooms before it counts as a result.
+- **The seed matters little.** Over the ten windows, the four trainings give DNN-WPE +2.69 to +2.74 dB on the simulated rooms and +2.42 to +2.47 dB on MIT.
+- **When online WPE overtakes the network:** they are level in the third and fourth second on the simulated rooms, and the filter is ahead from the
+  fifth on; on MIT it is ahead from the third on. In the tenth second it is
+  1.08 ± 0.38 and 1.92 ± 0.30 dB ahead, close to the 1.10 and 2.00 dB that 2.5 found with one training.
+
+Limits of these numbers:
+
+- The network was not trained for this use, and only on 3 s items. Published systems train the network for the filter it guides.
+- One speaker, no noise, nobody moves. After a movement the filter has to adapt again.
+- One microphone. Both kinds of helped filter were proposed for several microphones as well, where they have more to work with.
+- The settings come from 40 simulated validation items and one training. On such a small set, differences below about 0.1 dB between settings mean nothing.
