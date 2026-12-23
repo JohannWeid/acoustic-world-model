@@ -7,9 +7,10 @@ PyTorch. With it the test rooms of milestone 2 were simulated again at 48 kHz (5
 
 The C++ kernel (5.1), the CUDA kernels (5.2), the speed of both (5.3) and a 48 kHz run (5.4). The laptop has no NVIDIA
 GPU, so the CUDA kernels are built, tested and timed on Google Colab with `notebooks/colab_cuda.ipynb`. They
-were built and timed there on a Tesla T4; **the result of their correctness tests (against the C++ kernel,
-1e-5) was not recorded**, so the GPU timings below stand without that check for now. Step 5.4 uses
-the C++ kernel for a 48 kHz run.
+were built and timed there on a Tesla T4. Their correctness tests were run in a later Colab session, also on a T4 and
+with the same kernel source: naive and tiled stay within a relative error of 1e-5 of the C++ kernel over 2000 steps
+with a source and receivers (`results/kernels_cuda_test.txt`, all 20 kernel tests passed). Step 5.4 uses the
+C++ kernel for a 48 kHz run.
 
 ```bash
 pip install -e ".[kernels]"       # CMake and pybind11; needs a C++ compiler (Windows: Visual Studio 2022 Build Tools)

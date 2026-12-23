@@ -83,7 +83,6 @@ from 2.21 to 2.49 dB (AIR) and from 2.62 to 2.40 dB (MIT), and changes none of t
   ([details](docs/1-solver.md#corrections)). A first accuracy table for the C++ kernel rested on single runs, and
   the tests on Linux contradicted it ([details](docs/5-kernels.md)). The C++ speed-up was first summarised as 29 to
   590 times; at 128 x 128 it is only 17.
-- **Not recorded:** the result of the CUDA kernels' correctness tests on the GPU. Their timings stand without that check.
 - **Not done:** ViSQOL, training with several seeds, training on measured
   rooms, and a surrogate on a coarser grid.
 
@@ -115,7 +114,7 @@ The 130 tests check physics and mathematics rather than only that the code runs:
 stability, reciprocity, constant energy without damping and the right decay with it, mirror sources at walls, the
 hybrid impulse responses against a known one, causality of the network and of online WPE, the conservation laws of the corrected
 rollouts, and the C++ kernel against the numpy solver. GitHub Actions runs them on Linux and Windows; the two CUDA
-tests need a GPU.
+tests need a GPU and passed on a Tesla T4 (`results/kernels_cuda_test.txt`).
 
 ## Layout
 

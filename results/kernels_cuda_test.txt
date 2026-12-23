@@ -1,0 +1,32 @@
+commit 368a728
+Tesla T4, 580.82.07
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /content/acoustic-world-model
+configfile: pyproject.toml
+plugins: langsmith-0.17.0, anyio-4.16.0, platformdirs-4.15.1, typeguard-4.7.0
+collecting ... collected 20 items
+
+tests/test_kernels.py::test_one_step_equals_numpy[uniform-False-soft] PASSED [  5%]
+tests/test_kernels.py::test_one_step_equals_numpy[uniform-False-rigid] PASSED [ 10%]
+tests/test_kernels.py::test_one_step_equals_numpy[uniform-True-soft] PASSED [ 15%]
+tests/test_kernels.py::test_one_step_equals_numpy[uniform-True-rigid] PASSED [ 20%]
+tests/test_kernels.py::test_one_step_equals_numpy[map-False-soft] PASSED [ 25%]
+tests/test_kernels.py::test_one_step_equals_numpy[map-False-rigid] PASSED [ 30%]
+tests/test_kernels.py::test_one_step_equals_numpy[map-True-soft] PASSED  [ 35%]
+tests/test_kernels.py::test_one_step_equals_numpy[map-True-rigid] PASSED [ 40%]
+tests/test_kernels.py::test_simulation_within_1e5_of_numpy PASSED        [ 45%]
+tests/test_kernels.py::test_rigid_walls_within_1e5_apart_from_the_room_mean[False] PASSED [ 50%]
+tests/test_kernels.py::test_rigid_walls_within_1e5_apart_from_the_room_mean[True] PASSED [ 55%]
+tests/test_kernels.py::test_threads_do_not_change_the_result PASSED      [ 60%]
+tests/test_kernels.py::test_split_run_equals_one_run[False] PASSED       [ 65%]
+tests/test_kernels.py::test_split_run_equals_one_run[True] PASSED        [ 70%]
+tests/test_kernels.py::test_energy_conserved_without_damping PASSED      [ 75%]
+tests/test_kernels.py::test_damping_removes_energy_at_the_solver_rate PASSED [ 80%]
+tests/test_kernels.py::test_impulse_responses_equal_numpy PASSED         [ 85%]
+tests/test_kernels.py::test_state_must_be_float32 PASSED                 [ 90%]
+tests/test_kernels.py::test_cuda_equals_cpu[naive] PASSED                [ 95%]
+tests/test_kernels.py::test_cuda_equals_cpu[tiled] PASSED                [100%]
+
+============================== 20 passed in 4.46s ==============================

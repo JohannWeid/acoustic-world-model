@@ -159,11 +159,10 @@ beat it; the surrogate is not cheaper than the solver here, which the report sta
         20 runs). With rigid walls the room's mean pressure is undamped and its rounding error depends on
         the last bits of the inputs (4e-6 to 7e-5); without it within 2e-6. The form a p - b p[n-1] + c L p
         with float32 coefficients was off by up to 1e-2 with rigid walls; p + D - d D + c L p fixes it.
-- [ ] 5.2 CUDA kernel, first naive, then with shared memory tiling. Correctness against 5.1.
+- [x] 5.2 CUDA kernel, first naive, then with shared memory tiling. Correctness against 5.1.
   - [x] Written (`kernels/fdtd_cuda.cu`), tests in `tests/test_kernels.py`, Colab notebook.
   - [x] Built and timed on a Tesla T4 (Colab). The tiled version is 1.4 to 1.5 times slower than the naive.
-  - [ ] Result of the correctness tests on the GPU (not recorded in the first run; `notebooks/colab_seeds.ipynb`
-        runs them again and saves the output).
+  - [x] Correctness tests on a T4: naive and tiled within 1e-5 of the C++ kernel (`results/kernels_cuda_test.txt`).
 - [x] 5.3 Benchmark on a named GPU: time per step against grid size, effective memory bandwidth against the
       GPU's peak, and the speed-up over numpy and over a PyTorch implementation.
   - [x] CPU half on the laptop: 17 to 590 times faster than numpy; beyond the 12 MB L3 cache bound by the
