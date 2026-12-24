@@ -39,15 +39,16 @@ def test_batches_equal_the_recordings_made_on_the_cpu(seconds):
 
 
 def test_only_the_long_way_can_use_earlier_pieces():
-    model, piece = small_model().eval(), FS
-    a = torch.tensor(np.stack([syllables(3.0, seed=k) for k in range(2)]), dtype=torch.float32)
+    # float64: an untrained network forgets fast, and in float32 the rest soon disappears in the rounding
+    model, piece = small_model().double().eval(), FS
+    a = torch.tensor(np.stack([syllables(3.0, seed=k) for k in range(2)]))
     b = a.clone()
     b[:, :piece] = 3 * a[:, :piece].flip(-1)  # another first piece, the other two unchanged
     with torch.no_grad():
         change = {forget: (enhance(model, a, piece, forget) - enhance(model, b, piece, forget)).abs() for forget in (True, False)}
     assert change[True][:, piece:].max() == 0
-    # not only through the STFT frames across the border: still there 0.5 s later
-    assert change[False][:, piece + FS // 2 :].max() > 0
+    # not only through the STFT frames across the border, which end after 32 ms: still there 0.1 s later
+    assert change[False][:, piece + FS // 10 :].max() > 1e-10
     assert change[True][:, :piece].max() > 0
 
 
