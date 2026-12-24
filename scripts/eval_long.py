@@ -5,7 +5,7 @@ The slow parts run where they are fast, each into a file of its own, here for th
     python scripts/eval_long.py --groups wpe --new-rooms data/rirs_new.npz --seed 1 --out results/long_2_7_new_wpe.json
     python scripts/eval_long.py --groups long control --device cuda --runs DIR --new-rooms data/rirs_new.npz --seed 1 --out results/long_2_7_new_networks.json
     python scripts/eval_long.py --combine results/long_2_7_new_wpe.json results/long_2_7_new_networks.json --out results/long_2_7_new.json
-    python scripts/eval_long.py --decide results/long_2_7_new.json results/long_2_7_mit.json
+    python scripts/eval_long.py --decide results/long_2_7_new.json results/long_2_7_mit.json --figure results/long_2_7.svg
 
 and with --measured data/measured/mit.npz instead of --new-rooms ... --seed 1 for MIT.
 
@@ -152,6 +152,43 @@ def show(name, s):
     print("by the rule: " + "; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in verdict(s).items()))
 
 
+def plot(results, path):
+    """One panel per result file: both ways of training and online WPE over the seconds."""
+    import matplotlib
+
+    matplotlib.use("svg")  # the Agg backend's DLL is blocked on the development laptop
+    import matplotlib.pyplot as plt
+
+    ink, ink2, grid = "#191919", "#666666", "#e5e5e5"
+    plt.rcParams.update({"font.size": 9, "font.family": "sans-serif", "svg.fonttype": "none", "svg.hashsalt": "awm",
+                         "axes.edgecolor": ink2, "axes.labelcolor": ink, "xtick.color": ink2, "ytick.color": ink2,
+                         "axes.spines.top": False, "axes.spines.right": False})
+    styles = {tc.WPE: ("online WPE", "#257de0", "-", "o", True), "long": ("network, memory kept for 21 s in training", "#f47230", "-", "o", True),
+              "control": ("network, memory reset every 3 s in training", "#8a3a10", ":", "s", False)}
+    fig, axes = plt.subplots(1, len(results), figsize=(4.6 * len(results), 3.9), sharey=True, squeeze=False)
+    for ax, result in zip(axes[0], results):
+        ax.axhline(0, color=ink2, lw=0.8)
+        for name, (label, color, line, marker, band) in styles.items():
+            c = result["summary"]["curves"][name]
+            mean, half = np.array(c["mean"]), np.array(c["half"])
+            x = np.arange(len(mean)) + 0.5
+            if band:
+                ax.fill_between(x, mean - half, mean + half, color=color, alpha=0.15, lw=0)
+            ax.plot(x, mean, line, color=color, lw=2, marker=marker, ms=4 if band else 6, mec=color, mfc=color if band else "none", label=label)
+        ax.set_xticks(np.arange(0, len(mean) + 1, 2))
+        ax.grid(True, axis="y", color=grid, lw=0.6)
+        ax.set_axisbelow(True)
+        ax.set_xlabel("time since the start (s)")
+        n, measured = len(set(result["rooms"])), result["parts"][0]["measured"]
+        ax.set_title(f"MIT, {n} measured places" if measured else f"simulated, {n} new rooms", loc="left", fontsize=9.5, color=ink)
+    axes[0, 0].set_ylabel("SI-SDR gain over the input (dB)")
+    axes[0, -1].legend(frameon=False, loc="lower right", fontsize=8.5)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, metadata={"Date": None})
+    print(f"wrote {path}")
+
+
 def main():
     ap = tc.arguments(__doc__, n_items=300, split="test")
     ap.set_defaults(seconds=20)
@@ -163,16 +200,20 @@ def main():
     ap.add_argument("--threads", type=int, default=2, help="torch threads of the networks")
     ap.add_argument("--combine", type=Path, nargs="+", default=None, help="join the parts of one test set and summarise")
     ap.add_argument("--decide", type=Path, nargs="+", default=None, help="apply the rule to finished result files")
+    ap.add_argument("--figure", type=Path, default=None, help="with --decide: draw the curves, one panel per file")
     args = ap.parse_args()
     read = lambda paths: [json.loads(p.read_text(encoding="utf-8")) for p in paths]
     if args.decide:
-        sets = [r["summary"] for r in read(args.decide)]
+        results = read(args.decide)
+        sets = [r["summary"] for r in results]
         for path, s in zip(args.decide, sets):
             show(path.name, s)
         print()
         for question in ("uses the past", "a matter of the training length"):
             answers = {verdict(s)[question] for s in sets}
             print(f"{question}: " + ({True: "yes", False: "no"}[answers.pop()] if len(answers) == 1 else "the sets disagree, no general claim"))
+        if args.figure:
+            plot(results, args.figure)
         return
     if args.combine:
         parts = read(args.combine)

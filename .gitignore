@@ -10,3 +10,4 @@ runs/
 *.pyd
 *.so
 *.zip
+results/long_2_7_*_*.json

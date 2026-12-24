@@ -24,6 +24,7 @@ that the classical filter is ahead, and it gets better still when the network gu
 | How fast can the solver be? | **17 to 590 times faster than numpy** in C++ on a laptop CPU, depending on the grid size, and on a 4096 x 4096 grid 22 times faster again on a Tesla T4. | [5](docs/5-kernels.md) |
 | And in real time, where the classical method may not look ahead either? | **Only in the first two seconds.** In the first second the network gains 1.81 dB and online WPE loses 0.59 dB. In the third they are level, in the tenth it is 2.13 against 3.22 dB, and on the MIT places 1.01 against 2.93 dB. | [2.5](docs/2-dereverberation.md#25-the-causal-opponent-online-wpe), [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
 | Can the network help the filter over its slow start? | **Not over the start, but afterwards.** A filter guided by the network is still 1.2 dB behind the network alone in the first second. From the third second on it is the best of all on the simulated rooms and on MIT, by 0.2 to 0.6 dB. On 40 further simulated rooms the margin is smaller, 0.1 to 0.4 dB, and fades after 7 s. | [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
+| Does the network learn the room if it is trained on long recordings? | **No.** Trained on 21 s with its memory kept, it is 0.01 dB better in the seconds 11 to 20 than the same network whose memory was reset every 3 s, and 0.05 dB on MIT. Online WPE stays 1.33 and 2.06 dB ahead. | [2.7](docs/2-dereverberation.md#27-training-on-long-recordings) |
 | Does a solver with three times the bandwidth change the first answer? | **No.** With rooms simulated at 48 kHz, valid up to 3.4 kHz instead of 1.1 kHz, WPE stays ahead by about the same margin. | [5.4](docs/5-kernels.md#54-the-solver-at-48-khz-valid-up-to-34-khz) |
 
 ### Speech dereverberation
@@ -46,7 +47,8 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
   on the same CPU, in the full band about 5 times.
 - **It needs no time to adapt, but the filter needs little.** In the first second the network is 2.41 ± 0.63 dB ahead of online
   WPE, in the third they are level. In the tenth the filter is ahead by 1.08 ± 0.38 dB on the simulated rooms and by
-  1.92 ± 0.30 dB on the MIT places. The network does not get better over those 10 s; it was trained on items of 3 s.
+  1.92 ± 0.30 dB on the MIT places. The network does not get better over those 10 s, and training it on recordings
+  of 21 s does not change that.
 - **The training seed hardly matters.** Over four trainings the network's gain has a standard deviation of 0.03 dB on the simulated
   rooms and 0.09 dB on MIT ([details](docs/2-dereverberation.md#four-trainings-instead-of-one)).
 

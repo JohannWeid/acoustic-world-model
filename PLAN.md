@@ -107,24 +107,27 @@ carries information up to 8 kHz. Two steps, in this order:
         0.57 dB simulated, 0.24 dB MIT, so a cleverer hand-over is not worth building. Not planned, to be tested on new rooms: network for 2 s,
         then DNN-WPE.
 
-- [ ] 2.7 **Does the network learn the room if training shows it long recordings?** So far it was trained on items of 3 s and gains nothing
+- [x] 2.7 **Does the network learn the room if training shows it long recordings?** So far it was trained on items of 3 s and gains nothing
       from what it heard before (2.5, 2.6). That can be the training and not the network: Quan and Li (2024, arXiv 2403.07675) found for
       networks with six microphones that they keep improving with time once they are fine-tuned on long signals. Fixed before any training:
-  - [ ] Two ways to train on the same recordings, 21 s of running speech of one speaker in one room. *Long*: the network runs through the
+  - [x] Two ways to train on the same recordings, 21 s of running speech of one speaker in one room. *Long*: the network runs through the
         whole recording. *Control*: its state is reset every 3 s, so every piece is an input of its own as in 2.3. The loss is the same,
         the SI-SDR of each 3 s piece. So the two differ in nothing but what the network can remember.
-  - [ ] Both start from one common network per seed, trained for 8 epochs in the way of the control (short training first, long training after it, as
+  - [x] Both start from one common network per seed, trained for 8 epochs in the way of the control (short training first, long training after it, as
         in the paper), then 12 epochs each. One epoch is 1000 recordings in batches of 4. Together 117 h of audio per network, 3.5 times 2.3,
         so the control also shows what more training alone does. Network, rooms and speakers as in 2.3, seeds 1 to 4.
-  - [ ] The epoch is chosen on 60 validation recordings that the network runs through in one go, for both ways alike.
-  - [ ] Test on 20 s, windows of 1 s, methods and settings of 2.6: 40 new simulated rooms that nothing was ever scored on
+  - [x] The epoch is chosen on 60 validation recordings that the network runs through in one go, for both ways alike.
+  - [x] Test on 20 s, windows of 1 s, methods and settings of 2.6: 40 new simulated rooms that nothing was ever scored on
         (`generate_rirs.py --n-rooms 400 --seed 1 --only-split test`, own noise above the solver band) and MIT. The 20 old rooms and AIR are reported.
         Added while the trainings were still running: 300 recordings per set as in 2.6, `scripts/eval_long.py`. The helped filters are not
         scored on 20 s, the decision does not need them.
-  - [ ] Decision on the mean of the seconds 11 to 20, networks averaged over the seeds, paired over rooms, on the new rooms and on MIT.
+        - [ ] Still open: the 20 old rooms and AIR.
+  - [x] Decision on the mean of the seconds 11 to 20, networks averaged over the seeds, paired over rooms, on the new rooms and on MIT.
         *The network uses the past* if long minus control is at least 0.2 dB and its interval is above 0.
         *The lead of the filter was a matter of the training length* if the long network is less than 0.2 dB behind online WPE. Then
         2.5 and 2.6 say so. If the two sets disagree, each is reported on its own and no general claim is made.
+        Result (24.12.2026, `results/long_2_7_{new,mit}.json`): twice no, on both sets. Long minus control +0.01 +- 0.00 dB on the new rooms and
+        +0.05 +- 0.02 dB on MIT; long minus online WPE -1.33 +- 0.33 and -2.06 +- 0.23 dB.
   - [x] With the networks of 2.3 on the same new rooms, 10 s as in 2.6: the unplanned finding of 2.6. *Confirmed* if the network for 2 s, then DNN-WPE is
         better than the network for 2 s, then online WPE, with the interval of the paired difference above 0.
         Result (24.12.2026, 600 items, `results/time_course_2_7_handover.json`): confirmed, +0.18 +- 0.10 dB, smaller than the +0.30 dB of the first look.

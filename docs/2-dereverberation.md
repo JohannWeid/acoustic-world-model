@@ -6,7 +6,8 @@ A causal mask network of about 1 M parameters, trained on simulated rooms, again
 solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on measured rooms (2.4). It does not beat
 WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
 cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
-make up for the first two seconds, but is the best method after them. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+make up for the first two seconds, but is the best method after them. Training the network on recordings of 21 s does not teach it to use
+what it heard before (2.7). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -522,7 +523,7 @@ What the numbers show:
 - **Once the filter has adapted, the order is reversed, on MIT by even more than in the simulation.** After 10 s of speech the online WPE is
   1.10 ± 0.43 dB ahead on the simulated rooms (17 of 20) and 2.00 ± 0.23 dB on MIT (129 of 139 places). It is then only 0.2 to 0.3 dB
   behind the WPE that sees everything. The network gains 0.1 dB from the same 10 s: it does not learn the room while it runs. It was
-  trained on items of 3 s, though, so this may be a result of the training rather than of this kind of network.
+  trained on items of 3 s, though, so this could have been a result of the training. Section [2.7](#27-training-on-long-recordings) tests that: it is not.
 - **On AIR the case after 10 s is open**: 0.57 ± 1.15 dB for the filter, which wins in three of the four rooms and loses in the fourth.
 - **The filter needs only 1 to 2 s of speech to catch up.** With the cold-start setting it is level with the network after 1 s and ahead
   after 2 s, in 17 of 20 rooms. So the network's lead is confined to the very start of a recording.
@@ -537,7 +538,7 @@ Limits of these numbers:
 
 - The measured rooms after 10 s were scored in the full band only, and the time of the change on the simulated rooms only.
 - Speaker and microphone do not move during the 10 s. In a real room they do, and the filter has to adapt again.
-- The network was trained on 3 s items. Training on longer ones might teach it to use the past.
+- The network was trained on 3 s items. Training on 21 s does not teach it to use the past (2.7).
 - The network's numbers in this section come from one training. Section 2.6 repeats the comparison second by second with four.
 - In the tables for 10 s the online WPE has its own setting. The run with one setting throughout ends at 5 s.
 
@@ -695,7 +696,7 @@ What the numbers show:
 
 Limits of these numbers:
 
-- The network was not trained for this use, and only on 3 s items. Published systems train the network for the filter it guides.
+- The network was not trained for this use, and only on 3 s items (longer ones do not help it, see 2.7). Published systems train the network for the filter it guides.
 - One speaker, no noise, nobody moves. After a movement the filter has to adapt again.
 - One microphone. Both kinds of helped filter were proposed for several microphones as well, where they have more to work with.
 - The settings come from 40 simulated validation items and one training. On such a small set, differences below about 0.1 dB between settings mean nothing.
@@ -727,3 +728,69 @@ python scripts/time_course.py --new-rooms data/rirs_new.npz --seed 1 --without-f
 - **The other results of 2.6 hold:** the network is ahead in the first two seconds (+2.28 ± 0.34 and +1.04 ± 0.31 dB against online WPE), and DNN-WPE does not close the gap
   (-1.26 ± 0.11 and -0.29 ± 0.16 dB). The oracle is +0.46 ± 0.08 dB above the fixed switch.
 - **One difference:** online WPE overtakes earlier here. It is ahead of the network by 0.30 ± 0.19 dB in the third second already, where both were level on the 20 old rooms.
+
+## 2.7 Training on long recordings
+
+**Why.** The network does not get better while it runs, online WPE does (2.5, 2.6). But the network had only ever seen items of 3 s, so there was nothing to learn from an earlier
+part of a recording. Quan and Li ([2024](https://arxiv.org/abs/2403.07675)) report for networks with six microphones that they keep improving with time once they are fine-tuned on long signals.
+
+**Method.** The plan and the rule for the decision were written into [PLAN.md](../PLAN.md) before the training. Both ways of training use the same recordings: 21 s of running speech of one speaker in
+one room. In the *long* way the network keeps its state through all 21 s. In the *control* the state is reset every 3 s. The loss is the same, the SI-SDR of each 3 s piece, so the two differ
+only in what the network can remember. For each of four seeds, both start from one common network (8 epochs in the way of the control) and train for 12 more epochs. That is 117 h of audio per network, 3.5 times as much as
+in 2.3, with the network, rooms and speakers of 2.3. A test checks the code on a task that can only be solved with memory.
+
+The test uses 300 recordings of 20 s per set. No network starts with knowledge of the room, and online WPE starts from nothing too. The simulated rooms are the 40 new ones from 2.6.
+
+```bash
+python scripts/train_long.py --seeds 1 2 3 4 --device cuda --workers 2 --keep DIR   # 4.1 h on a T4
+python scripts/eval_long.py --groups wpe --new-rooms data/rirs_new.npz --seed 1 --out results/long_2_7_new_wpe.json   # laptop
+python scripts/eval_long.py --groups reported --new-rooms data/rirs_new.npz --seed 1 --threads 4 --batch 2 --out results/long_2_7_new_reported.json   # laptop
+python scripts/eval_long.py --groups long control --device cuda --runs DIR/runs --new-rooms data/rirs_new.npz --seed 1 --out results/long_2_7_new_networks.json   # T4
+python scripts/eval_long.py --combine results/long_2_7_new_wpe.json results/long_2_7_new_reported.json results/long_2_7_new_networks.json --out results/long_2_7_new.json
+python scripts/eval_long.py --decide results/long_2_7_new.json results/long_2_7_mit.json --figure results/long_2_7.svg
+```
+
+For MIT, `--measured data/measured/mit.npz` takes the place of `--new-rooms data/rirs_new.npz --seed 1`. The combined files hold the scores of all parts; the parts themselves are not in the repository.
+
+![SI-SDR gain of the two ways of training and of online WPE in each of the first 20 seconds, on 40 new simulated rooms and on MIT](../results/long_2_7.svg)
+
+SI-SDR gain over the input in dB, means over rooms and over the four trainings:
+
+| Simulated (40 new rooms), second | 1 | 2 | 3 | 5 | 10 | 20 | 11 to 20 |
+|---|---|---|---|---|---|---|---|
+| Network, long way | +2.07 ± 0.24 | +2.46 ± 0.31 | +2.38 ± 0.27 | +2.71 ± 0.32 | +2.60 ± 0.25 | +2.43 ± 0.25 | +2.48 ± 0.25 |
+| Network, control | +2.16 ± 0.24 | +2.45 ± 0.31 | +2.38 ± 0.27 | +2.70 ± 0.32 | +2.58 ± 0.25 | +2.42 ± 0.25 | +2.47 ± 0.25 |
+| Network of 2.3 | +1.98 ± 0.22 | +2.29 ± 0.30 | +2.22 ± 0.27 | +2.52 ± 0.32 | +2.44 ± 0.24 | +2.26 ± 0.25 | +2.31 ± 0.24 |
+| Online WPE | -0.25 ± 0.54 | +1.07 ± 0.65 | +2.39 ± 0.44 | +3.32 ± 0.39 | +3.78 ± 0.37 | +4.03 ± 0.46 | +3.81 ± 0.41 |
+| Long way minus control, paired | -0.09 ± 0.02 | +0.01 ± 0.01 | +0.00 ± 0.01 | +0.01 ± 0.01 | +0.01 ± 0.01 | +0.01 ± 0.01 | +0.01 ± 0.00 |
+| Long way minus online WPE, paired | +2.33 ± 0.38 | +1.39 ± 0.46 | -0.01 ± 0.33 | -0.61 ± 0.35 | -1.18 ± 0.37 | -1.60 ± 0.37 | -1.33 ± 0.33 |
+| Control minus network of 2.3, paired | +0.18 ± 0.03 | +0.16 ± 0.02 | +0.16 ± 0.02 | +0.18 ± 0.03 | +0.14 ± 0.03 | +0.16 ± 0.02 | +0.16 ± 0.01 |
+
+| MIT (139 places), second | 1 | 2 | 3 | 5 | 10 | 20 | 11 to 20 |
+|---|---|---|---|---|---|---|---|
+| Network, long way | +0.77 ± 0.23 | +1.15 ± 0.18 | +1.14 ± 0.20 | +1.12 ± 0.20 | +1.19 ± 0.20 | +1.12 ± 0.19 | +1.15 ± 0.16 |
+| Network, control | +0.84 ± 0.22 | +1.14 ± 0.19 | +1.10 ± 0.20 | +1.07 ± 0.21 | +1.14 ± 0.21 | +1.06 ± 0.20 | +1.10 ± 0.17 |
+| Network of 2.3 | +0.74 ± 0.21 | +1.06 ± 0.18 | +1.06 ± 0.19 | +1.02 ± 0.19 | +1.08 ± 0.20 | +1.01 ± 0.19 | +1.05 ± 0.16 |
+| Online WPE | -2.32 ± 0.51 | -0.36 ± 0.50 | +1.49 ± 0.43 | +2.66 ± 0.33 | +3.18 ± 0.33 | +3.14 ± 0.35 | +3.20 ± 0.28 |
+| Long way minus control, paired | -0.07 ± 0.03 | +0.01 ± 0.02 | +0.04 ± 0.02 | +0.05 ± 0.02 | +0.04 ± 0.03 | +0.06 ± 0.03 | +0.05 ± 0.02 |
+| Long way minus online WPE, paired | +3.09 ± 0.37 | +1.51 ± 0.41 | -0.35 ± 0.33 | -1.55 ± 0.26 | -1.99 ± 0.27 | -2.02 ± 0.31 | -2.06 ± 0.23 |
+| Control minus network of 2.3, paired | +0.09 ± 0.04 | +0.08 ± 0.03 | +0.04 ± 0.03 | +0.04 ± 0.03 | +0.06 ± 0.03 | +0.05 ± 0.03 | +0.05 ± 0.02 |
+
+- **The network does not learn the room, even when the training lets it.** In the seconds 11 to 20 the long way is ahead of the control by 0.01 dB on the simulated rooms and by 0.05 ± 0.02 dB on MIT. The rule asked for
+  0.2 dB. Both intervals lie above 0, but differences of this size have no practical meaning. The four seeds agree (+0.00 to +0.01 dB and +0.01 to +0.08 dB).
+- **The lead of the filter is not a matter of the training length**, at least not up to 21 s. After ten seconds the long network is 1.33 ± 0.33 dB (simulated) and 2.06 ± 0.23 dB (MIT) behind online WPE. The rule
+  asked for less than 0.2 dB.
+- **What the long way costs:** 0.09 and 0.07 dB in the first second, where a network trained on 3 s pieces has seen seven times as many starts.
+- **More training helps a little, but not over time.** The control saw 3.5 times as much audio as the network of 2.3, with another schedule for the learning rate, and is better by 0.16 ± 0.01 dB on the simulated rooms and by 0.05 ± 0.02 dB on MIT, in every
+  second alike.
+- **The network's memory reaches back about one second.** I looked for the reason afterwards, on 40 recordings from the validation rooms (`python scripts/check_memory.py --out results/memory_check_2_7.json`, 13 min):
+  every network ran over them once in one go and once with a fresh state every 3 s. A fresh state costs the long way 0.38 ± 0.08 dB and the control 0.25 ± 0.06 dB in the first second after it, and nothing measurable
+  in the second one (+0.02 ± 0.02 and +0.00 ± 0.02 dB). The +0.02 dB of the third second come from the cut itself, which spoils the last STFT frames. So the state is of use, but not for learning a room.
+- **Online WPE** gains most in the first five seconds and then improves slowly, from +3.32 dB in the fifth to about +4.0 dB in the twentieth second on the simulated rooms. On MIT it stays at +3.1 to +3.4 dB from the eighth second on.
+
+Limits of these numbers:
+
+- They hold for this network (a causal mask network with 0.95 M parameters and one microphone), this loss and 117 h of audio. A network that estimates a filter, a larger one or one with several microphones may behave differently.
+- The loss scores each 3 s piece by itself. It rewards using the past, but it does not demand it.
+- Nobody moves, and there is no noise.
+- The rule named the 20 old rooms and AIR as sets to be reported as well. They have not been scored with these networks yet.

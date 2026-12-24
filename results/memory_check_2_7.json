@@ -1,0 +1,50 @@
+{
+ "args": {
+  "rirs": "data\\rirs.npz",
+  "speech": "data\\LibriSpeech\\dev-clean",
+  "runs": "runs",
+  "groups": [
+   "long",
+   "control"
+  ],
+  "seeds": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "n_items": 40,
+  "seconds": 21,
+  "threads": 4,
+  "out": "results\\memory_check_2_7.json"
+ },
+ "n_rooms": 19,
+ "cost_of_a_fresh_state": {
+  "long": {
+   "mean": [
+    0.37489511601351855,
+    0.0172832531626164,
+    0.021593824044058126
+   ],
+   "half": [
+    0.07808164898790237,
+    0.021987745631366306,
+    0.012106272184177808
+   ],
+   "largest_difference_in_first_piece": 0.636401335463513
+  },
+  "control": {
+   "mean": [
+    0.25365371625377753,
+    0.0019332405671061478,
+    0.01759560512134241
+   ],
+   "half": [
+    0.06087078981643582,
+    0.01788193279184945,
+    0.011159391363194696
+   ],
+   "largest_difference_in_first_piece": 0.569630710703509
+  }
+ }
+}
