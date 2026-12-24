@@ -3,6 +3,7 @@
     python scripts/time_course.py --split val --out results/time_course_2_6_val.json
     python scripts/time_course.py --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt --out results/time_course_2_6_test.json
     python scripts/time_course.py --measured data/measured/mit.npz --out results/time_course_2_6_mit.json
+    python scripts/time_course.py --new-rooms data/rirs_new.npz --seed 1 --without-fcp --n-items 600 --switch 2 --out results/time_course_2_7_handover.json
     python scripts/time_course.py --replot results/time_course_2_6_test.json results/time_course_2_6_mit.json --figure results/time_course_2_6.svg
 
 Each item is --seconds of running speech of one speaker in one room, and every method starts from nothing at its
@@ -53,10 +54,10 @@ def dataset(args):
     if args.measured:
         rirs = load_measured(args.measured)[0]
     else:
-        rirs = load_rirs(args.rirs, args.split)
-        rirs = hybrid_rirs(rirs, f_cross=rirs.f_solver)
+        rirs = load_rirs(args.new_rooms or args.rirs, args.split)
+        rirs = hybrid_rirs(rirs, f_cross=rirs.f_solver, seed=args.seed)
     return ReverbSpeechDataset(split_by_speaker(list_librispeech(args.speech))[args.split], rirs,
-                               n_items=args.n_items, seed=0, f_hi=None)
+                               n_items=args.n_items, seed=args.seed, f_hi=None)
 
 
 def recording(ds, i, seconds):
@@ -88,7 +89,8 @@ def output_level(net, args, n_items=40):
     simulated validation rooms, then the median."""
     from awm.models import mask_numpy
 
-    ds, factors = dataset(argparse.Namespace(**{**vars(args), "split": "val", "measured": None, "n_items": n_items})), []
+    here = {"split": "val", "measured": None, "new_rooms": None, "seed": 0, "n_items": n_items}
+    ds, factors = dataset(argparse.Namespace(**{**vars(args), **here})), []
     for i in range(n_items):
         x, y = recording(ds, i, args.seconds)
         est = apply_mask(mask_numpy(net, x), x)
@@ -152,7 +154,7 @@ def summarise(gains, rooms, n_models, switch=None):
     """Curves of all methods, averaged over the models, and their paired differences to network and online WPE.
     `switch`: the switching time in s; None takes the best one on these data (only allowed on the validation rooms)."""
     per_model = {name: [gains[name, "", 0 if name == WPE else m] for m in range(n_models)]
-                 for name in (NETWORK, WPE, DNN_WPE, FCP)}
+                 for name in (NETWORK, WPE, DNN_WPE, FCP) if (name, "", 0) in gains}
     pairs = list(zip(per_model[NETWORK], per_model[WPE]))
     windows = per_model[WPE][0].shape[1]
     scores = [curve(np.mean([switched(a, b, t) for a, b in pairs], axis=0), rooms)["all"][0]
@@ -170,7 +172,7 @@ def summarise(gains, rooms, n_models, switch=None):
         "windows": windows, "switch": t, "switch_scores": scores,
         "gain": {name: curve(g, rooms) for name, g in mean.items()},
         "gain_per_model": {name: [curve(g, rooms) for g in gs] for name, gs in per_model.items() if name != WPE},
-        "minus_better_of_two": {name: curve(mean[name] - better, rooms) for name in (DNN_WPE, FCP)},
+        "minus_better_of_two": {name: curve(mean[name] - better, rooms) for name in (DNN_WPE, FCP) if name in mean},
         "oracle_minus_switch": curve(mean[ORACLE] - mean[f"switch at {t} s"], rooms),
         "helped_switch_minus_switch": curve(mean[f"switch to {DNN_WPE} at {t} s"] - mean[f"switch at {t} s"], rooms),
         "scored_windows": float(np.mean(~np.isnan(mean[WPE]))),
@@ -210,6 +212,8 @@ def plot(results, path):
         ax.axhline(0, color=ink2, lw=0.8)
         x = np.arange(summary["windows"]) + 0.5
         for shift, (name, (color, line, marker)) in zip((-0.12, -0.04, 0.04, 0.12), styles.items()):
+            if name not in summary["gain"]:
+                continue
             c = summary["gain"][name]
             mean, half = np.array(c["mean"]), np.array(c["half"])
             ax.vlines(x + shift, mean - half, mean + half, color=color, lw=1, alpha=0.45)
@@ -234,6 +238,9 @@ def arguments(doc, n_items, split):
     ap = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--rirs", type=Path, default=Path("data/rirs.npz"))
     ap.add_argument("--measured", type=Path, default=None, help="file of measured RIRs instead of the simulated rooms")
+    ap.add_argument("--new-rooms", type=Path, default=None, help="score these simulated rooms; --rirs still gives the validation rooms")
+    ap.add_argument("--seed", type=int, default=0, help="draw of the items and of the noise above the solver band; another one "
+                    "for --new-rooms, or they share the noise of the old rooms with the same index")
     ap.add_argument("--speech", type=Path, default=Path("data/LibriSpeech/dev-clean"))
     ap.add_argument("--split", default=split, choices=["val", "test"])
     ap.add_argument("--model", type=Path, nargs="+", default=[Path("runs/crn_2_3.pt")], help="one file per training seed")
@@ -252,6 +259,7 @@ def to_json(args):
 def main():
     ap = arguments(__doc__, n_items=300, split="test")
     ap.add_argument("--switch", type=int, default=None, help="switching time in s, from the validation rooms")
+    ap.add_argument("--without-fcp", action="store_true", help=f"leave out {FCP}, half of the filter runs")
     ap.add_argument("--figure", type=Path, default=None)
     ap.add_argument("--replot", type=Path, nargs="+", default=None, help="only draw a figure, one panel per result file")
     args = ap.parse_args()
@@ -259,8 +267,10 @@ def main():
         return plot([json.loads(p.read_text(encoding="utf-8")) for p in args.replot], args.figure)
     if args.split == "test" and args.switch is None:
         ap.error("--switch is needed on test data: it is chosen on the validation rooms")
+    if args.new_rooms and args.seed == 0:
+        ap.error("--new-rooms needs its own --seed")
 
-    gains, rooms = score_all(args, [(method, "", s) for method, s in SETTINGS.items()])
+    gains, rooms = score_all(args, [(m, "", s) for m, s in SETTINGS.items() if not (args.without_fcp and m == FCP)])
     summary = summarise(gains, rooms, len(args.model), args.switch)
     print_summary(summary)
     if args.out:

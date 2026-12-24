@@ -119,12 +119,15 @@ carries information up to 8 kHz. Two steps, in this order:
   - [ ] The epoch is chosen on 60 validation recordings that the network runs through in one go, for both ways alike.
   - [ ] Test on 20 s, windows of 1 s, methods and settings of 2.6: 40 new simulated rooms that nothing was ever scored on
         (`generate_rirs.py --n-rooms 400 --seed 1 --only-split test`, own noise above the solver band) and MIT. The 20 old rooms and AIR are reported.
+        Added while the trainings were still running: 300 recordings per set as in 2.6, `scripts/eval_long.py`. The helped filters are not
+        scored on 20 s, the decision does not need them.
   - [ ] Decision on the mean of the seconds 11 to 20, networks averaged over the seeds, paired over rooms, on the new rooms and on MIT.
         *The network uses the past* if long minus control is at least 0.2 dB and its interval is above 0.
         *The lead of the filter was a matter of the training length* if the long network is less than 0.2 dB behind online WPE. Then
         2.5 and 2.6 say so. If the two sets disagree, each is reported on its own and no general claim is made.
-  - [ ] With the networks of 2.3 on the same new rooms, 10 s as in 2.6: the unplanned finding of 2.6. *Confirmed* if the network for 2 s, then DNN-WPE is
+  - [x] With the networks of 2.3 on the same new rooms, 10 s as in 2.6: the unplanned finding of 2.6. *Confirmed* if the network for 2 s, then DNN-WPE is
         better than the network for 2 s, then online WPE, with the interval of the paired difference above 0.
+        Result (24.12.2026, 600 items, `results/time_course_2_7_handover.json`): confirmed, +0.18 +- 0.10 dB, smaller than the +0.30 dB of the first look.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.

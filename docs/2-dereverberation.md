@@ -687,7 +687,7 @@ What the numbers show:
   chance differences in single windows and no real system can reach it, I take this as a no.
 - **Network first, then the helped filter** is on average better than the planned switch by 0.30 ± 0.21 dB on the simulated rooms and 0.29 ± 0.10 dB on MIT, and
   level on AIR (-0.02 ± 0.22 dB). This was not in the plan; I computed it after seeing the first test run. On the validation rooms it was not ahead (+3.19
-  against +3.29 dB), so it needs new rooms before it counts as a result.
+  against +3.29 dB), so it needed new rooms before it could count as a result: [checked below](#the-same-again-on-40-new-rooms).
 - **The seed matters little.** Over the ten windows, the four trainings give DNN-WPE +2.69 to +2.74 dB on the simulated rooms and +2.42 to +2.47 dB on MIT.
 - **When online WPE overtakes the network:** they are level in the third and fourth second on the simulated rooms, and the filter is ahead from the
   fifth on; on MIT it is ahead from the third on. In the tenth second it is
@@ -699,3 +699,31 @@ Limits of these numbers:
 - One speaker, no noise, nobody moves. After a movement the filter has to adapt again.
 - One microphone. Both kinds of helped filter were proposed for several microphones as well, where they have more to work with.
 - The settings come from 40 simulated validation items and one training. On such a small set, differences below about 0.1 dB between settings mean nothing.
+
+### The same again on 40 new rooms
+
+"Network first, then the helped filter" was found by looking at the test rooms. To check it, I simulated 40 further rooms from the same distribution, with their own noise above
+the solver band, and wrote the rule into [PLAN.md](../PLAN.md) (step 2.7) before scoring them: *confirmed* if it is better than the network for 2 s, then online WPE, with
+the 95 % interval of the paired difference above 0. Networks, settings, switching time and the four test speakers are those of 2.6; 600 items, 15 per room on average as before. Online FCP is left out.
+
+```bash
+python scripts/generate_rirs.py --n-rooms 400 --seed 1 --engine cpu --only-split test --out data/rirs_new.npz   # 7 s
+python scripts/time_course.py --new-rooms data/rirs_new.npz --seed 1 --without-fcp --n-items 600 --switch 2 --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt runs/crn_2_3_seed3.pt runs/crn_2_3_seed4.pt --jobs 4 --out results/time_course_2_7_handover.json   # 61 min
+```
+
+| 40 new simulated rooms, second | 1 | 2 | 3 | 4 | 5 | 10 | all ten |
+|---|---|---|---|---|---|---|---|
+| Mask network | +2.03 ± 0.24 | +2.28 ± 0.27 | +2.26 ± 0.23 | +2.28 ± 0.26 | +2.28 ± 0.24 | +2.26 ± 0.24 | +2.25 ± 0.23 |
+| Online WPE | -0.26 ± 0.54 | +1.23 ± 0.52 | +2.56 ± 0.31 | +2.89 ± 0.33 | +3.20 ± 0.31 | +3.61 ± 0.34 | +2.68 ± 0.34 |
+| DNN-WPE | +0.77 ± 0.27 | +1.99 ± 0.34 | +2.95 ± 0.26 | +3.21 ± 0.25 | +3.45 ± 0.27 | +3.74 ± 0.28 | +3.04 ± 0.25 |
+| DNN-WPE minus the better of network and online WPE | -1.26 ± 0.11 | -0.29 ± 0.16 | +0.39 ± 0.13 | +0.33 ± 0.14 | +0.25 ± 0.12 | +0.13 ± 0.14 | +0.03 ± 0.10 |
+| Network for 2 s, then online WPE | +2.03 ± 0.24 | +2.28 ± 0.27 | +2.56 ± 0.31 | +2.89 ± 0.33 | +3.20 ± 0.31 | +3.61 ± 0.34 | +3.01 ± 0.29 |
+| Network for 2 s, then DNN-WPE | +2.03 ± 0.24 | +2.28 ± 0.27 | +2.95 ± 0.26 | +3.21 ± 0.25 | +3.45 ± 0.27 | +3.74 ± 0.28 | +3.19 ± 0.23 |
+| The last minus the one before, paired | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.39 ± 0.13 | +0.33 ± 0.14 | +0.25 ± 0.12 | +0.13 ± 0.14 | +0.18 ± 0.10 |
+
+- **Confirmed, but smaller:** +0.18 ± 0.10 dB over the ten seconds, where the first look had given +0.30 ± 0.21 dB. It is ahead in 26 of the 40 rooms, and with each of the
+  four trainings (+0.14 to +0.21 dB). The advantage lies in the seconds 3 to 7 (+0.24 to +0.39 dB). From the eighth on it is 0.09 to 0.13 dB, at the edge of the uncertainty or within it: online WPE has nearly caught up.
+- This is a check on new simulated rooms only. There are no new measured rooms, so for MIT the first look remains the only one.
+- **The other results of 2.6 hold:** the network is ahead in the first two seconds (+2.28 ± 0.34 and +1.04 ± 0.31 dB against online WPE), and DNN-WPE does not close the gap
+  (-1.26 ± 0.11 and -0.29 ± 0.16 dB). The oracle is +0.46 ± 0.08 dB above the fixed switch.
+- **One difference:** online WPE overtakes earlier here. It is ahead of the network by 0.30 ± 0.19 dB in the third second already, where both were level on the 20 old rooms.
