@@ -186,6 +186,25 @@ class ReverbSpeechDataset:
     def recording(self, i: int, seconds: float) -> tuple[np.ndarray, np.ndarray]:
         """`with_context`, but with the target of the context as well: (reverberant, target), both
         `seconds` plus one crop long."""
+        speech, r = self._speech(i, seconds)
+        n = len(speech) - self.crop - int(round(seconds * self.fs))  # where the result starts
+        h, start = self.rirs.rirs[r], self.rirs.direct_sound(r)
+        # Convolve everything, then cut, so the first sample kept also hears the reverberation
+        # of the speech before it.
+        reverberant = reverberate(speech, h, start)
+        target = early_target(speech, h, self.fs, self.early_ms, start)
+        g = self.level / (np.sqrt(np.mean(reverberant[-self.crop :] ** 2)) + 1e-12)
+        return (g * reverberant[n:]).astype(np.float32), (g * target[n:]).astype(np.float32)
+
+    def dry(self, i: int, seconds: float) -> tuple[np.ndarray, int]:
+        """What `recording` convolves, for doing it on a GPU (`long_training.Reverberator`): the clean speech, from one
+        RIR length before the first sample that `recording` returns (0 where nothing was said yet), and the index of the RIR."""
+        speech, r = self._speech(i, seconds)
+        n = self.rirs.rirs.shape[1] + int(round(seconds * self.fs)) + self.crop
+        return np.pad(speech[-n:], (max(0, n - len(speech)), 0)).astype(np.float32), r
+
+    def _speech(self, i: int, seconds: float) -> tuple[np.ndarray, int]:
+        """The clean speech up to the end of crop i, at least `seconds` plus one crop, and the index of the RIR."""
         d = self.draw(i)
         k, n = d["utterance"], int(round(seconds * self.fs))
         clean = self.clean(k)
@@ -198,15 +217,7 @@ class ReverbSpeechDataset:
             j += 1
             parts.insert(0, self.clean(same[(same.index(k) - j) % len(same)], pad=False))
             before += len(parts[0])
-        s += before
-        speech = np.concatenate(parts)[: s + self.crop]
-        h, start = self.rirs.rirs[d["rir"]], self.rirs.direct_sound(d["rir"])
-        # Convolve everything, then cut, so the first sample kept also hears the reverberation
-        # of the speech before it.
-        reverberant = reverberate(speech, h, start)
-        target = early_target(speech, h, self.fs, self.early_ms, start)
-        g = self.level / (np.sqrt(np.mean(reverberant[s:] ** 2)) + 1e-12)
-        return (g * reverberant[s - n :]).astype(np.float32), (g * target[s - n :]).astype(np.float32)
+        return np.concatenate(parts)[: s + before + self.crop], d["rir"]
 
     def __getitem__(self, i: int):
         x, y, _ = self.with_context(i, 0.0)

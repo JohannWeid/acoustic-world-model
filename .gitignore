@@ -9,3 +9,4 @@ data/
 runs/
 *.pyd
 *.so
+*.zip
