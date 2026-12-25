@@ -25,6 +25,7 @@ that the classical filter is ahead, and it gets better still when the network gu
 | And in real time, where the classical method may not look ahead either? | **Only in the first two seconds.** In the first second the network gains 1.81 dB and online WPE loses 0.59 dB. In the third they are level, in the tenth it is 2.13 against 3.22 dB, and on the MIT places 1.01 against 2.93 dB. | [2.5](docs/2-dereverberation.md#25-the-causal-opponent-online-wpe), [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
 | Can the network help the filter over its slow start? | **Not over the start, but afterwards.** A filter guided by the network is still 1.2 dB behind the network alone in the first second. From the third second on it is the best of all on the simulated rooms and on MIT, by 0.2 to 0.6 dB. On 40 further simulated rooms the margin is smaller, 0.1 to 0.4 dB, and fades after 7 s. | [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
 | Does the network learn the room if it is trained on long recordings? | **No.** Trained on 21 s with its memory kept, it is 0.01 dB better in the seconds 11 to 20 than the same network whose memory was reset every 3 s, and 0.05 dB on MIT. Online WPE stays 1.33 and 2.06 dB ahead. | [2.7](docs/2-dereverberation.md#27-training-on-long-recordings) |
+| Does the network lead again when the speaker changes position? | **Yes, for about two seconds.** After a jump to another position it is 1.87 dB ahead of online WPE in 40 simulated rooms and 1.64 dB in six measured ones (ACE). Going back to the network for 2 s and restarting the guided filter gains 0.58 and 0.68 dB over ten seconds, more than half of it through the restart. | [2.8](docs/2-dereverberation.md#28-the-speaker-changes-position), [2.9](docs/2-dereverberation.md#29-the-change-of-position-in-measured-rooms) |
 | Does a solver with three times the bandwidth change the first answer? | **No.** With rooms simulated at 48 kHz, valid up to 3.4 kHz instead of 1.1 kHz, WPE stays ahead by about the same margin. | [5.4](docs/5-kernels.md#54-the-solver-at-48-khz-valid-up-to-34-khz) |
 
 ### Speech dereverberation
@@ -49,6 +50,9 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
   WPE, in the third they are level. In the tenth the filter is ahead by 1.08 ± 0.38 dB on the simulated rooms and by
   1.92 ± 0.30 dB on the MIT places. The network does not get better over those 10 s, and training it on recordings
   of 21 s does not change that.
+- **After a change of position the filter has to start over, the network does not.** On 40 new simulated rooms the network is ahead again by
+  1.87 ± 0.53 dB in the two seconds after the change, on six measured rooms (ACE) by 1.64 ± 0.38 dB ([figure](results/position_change_2_9.svg)). One finding of the
+  simulation did not hold there: whether the old state of the filter is better than an empty one. In the measured rooms it is slightly worse.
 - **The training seed hardly matters.** Over four trainings the network's gain has a standard deviation of 0.03 dB on the simulated
   rooms and 0.09 dB on MIT ([details](docs/2-dereverberation.md#four-trainings-instead-of-one)).
 
@@ -90,7 +94,7 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
   ([details](docs/1-solver.md#corrections)). A first accuracy table for the C++ kernel rested on single runs, and
   the tests on Linux contradicted it ([details](docs/5-kernels.md)). The C++ speed-up was first summarised as 29 to
   590 times; at 128 x 128 it is only 17.
-- **Not done:** ViSQOL, training on measured rooms or on longer recordings, moving speakers, noise, and a surrogate on a coarser grid.
+- **Not done:** ViSQOL, training on measured rooms, speakers who walk (only a jump was tested), noise, and a surrogate on a coarser grid.
 
 ## Limits
 
@@ -117,7 +121,7 @@ python scripts/rt60_demo.py   # the solver against a target reverberation time
 The reports in `docs/` list the commands behind every number. Per-item results are in `results/`. Trained weights
 are not in the repository.
 
-The 130 tests check physics and mathematics rather than only that the code runs: arrival times against the speed of sound,
+About 160 tests check physics and mathematics rather than only that the code runs: arrival times against the speed of sound,
 stability, reciprocity, constant energy without damping and the right decay with it, mirror sources at walls, the
 hybrid impulse responses against a known one, causality of the network and of online WPE, the conservation laws of the corrected
 rollouts, and the C++ kernel against the numpy solver. GitHub Actions runs them on Linux and Windows; the two CUDA
@@ -128,7 +132,7 @@ tests need a GPU and passed on a Tesla T4 (`results/kernels_cuda_test.txt`).
 ```text
 src/awm/       fdtd, rooms                       solver, random rooms and their impulse responses
                audio, metrics, speech            SI-SDR, STOI, RT60, C50; LibriSpeech and the reverberant dataset
-               hybrid, measured                  full-band impulse responses; AIR and MIT IR Survey
+               hybrid, measured                  full-band impulse responses; AIR, MIT IR Survey and ACE
                dereverb, models, crn_numpy       classical baselines; the mask network in PyTorch and in numpy
                worlds, surrogate                 rooms with obstacles; the neural surrogate and its corrections
                placement, rl                     the absorber task; PPO
@@ -160,6 +164,7 @@ Nothing is stored in the repository; scripts fetch or generate it into `data/` (
 | LibriSpeech `dev-clean` (2703 utterances, 40 speakers, 16 kHz) | Panayotov et al. 2015, [openslr.org/12](https://www.openslr.org/12) | CC BY 4.0 | `scripts/fetch_librispeech.py` |
 | AIR, Aachen Impulse Response database 1.4 (binaural RIRs, 48 kHz) | Jeub, Schaefer and Vary 2009, [RWTH Aachen IKS](https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database) | MIT (licence file in the archive) | `scripts/fetch_measured_rirs.py` |
 | MIT IR Survey (270 audio files of everyday places, 32 kHz) | Traer and McDermott 2016, [mcdermottlab.mit.edu](https://mcdermottlab.mit.edu/Reverb/IR_Survey.html) | none stated by the authors; mirrors list CC BY 4.0 | `scripts/fetch_measured_rirs.py` |
+| ACE Challenge corpus, single-microphone part (14 RIRs in seven rooms, 48 kHz) | Eaton, Gaubitch, Moore and Naylor 2016, [Zenodo](https://zenodo.org/records/6257551) | CC BY 4.0 | `scripts/fetch_measured_rirs.py --only ace` |
 
 ## License
 

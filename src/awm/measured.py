@@ -1,6 +1,6 @@
-"""Measured room impulse responses for the sim-to-real check (milestone 2.4).
+"""Measured room impulse responses for the sim-to-real check (milestone 2.4) and the change of position (2.9).
 
-Two public sets, fetched by `scripts/fetch_measured_rirs.py`:
+Three public sets, fetched by `scripts/fetch_measured_rirs.py`:
 
 - AIR (Jeub et al. 2009): binaural RIRs in a booth, an office, a meeting room, a lecture room, a
   stairway and a former church, at several distances. One RIR per room and distance is used: the
@@ -8,6 +8,8 @@ Two public sets, fetched by `scripts/fetch_measured_rirs.py`:
   where several azimuths were measured. 48 kHz.
 - MIT IR Survey (Traer and McDermott 2016): 270 everyday places, indoors and outdoors, 1.5 m between
   loudspeaker and microphone. 32 kHz.
+- ACE Challenge corpus (Eaton et al. 2016), single-microphone part: seven rooms of a university (offices, meeting rooms,
+  lecture rooms, a lobby), each with two positions of the microphone. 48 kHz.
 
 Every RIR is brought into the form of the simulated ones (`prepare_rir`): resampled to their rate,
 its largest peak (taken as the direct sound) moved to a fixed index, and cut or zero-padded to their
@@ -74,6 +76,17 @@ def mit_rirs(root) -> list[MeasuredRir]:
         if h.ndim > 1:
             h = h[:, 0]
         out.append(MeasuredRir(path.stem, path.stem, h, int(fs)))
+    return out
+
+
+def ace_rirs(root) -> list[MeasuredRir]:
+    """The ACE single-microphone RIRs, <room>/<position>/<name>_RIR.wav: the folder of the room is the place."""
+    import soundfile as sf
+
+    out = []
+    for path in sorted(Path(root).rglob("*_RIR.wav")):
+        h, fs = sf.read(path, dtype="float64")
+        out.append(MeasuredRir(path.stem, path.parent.parent.name, h, int(fs)))
     return out
 
 

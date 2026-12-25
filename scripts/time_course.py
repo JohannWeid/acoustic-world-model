@@ -133,16 +133,21 @@ def by_room(gain, rooms):
         return np.array([np.nanmean(gain[rooms == r], axis=0) for r in np.unique(rooms)])
 
 
-def interval(room_means):
-    """Mean over rooms and 95 % half width, per column."""
+def interval(room_means, student=False):
+    """Mean over rooms and 95 % half width, per column. `student`: with the quantile of the t distribution instead of 1.96, for few rooms."""
     n = np.sum(~np.isnan(room_means), axis=0)
-    return np.nanmean(room_means, axis=0), 1.96 * np.nanstd(room_means, axis=0, ddof=1) / np.sqrt(n)
+    q = 1.96
+    if student:
+        from scipy.stats import t
+
+        q = t.ppf(0.975, n - 1)
+    return np.nanmean(room_means, axis=0), q * np.nanstd(room_means, axis=0, ddof=1) / np.sqrt(n)
 
 
-def curve(gain, rooms):
+def curve(gain, rooms, student=False):
     """Gain per window and averaged over the windows, each with its interval."""
     means = by_room(gain, rooms)
-    (m, h), (total, total_h) = interval(means), interval(np.nanmean(means, axis=1, keepdims=True))
+    (m, h), (total, total_h) = interval(means, student), interval(np.nanmean(means, axis=1, keepdims=True), student)
     return {"mean": m.tolist(), "half": h.tolist(), "all": [float(total[0]), float(total_h[0])]}
 
 

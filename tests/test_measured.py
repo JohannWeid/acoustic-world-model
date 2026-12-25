@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.io import savemat
 
-from awm.measured import MeasuredRir, air_rirs, load_measured, measured_rirset, mit_rirs, prepare_rir, save_measured
+from awm.measured import MeasuredRir, ace_rirs, air_rirs, load_measured, measured_rirset, mit_rirs, prepare_rir, save_measured
 from awm.metrics import band_rt60
 from awm.speech import ReverbSpeechDataset
 
@@ -69,6 +69,19 @@ def test_air_selection(tmp_path):
         ("air_binaural_office_0_0_1", "office", 48000),
         ("air_binaural_stairway_0_1_2_90", "stairway", 48000),
     ]
+
+
+def test_ace_folders_are_rooms(tmp_path):
+    import soundfile as sf
+
+    for room in ("Office_1", "Building_Lobby"):
+        for position in "12":
+            folder = tmp_path / "Single" / room / position
+            folder.mkdir(parents=True)
+            for kind in ("RIR", "Noise_Fan"):
+                sf.write(folder / f"Single_x_{position}_{kind}.wav", rir_at(48000, 0.4, seconds=0.2), 48000)
+    got = [(r.name, r.place, r.fs) for r in ace_rirs(tmp_path)]
+    assert got == [(f"Single_x_{p}_RIR", room, 48000) for room in ("Building_Lobby", "Office_1") for p in "12"]
 
 
 def test_mit_files_are_places(tmp_path):

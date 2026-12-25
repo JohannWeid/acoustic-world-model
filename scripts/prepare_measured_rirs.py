@@ -1,9 +1,10 @@
-"""Bring the measured RIRs into the form of the simulated ones (step 2.4).
+"""Bring the measured RIRs into the form of the simulated ones (steps 2.4 and 2.9).
 
     python scripts/fetch_measured_rirs.py --out data/measured
     python scripts/prepare_measured_rirs.py --out results/measured_rirs.json
+    python scripts/prepare_measured_rirs.py --sets ace --out results/measured_rirs_ace.json
 
-Writes data/measured/air.npz and data/measured/mit.npz (16 kHz, 1.2 s, direct sound at 2.5 ms, only
+Writes data/measured/<set>.npz (16 kHz, 1.2 s, direct sound at 2.5 ms, only
 RIRs with a decay time of 0.2 to 1.0 s in 300 to 900 Hz, the range of the simulated rooms) and lists
 every RIR with its decay time and whether it was kept. The simulated test rooms are listed the same way.
 It also prints C50 (early-to-late energy, 50 ms from the direct sound) in the solver band, for the
@@ -19,15 +20,18 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from awm.audio import band_limit  # noqa: E402
 from awm.fdtd import Room  # noqa: E402
-from awm.measured import air_rirs, measured_rirset, mit_rirs, save_measured  # noqa: E402
+from awm.measured import ace_rirs, air_rirs, measured_rirset, mit_rirs, save_measured  # noqa: E402
 from awm.metrics import band_rt60, clarity  # noqa: E402
 from awm.speech import load_rirs  # noqa: E402
+
+LOADERS = {"air": air_rirs, "mit": mit_rirs, "ace": ace_rirs}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--measured", type=Path, default=Path("data/measured"))
     ap.add_argument("--rirs", type=Path, default=Path("data/rirs.npz"), help="simulated RIRs, for comparison")
+    ap.add_argument("--sets", nargs="+", choices=list(LOADERS), default=["air", "mit"])
     ap.add_argument("--rt60-range", type=float, nargs=2, default=[0.2, 1.0])
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
@@ -55,8 +59,8 @@ def main():
     print(f"simulated test RIRs: {len(sim_rt60)}, decay time 300-900 Hz against target: mean {100 * err.mean():+.1f} %")
     c50_line("simulated test", sim_c50, sim_rt60)
 
-    for name, loader, sub in (("air", air_rirs, "air"), ("mit", mit_rirs, "mit")):
-        rirs = loader(args.measured / sub)
+    for name in args.sets:
+        rirs = LOADERS[name](args.measured / name)
         rirset, names, places, table = measured_rirset(rirs, fs=fs, n=n, rt60_range=tuple(args.rt60_range))
         save_measured(args.measured / f"{name}.npz", rirset, names, places, table)
         rt = np.array([t["rt60"] for t in table])
@@ -67,7 +71,7 @@ def main():
               f"{np.sum(rt > args.rt60_range[1])} above {args.rt60_range[1]} s")
         print(f"  decay time of the kept RIRs: median {np.median(rirset.rt60):.2f} s, "
               f"{np.min(rirset.rt60):.2f} to {np.max(rirset.rt60):.2f} s")
-        if name == "air":
+        if name != "mit":
             for place in sorted({t["place"] for t in table}):
                 rows = [t for t in table if t["place"] == place]
                 print(f"  {place:14s} " + ", ".join(f"{t['rt60']:.2f}{'' if t['kept'] else ' (out)'}" for t in rows))

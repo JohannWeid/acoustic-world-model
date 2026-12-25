@@ -32,6 +32,15 @@ def test_one_simulation_gives_all_microphones():
     assert np.argmax(np.abs(h[0])) < np.argmax(np.abs(h[1]))
 
 
+def test_solver_is_reciprocal():
+    # Step 2.8 reads one source and several microphones as one microphone and several positions of the speaker.
+    spec = sample_room_spec(np.random.default_rng(3), n_mics=2)
+    from_source = impulse_responses(spec.room, spec.source, spec.mics, duration=0.15)
+    for h, mic in zip(from_source, spec.mics):
+        back = impulse_responses(spec.room, mic, [spec.source], duration=0.15)[0]
+        assert np.allclose(back, h, rtol=0, atol=1e-10 * np.abs(h).max())
+
+
 def test_valid_bandwidth_is_about_ten_points_per_wavelength():
     room = Room(fs=16000)
     ppw = room.c / (room.valid_bandwidth * room.dx)

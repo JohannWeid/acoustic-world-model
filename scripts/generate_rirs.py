@@ -11,7 +11,8 @@ Step 5.4, the same rooms with the solver at 48 kHz (valid to 3.4 kHz instead of 
 
 --only-split simulates one split only; the other rooms keep their index and are marked "none".
 --jobs runs rooms in parallel processes (numpy engine; the kernels use threads themselves). The file also
-stores the arrival time of the direct sound at every microphone, from the geometry (`arrival`, in s).
+stores the arrival time of the direct sound at every microphone, from the geometry (`arrival`, in s), and since step
+2.8 the positions of the microphones (`mics`, in m).
 """
 import argparse
 import sys
@@ -48,6 +49,7 @@ def main():
     rirs = np.zeros((args.n_rooms, args.mics_per_room, n_samples), dtype=np.float32)
     meta = np.zeros((args.n_rooms, 4))  # width, height, rt60, valid_bandwidth
     arrival = np.zeros((args.n_rooms, args.mics_per_room))
+    mics = np.zeros((args.n_rooms, args.mics_per_room, 2))
     split = np.array(["train"] * args.n_rooms, dtype="<U5")
     order = rng.permutation(args.n_rooms)
     split[order[int(0.8 * args.n_rooms) : int(0.9 * args.n_rooms)]] = "val"
@@ -57,7 +59,7 @@ def main():
     for i in range(args.n_rooms):
         spec = sample_room_spec(rng, n_mics=args.mics_per_room, fs=args.fs)
         meta[i] = (spec.room.width, spec.room.height, spec.room.rt60, args.oversample * spec.room.valid_bandwidth)
-        arrival[i] = arrival_times(spec)
+        arrival[i], mics[i] = arrival_times(spec), spec.mics
         if args.only_split and split[i] != args.only_split:
             split[i] = "none"
         else:
@@ -73,7 +75,7 @@ def main():
                 print(f"{done} rooms, {time.time() - t0:.0f} s", flush=True)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.out, rirs=rirs, meta=meta, split=split, fs=args.fs, arrival=arrival,
+    np.savez_compressed(args.out, rirs=rirs, meta=meta, split=split, fs=args.fs, arrival=arrival, mics=mics,
                         sim_fs=args.oversample * args.fs, engine=args.engine)
     print(f"saved {args.out}: {rirs.shape}, splits: " + ", ".join(f"{s}={(split == s).sum()}" for s in ("train", "val", "test")))
 

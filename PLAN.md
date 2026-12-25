@@ -133,25 +133,27 @@ carries information up to 8 kHz. Two steps, in this order:
         better than the network for 2 s, then online WPE, with the interval of the paired difference above 0.
         Result (24.12.2026, 600 items, `results/time_course_2_7_handover.json`): confirmed, +0.18 +- 0.10 dB, smaller than the +0.30 dB of the first look.
 
-- [ ] 2.8 **Does the network lead again when the speaker changes position?** After a change the filter holds the reverberation of the old position,
+- [x] 2.8 **Does the network lead again when the speaker changes position?** After a change the filter holds the reverberation of the old position,
       a wrong state instead of an empty one. If the network leads again after every change, it is of use during the whole recording and not only at
       its start. That filters lose quality at a change of position is known (Dietzen et al., arXiv 1906.07512; Xiang et al., arXiv 1802.08997; both with several
       microphones and without a network). I found no comparison with a network. No new training. Fixed on 25.12.2026, before any method was scored on
       a change of position:
-  - [ ] Recordings of 20 s: one speaker, one room, one microphone. The speaker talks from position A for 10 s and from position B after that. The jump takes
+  - [x] Recordings of 20 s: one speaker, one room, one microphone. The speaker talks from position A for 10 s and from position B after that. The jump takes
         10 ms, the reverberation of A dies away naturally, and the level changes as the two positions give it. The solver is reciprocal (tested
         below), so the one source and four microphones of a simulated room serve as one microphone and four positions of the speaker. A and B are at least 0.5 m
         apart, because above 1.1 kHz the hybrid RIRs have independent noise at each position, which is wrong for small steps.
-  - [ ] The same speech in three ways, seconds counted from the change. *Moved*: A, then B, every method keeps its state. *Stayed*: B from the start, so the filter has
+  - [x] The same speech in three ways, seconds counted from the change. *Moved*: A, then B, every method keeps its state. *Stayed*: B from the start, so the filter has
         had 10 s to learn B. *Restarted*: as moved, but the state of the filter is emptied at the change.
-  - [ ] Methods: the four networks of 2.3, online WPE and DNN-WPE. The forgetting factor of 0.9999 remembers about 80 s and was chosen for speakers who stay. So that
+  - [x] Methods: the four networks of 2.3, online WPE and DNN-WPE. The forgetting factor of 0.9999 remembers about 80 s and was chosen for speakers who stay. So that
         the filters have no handicap, it is chosen again on the 20 validation rooms: 0.9999, 0.9995, 0.999, 0.998, 0.995 or 0.99, for online WPE with 20 or 40 taps and
         regularisation 30 or 100, for DNN-WPE with 40 taps and regularisation 100 or 1000, by the mean gain over all 20 s of *moved*. Online WPE with the setting
         of 2.6 is reported as well, and what the new setting costs in *stayed*.
-  - [ ] Test: 300 recordings in 40 new rooms that nothing was scored on (`generate_rirs.py --n-rooms 400 --seed 2 --only-split test`). AIR has several positions per
+        Chosen before the test, on 40 validation recordings with seed 1 (`results/position_change_2_8_settings.json`): 0.995 for both, the rest as in 2.6. After the
+        network DNN-WPE restarts at the change (+0.43 dB against +0.27 dB with the old state, `results/position_change_2_8_val.json`).
+  - [x] Test: 300 recordings in 40 new rooms that nothing was scored on (`generate_rirs.py --n-rooms 400 --seed 2 --only-split test`). AIR has several positions per
         room but only 4 rooms: 100 recordings, reported, no decision. MIT has one position per place and cannot be used. So the decision holds for
         simulated rooms only.
-  - [ ] Decision, networks averaged over the seeds, paired over rooms, on the 40 new rooms, 95 % intervals over rooms:
+  - [x] Decision, networks averaged over the seeds, paired over rooms, on the 40 new rooms, 95 % intervals over rooms:
         1. *The network leads again* if in the first two seconds after the change it is on average at least 0.2 dB above online WPE with its state kept (new setting), with
            the interval above 0. Also reported: the second in which the filter overtakes, next to the one after a cold start.
         2. *A wrong state is worse than an empty one* if online WPE with its state kept is in these two seconds at least 0.2 dB below the restarted one, with the interval
@@ -159,9 +161,22 @@ carries information up to 8 kHz. Two steps, in this order:
         3. *Going back to the network is worth building* if the network for 2 s after the change, then DNN-WPE, is over the 10 s after the change on average at least 0.2 dB
            above DNN-WPE with its state kept, with the interval above 0. Whether DNN-WPE then goes on with the old state or restarts at the change is chosen on the
            validation rooms. The moment of the change is given, so this is the upper limit for a device that has to detect it.
-  - [ ] Tests: with A equal to B the recording is the one of 2.6; once the reverberation of A is gone, moved and stayed are identical; the solver is reciprocal.
-  - [ ] Not part of this step: walking, steps below 0.5 m, detecting the change, noise. Measured sets with more positions per room (ACE, 7 rooms, 417 MB; BUT ReverbDB,
-        9 rooms, 8.7 GB) come after the result, if it is worth confirming.
+        Result (25.12.2026, `results/position_change_2_8_{test,air}.json`): 1. yes, +1.87 +- 0.53 dB. 2. better, +0.74 +- 0.29 dB. 3. yes, +0.58 +- 0.20 dB, of which
+        the restart alone gives 0.33 dB (this comparison was added before the test, outside the rules). AIR, reported: +1.74 +- 1.06, -0.14 +- 0.90, +0.60 +- 0.15 dB.
+  - [x] Tests: with A equal to B the recording is the one of 2.6; once the reverberation of A is gone, moved and stayed are identical; the solver is reciprocal.
+  - [ ] Not part of this step: walking, steps below 0.5 m, detecting the change, noise. Measured sets with more positions per room: ACE is step 2.9; BUT ReverbDB
+        (9 rooms, 8.7 GB) is open.
+- [x] 2.9 **Is 2.8 true in measured rooms?** On AIR it was only reported, four rooms are few. The single-microphone part of the ACE Challenge corpus has seven more,
+      each with two positions of the microphone, 1.0 to 1.8 m apart, and a fixed loudspeaker. By reciprocity this is a speaker who moves, except that the loudspeaker is directional.
+      Fixed on 25.12.2026 before anything was scored on ACE; questions, margins and settings are those of 2.8:
+  - [x] Rooms: decay time of 0.2 to 1.0 s in 300 to 900 Hz, as for AIR and MIT in 2.4. That leaves six rooms with 12 impulse responses; Lecture Room 2 (1.6 s) is out.
+  - [x] 150 recordings of 20 s with the change after 10 s, the four networks of 2.3, all filter settings from 2.8 (nothing is chosen again), DNN-WPE restarts after the network.
+  - [x] The three rules of 2.8, each at least 0.2 dB with a 95 % interval over the six rooms that does not contain 0. With so few rooms 1.96 standard errors are too narrow, so the interval uses the t
+        distribution (2.57 for six rooms). *Confirmed* if ACE alone meets the rule; *contradicted* if the interval lies on the other side of 0; otherwise *open*.
+        Result (25.12.2026, `results/position_change_2_9_ace.json`): 1. confirmed, +1.64 +- 0.38 dB. 2. contradicted, -0.22 +- 0.19 dB: in measured rooms the old state is worse than an empty one.
+        3. confirmed, +0.68 +- 0.12 dB, of which the restart alone gives 0.49 dB.
+  - [x] Also reported: AIR and ACE together (10 rooms), as a second look only, because AIR was already known. The AIR intervals of 2.8 are corrected to the t distribution (3.18 for four rooms).
+        Ten rooms: +1.68 +- 0.34, -0.19 +- 0.25 and +0.65 +- 0.08 dB (`results/position_change_2_9_pooled.json`).
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.

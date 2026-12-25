@@ -66,6 +66,7 @@ class RirSet:
     fs: int
     bandwidth: float | None = None  # highest frequency the solver covers; None: its valid bandwidth at fs
     direct: np.ndarray | None = None  # (n,) index of the direct sound; None: largest early peak (measured RIRs)
+    position: np.ndarray | None = None  # (n, 2) where the microphone stands in the room, in m; None: unknown
 
     def direct_sound(self, i: int) -> int:
         return direct_index(self.rirs[i]) if self.direct is None else int(self.direct[i])
@@ -73,6 +74,15 @@ class RirSet:
     @property
     def f_solver(self) -> float:
         return Room(fs=self.fs).valid_bandwidth if self.bandwidth is None else self.bandwidth
+
+    def other_positions(self, i: int, min_distance: float) -> np.ndarray:
+        """The other RIRs of the room of RIR i whose position is at least `min_distance` m away. Without known
+        positions (measured RIRs) all other RIRs of the room."""
+        other = self.room == self.room[i]
+        other[i] = False
+        if self.position is not None:
+            other &= np.hypot(*(self.position - self.position[i]).T) >= min_distance
+        return np.flatnonzero(other)
 
 
 def load_rirs(path, split: str) -> RirSet:
@@ -86,6 +96,7 @@ def load_rirs(path, split: str) -> RirSet:
         if len(rooms) == 0:
             raise ValueError(f"no rooms in split {split!r}")
         all_rirs, arrival = f["rirs"], f["arrival"][rooms].reshape(-1)
+        position = f["mics"][rooms].reshape(-1, 2) if "mics" in f.files else None  # files made before step 2.8 have none
     n_mics = all_rirs.shape[1]
     rirs = all_rirs[rooms].reshape(len(rooms) * n_mics, -1)
     return RirSet(
@@ -95,6 +106,7 @@ def load_rirs(path, split: str) -> RirSet:
         fs=fs,
         bandwidth=float(meta[rooms[0], 3]),
         direct=np.array([direct_index(h, int(np.floor(t * fs))) for h, t in zip(rirs, arrival)]),
+        position=position,
     )
 
 
@@ -195,6 +207,36 @@ class ReverbSpeechDataset:
         target = early_target(speech, h, self.fs, self.early_ms, start)
         g = self.level / (np.sqrt(np.mean(reverberant[-self.crop :] ** 2)) + 1e-12)
         return (g * reverberant[n:]).astype(np.float32), (g * target[n:]).astype(np.float32)
+
+    def first_position(self, i: int, min_distance: float = 0.5) -> int:
+        """The RIR from which the speaker of recording i starts in `moved`: another position in the same room, at random."""
+        r = self.draw(i)["rir"]
+        others = self.rirs.other_positions(r, min_distance)
+        if len(others) == 0:
+            raise ValueError(f"room {self.rirs.room[r]} has no second position at least {min_distance} m away")
+        return int(np.random.default_rng([self.seed, self.epoch, i, 1]).choice(others))
+
+    def moved(self, i: int, seconds: float, change: float, first: int | None = None, fade_ms: float = 10.0):
+        """`recording`, but the speaker talks from another position in the room for the first `change` seconds:
+        (reverberant, target), as long as those of `recording`.
+
+        RIR `first` (default `first_position`) is used before the change and the RIR of the item after it. What was said
+        before the change goes on reverberating from the first position. The clean speech is faded over from one position to
+        the other in `fade_ms`, starting at the change. The gain is the one of `recording`, so both are the same
+        sample by sample as soon as the reverberation of the first position has died away. The simulated RIRs
+        come from one source and several microphones; the wave equation is reciprocal, so they are also those of one
+        microphone and several positions of the speaker."""
+        speech, r = self._speech(i, seconds)
+        n = len(speech) - self.crop - int(round(seconds * self.fs))
+        after = np.clip((np.arange(len(speech)) - n - int(round(change * self.fs))) / (fade_ms * 1e-3 * self.fs), 0, 1)
+        x = y = 0.0
+        for k, part in ((self.first_position(i) if first is None else first, speech * (1 - after)), (r, speech * after)):
+            h, start = self.rirs.rirs[k], self.rirs.direct_sound(k)
+            x = x + reverberate(part, h, start)
+            y = y + early_target(part, h, self.fs, self.early_ms, start)
+        stayed = reverberate(speech, self.rirs.rirs[r], self.rirs.direct_sound(r))
+        g = self.level / (np.sqrt(np.mean(stayed[-self.crop :] ** 2)) + 1e-12)
+        return (g * x[n:]).astype(np.float32), (g * y[n:]).astype(np.float32)
 
     def dry(self, i: int, seconds: float) -> tuple[np.ndarray, int]:
         """What `recording` convolves, for doing it on a GPU (`long_training.Reverberator`): the clean speech, from one

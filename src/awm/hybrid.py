@@ -84,4 +84,5 @@ def hybrid_rirs(rirs: RirSet, f_cross: float | None = None, seed: int = 0) -> Ri
             for i, (h, rt, room) in enumerate(zip(rirs.rirs, rirs.rt60, rirs.room))
         ]
     ).astype(np.float32)
-    return RirSet(rirs=out, rt60=rirs.rt60, room=rirs.room, fs=rirs.fs, bandwidth=rirs.bandwidth, direct=rirs.direct)
+    return RirSet(rirs=out, rt60=rirs.rt60, room=rirs.room, fs=rirs.fs, bandwidth=rirs.bandwidth, direct=rirs.direct,
+                  position=rirs.position)

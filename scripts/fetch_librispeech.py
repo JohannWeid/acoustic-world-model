@@ -33,7 +33,8 @@ def md5sum(path: Path, chunk: int = 1 << 20) -> str:
 
 
 def download(url: str, dest: Path, retries: int = 5) -> None:
-    """Download to `dest`. A dropped connection is resumed with an HTTP Range request."""
+    """Download to `dest`. A dropped connection is resumed with an HTTP Range request. Some servers (Zenodo) do not
+    say how long the file is; then it counts as complete when the server ends it, and only a checksum tells."""
     tmp = dest.with_suffix(dest.suffix + ".part")
     for attempt in range(1, retries + 1):
         have = tmp.stat().st_size if tmp.exists() else 0
@@ -42,7 +43,8 @@ def download(url: str, dest: Path, retries: int = 5) -> None:
             with urllib.request.urlopen(request, timeout=60) as r:
                 if have and r.status != 206:  # server ignored the range: start over
                     have = 0
-                total = have + int(r.headers.get("Content-Length", 0))
+                length = r.headers.get("Content-Length")
+                total = have + int(length) if length else 0
                 done, next_report = have, 0.0
                 with open(tmp, "ab" if have else "wb") as f:
                     while block := r.read(1 << 20):
@@ -59,7 +61,7 @@ def download(url: str, dest: Path, retries: int = 5) -> None:
         except (OSError, http.client.HTTPException) as e:
             print(f"attempt {attempt}: {e}", flush=True)
             continue
-        if total and tmp.stat().st_size == total:
+        if not total or tmp.stat().st_size == total:
             tmp.replace(dest)
             return
         print(f"attempt {attempt}: connection closed at {tmp.stat().st_size / 1e6:.0f} of {total / 1e6:.0f} MB", flush=True)

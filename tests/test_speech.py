@@ -198,3 +198,56 @@ def test_simulated_rir_end_to_end():
         assert np.all(np.isfinite(x))
         # reverberation is a real distortion, but the target is still recognisable in the input
         assert 0.0 < si_sdr(x, y) < 25.0
+
+
+def positions_in_one_room(*rirs, position=None):
+    s = rir_set(*rirs)
+    return RirSet(rirs=s.rirs, rt60=s.rt60, room=np.zeros(len(rirs), dtype=int), fs=FS,
+                  position=None if position is None else np.array(position, dtype=float))
+
+
+def test_moving_to_the_same_position_changes_nothing():
+    ds = ReverbSpeechDataset(noise_speech(), positions_in_one_room(decaying_rir(0.5), decaying_rir(0.5, seed=1)), n_items=3, f_hi=None)
+    for i in range(3):
+        moved, stayed = ds.moved(i, 5.0, change=4.0, first=ds.draw(i)["rir"]), ds.recording(i, 5.0)
+        assert all(np.allclose(a, b, atol=1e-6) for a, b in zip(moved, stayed))
+
+
+def test_a_change_of_position_is_forgotten_once_the_reverberation_has_died_away():
+    a, b = np.zeros(FS // 2), np.zeros(FS // 2)
+    a[40], a[40 + 4000], b[70], b[70 + 1000] = 1.0, 0.5, 0.7, -0.4  # echoes after 250 ms (late) and 62.5 ms
+    speech = noise_speech()
+    ds = ReverbSpeechDataset(speech, positions_in_one_room(a, b), n_items=6, f_hi=None)
+    change, fade = 4 * FS, FS // 100
+    for i in range(6):
+        d = ds.draw(i)
+        first = ds.first_position(i)
+        assert first == 1 - d["rir"]
+        (x, y), (xs, ys) = ds.moved(i, 5.0, change=4.0), ds.recording(i, 5.0)
+        assert len(x) == len(y) == 5 * FS + ds.crop
+        # before the change: the other position, up to the common gain
+        before = ds.moved(i, 5.0, change=8.0, first=first)
+        assert np.allclose(x[:change], before[0][:change], atol=1e-6)
+        assert si_sdr(y[:change].astype(float), ys[:change].astype(float)) > 60  # both targets hold only the direct sound
+        assert np.isclose(np.std(y[:change]) / np.std(ys[:change]), 0.7 if first else 1 / 0.7, rtol=1e-3)
+        # after it the old echo of the first position is heard instead of that of the second: once the longer of the two
+        # has died away, nothing tells the recordings apart
+        echo = 4000
+        assert np.abs(x - xs)[change + fade : change + echo].max() > 0.01
+        assert np.allclose(x[change + echo + fade :], xs[change + echo + fade :], atol=1e-6)
+        assert np.allclose(y[change + fade :], ys[change + fade :], atol=1e-6)
+
+
+def test_first_position_is_in_the_same_room_and_far_enough():
+    h = [decaying_rir(0.3, seed=k) for k in range(5)]
+    s = rir_set(*h)
+    rirs = RirSet(rirs=s.rirs, rt60=s.rt60, room=np.array([4, 4, 4, 7, 7]), fs=FS,
+                  position=np.array([[1.0, 1.0], [1.3, 1.0], [1.0, 1.6], [1.0, 1.0], [3.0, 1.0]]))
+    assert rirs.other_positions(0, 0.5).tolist() == [2]
+    assert rirs.other_positions(2, 0.5).tolist() == [0, 1]
+    ds = ReverbSpeechDataset(noise_speech(), rirs, n_items=40)
+    chosen = {(ds.draw(i)["rir"], ds.first_position(i)) for i in range(40)}
+    assert chosen == {(0, 2), (1, 2), (2, 0), (2, 1), (3, 4), (4, 3)}
+    near = RirSet(rirs=s.rirs[:2], rt60=s.rt60[:2], room=np.zeros(2, dtype=int), fs=FS, position=np.array([[1.0, 1.0], [1.3, 1.0]]))
+    with pytest.raises(ValueError, match="second position"):
+        ReverbSpeechDataset(noise_speech(), near, n_items=1).first_position(0)

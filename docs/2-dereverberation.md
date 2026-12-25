@@ -7,7 +7,8 @@ solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on mea
 WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
 cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
 make up for the first two seconds, but is the best method after them. Training the network on recordings of 21 s does not teach it to use
-what it heard before (2.7). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again
+for two to three seconds (2.8), in six measured rooms for two (2.9). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -335,7 +336,7 @@ python scripts/analyse_dereverb.py results/dereverb_2_4_mit_full.json
 ![SI-SDR gain of WPE, the mask network and late-reverb subtraction on simulated and measured rooms](../results/dereverb_2_4.svg)
 
 SI-SDR gain over the unprocessed input in dB, simulated test rooms (2.2 and 2.3) against measured rooms.
-Means and ± as before, over rooms or places. AIR has only 4 rooms, so its intervals are not reliable;
+Means and ± as before, over rooms or places. AIR has only 4 rooms, so its intervals are not reliable (with the t distribution, right for so few rooms, they are 1.6 times as wide);
 the per-room results are listed below the table:
 
 | | Sim, solver band | AIR, solver band | MIT, solver band | Sim, full band | AIR, full band | MIT, full band |
@@ -697,7 +698,7 @@ What the numbers show:
 Limits of these numbers:
 
 - The network was not trained for this use, and only on 3 s items (longer ones do not help it, see 2.7). Published systems train the network for the filter it guides.
-- One speaker, no noise, nobody moves. After a movement the filter has to adapt again.
+- One speaker, no noise, nobody moves. What a change of position does is measured in [2.8](#28-the-speaker-changes-position).
 - One microphone. Both kinds of helped filter were proposed for several microphones as well, where they have more to work with.
 - The settings come from 40 simulated validation items and one training. On such a small set, differences below about 0.1 dB between settings mean nothing.
 
@@ -817,4 +818,143 @@ Limits of these numbers:
 
 - They hold for this network (a causal mask network with 0.95 M parameters and one microphone), this loss and 117 h of audio. A network that estimates a filter, a larger one or one with several microphones may behave differently.
 - The loss scores each 3 s piece by itself. It rewards using the past, but it does not demand it.
-- Nobody moves, and there is no noise.
+- Nobody moves (see [2.8](#28-the-speaker-changes-position)), and there is no noise.
+
+## 2.8 The speaker changes position
+
+**Why.** The network is ahead only as long as the filter does not know the room. After a change of position the filter holds the reverberation of the old position. If the network
+leads again then, it is of use during a whole conversation and not only at its start. That filters lose quality when the speaker moves is known
+([Dietzen et al.](https://arxiv.org/abs/1906.07512), [Xiang et al.](https://arxiv.org/abs/1802.08997), both with several microphones). I found no comparison with a network.
+
+**Method.** Recordings, methods, test rooms and three rules were written into [PLAN.md](../PLAN.md) before anything was scored. The speaker talks from one position for 10 s and
+then, within 10 ms, from another one in the same room, at least 0.5 m away. The reverberation of the first position dies away naturally. The solver is reciprocal, so one source and four
+microphones of a simulated room serve as one microphone and four positions of the speaker (a test checks this). The same speech is scored in three ways:
+
+- *runs on*: every method keeps its state at the change,
+- *restarted*: the state of the filter is emptied at the change,
+- *was there all along*: the second position from the start, so the filter had 10 s to learn it.
+
+The networks are the four of 2.3. The filters were allowed to forget faster than before: forgetting factor, taps and regularisation were chosen again on the validation rooms, by the mean gain over
+the 20 s with the change. Both filters came out at 0.995, a memory of about 1.6 s instead of 80 s, with everything else as in 2.6. Online WPE is also reported with the setting of 2.6. The test uses 300 recordings in 40
+new simulated rooms, and 100 on AIR, which has several distances per room but only four rooms. MIT has one position per place and cannot be used.
+
+```bash
+python scripts/generate_rirs.py --n-rooms 200 --only-split val --jobs 4 --out data/rirs_val_positions.npz   # 24 s, the validation rooms of 2.1 with their positions
+python scripts/generate_rirs.py --n-rooms 400 --seed 2 --only-split test --jobs 4 --out data/rirs_move.npz   # 38 s
+python scripts/position_change.py --tune --rooms data/rirs_val_positions.npz --split val --seed 1 --n-items 40 --out results/position_change_2_8_settings.json   # 36 min
+python scripts/position_change.py --settings results/position_change_2_8_settings.json --rooms data/rirs_val_positions.npz --split val --seed 1 --n-items 40 --out results/position_change_2_8_val.json   # 15 min
+python scripts/position_change.py --settings results/position_change_2_8_settings.json --after-switch restarted --rooms data/rirs_move.npz --seed 2 --out results/position_change_2_8_test.json   # 100 min
+python scripts/position_change.py --settings results/position_change_2_8_settings.json --after-switch restarted --measured data/measured/air.npz --n-items 100 --out results/position_change_2_8_air.json   # 35 min
+python scripts/position_change.py --replot results/position_change_2_8_test.json results/position_change_2_8_air.json --figure results/position_change_2_8.svg
+```
+
+![SI-SDR gain of the mask network and of online WPE in the seconds before and after a change of position, on 40 simulated rooms and on AIR](../results/position_change_2_8.svg)
+
+The three rules, each with a margin of 0.2 dB and an interval that must not contain 0. The simulated rooms decide, AIR is only reported, with intervals from the t distribution because of
+its few rooms:
+
+| Difference in dB, paired | Simulated (40 rooms) | AIR (4 rooms) | By the rule |
+|---|---|---|---|
+| Network minus online WPE that runs on, seconds 1 and 2 after the change | +1.87 ± 0.53 | +1.74 ± 1.06 | the network leads again |
+| Online WPE runs on minus restarted, seconds 1 and 2 | +0.74 ± 0.29 | -0.14 ± 0.90 | the old state is better than an empty one |
+| Network for 2 s, then DNN-WPE restarted, minus DNN-WPE that runs on, seconds 1 to 10 | +0.58 ± 0.20 | +0.60 ± 0.15 | going back to the network is worth building |
+
+SI-SDR gain over the input in dB, 40 simulated rooms:
+
+| Second after the change | 1 | 2 | 3 | 4 | 5 | 10 |
+|---|---|---|---|---|---|---|
+| Mask network | +1.98 ± 0.30 | +2.15 ± 0.29 | +2.13 ± 0.34 | +2.14 ± 0.32 | +1.98 ± 0.35 | +2.14 ± 0.30 |
+| Online WPE, runs on | -0.24 ± 0.67 | +0.62 ± 0.68 | +1.19 ± 0.91 | +1.70 ± 0.72 | +1.45 ± 1.04 | +1.76 ± 0.81 |
+| Online WPE, restarted | -1.17 ± 0.72 | +0.08 ± 0.70 | +1.23 ± 0.80 | +1.78 ± 0.68 | +1.61 ± 0.89 | +1.79 ± 0.79 |
+| Online WPE, was there all along | +2.05 ± 0.74 | +1.74 ± 0.75 | +1.74 ± 0.95 | +1.93 ± 0.76 | +1.51 ± 1.06 | +1.76 ± 0.81 |
+| Online WPE with the setting of 2.6, runs on | -0.01 ± 0.57 | +0.07 ± 0.56 | +0.47 ± 0.77 | +0.93 ± 0.57 | +0.80 ± 0.85 | +1.50 ± 0.64 |
+| Online WPE with the setting of 2.6, restarted | -0.92 ± 0.68 | +0.37 ± 0.64 | +1.55 ± 0.75 | +2.17 ± 0.58 | +2.14 ± 0.80 | +2.58 ± 0.68 |
+| DNN-WPE, runs on | +0.36 ± 0.52 | +1.00 ± 0.57 | +1.60 ± 0.74 | +2.15 ± 0.56 | +2.05 ± 0.79 | +2.41 ± 0.69 |
+| DNN-WPE, restarted | +0.34 ± 0.38 | +1.25 ± 0.48 | +2.24 ± 0.56 | +2.75 ± 0.46 | +2.60 ± 0.60 | +2.53 ± 0.64 |
+| Network minus online WPE that runs on, paired | +2.22 ± 0.59 | +1.53 ± 0.54 | +0.94 ± 0.76 | +0.44 ± 0.58 | +0.53 ± 0.81 | +0.38 ± 0.65 |
+| Network minus DNN-WPE that runs on, paired | +1.62 ± 0.44 | +1.14 ± 0.45 | +0.53 ± 0.63 | -0.01 ± 0.46 | -0.07 ± 0.58 | -0.28 ± 0.57 |
+
+- **The network leads again after the change**, by 1.87 ± 0.53 dB in the first two seconds, in 38 of 40 rooms and with each of the four trainings (+1.82 to +1.91 dB). The change costs the filter 1.71 ± 0.15 dB in these
+  seconds, against the speaker who was there all along, and the network nothing (+0.01 ± 0.03 dB).
+- **This does not depend on the setting of the filter.** With the one of 2.6 the lead is +2.04 ± 0.43 dB, as large as in the first two seconds of the same recordings (+2.03 ± 0.40 dB). DNN-WPE does not close the
+  gap either (network ahead by 1.38 ± 0.41 dB).
+- **How long it lasts depends on the memory of the filter.** The one that forgets fast is level with the network from the fourth second on, as it was before the change. The one of 2.6 is still behind in the tenth second, by 0.64 ± 0.52 dB.
+- **An old state does less harm than I had expected.** I had thought a wrong filter would be worse than an empty one. For online WPE with fast forgetting it is the other way round on the simulated rooms, because an empty filter makes
+  the first second worse on average (-1.17 dB against the input). On AIR there is no clear difference. Over all ten seconds a restart still pays where the old state stays longer or counts for more: +0.33 ± 0.15 dB for DNN-WPE
+  and +0.90 ± 0.13 dB for online WPE with the setting of 2.6. In measured rooms the old state is worse than an empty one ([2.9](#29-the-change-of-position-in-measured-rooms)).
+- **Going back to the network is worth building, but more than half of the gain is the restart.** Of the 0.58 dB, restarting DNN-WPE alone gives 0.33 dB, and the two seconds with the network add 0.25 ± 0.06 dB. In those two seconds the network is
+  1.27 ± 0.29 dB better than the restarted DNN-WPE.
+- **Fast forgetting has a price, and its choice did not carry over.** On the validation rooms the new setting of online WPE was 0.48 ± 0.16 dB better than that of 2.6 over the 20 s with the change. On the new rooms it is not
+  (-0.11 ± 0.17 dB): it gains 0.42 ± 0.25 dB after the change and loses more before it. On AIR it is (+0.57 ± 0.24 dB). If nobody moves it costs 1.06 ± 0.21 dB (seconds 11 to 20 of the recording). It also fails badly in single windows: 216 windows lie more than 5 dB below the input, the
+  worst 34.8 dB (setting of 2.6: 161 and 25.4 dB, mean of the four networks: none, at most 4.0 dB). A few of them make the dip in the seventh second of the figure.
+
+Limits of these numbers:
+
+- The decision holds for simulated rooms. AIR has only four rooms, and its positions differ only in their distance to the loudspeaker. Six more measured rooms follow in 2.9.
+- The speaker jumps. Someone who walks changes the reverberation all the time, which this does not test.
+- One change after 10 s. How fast a filter should forget depends on how often people move.
+- The moment of the change is given. A device has to detect it, so the gain of going back to the network is an upper limit.
+- Above 1.1 kHz the hybrid RIRs have independent noise at every position. For steps of 0.5 m and more that is plausible, small steps cannot be tested this way.
+- The same four test speakers as before, one microphone, no noise.
+
+## 2.9 The change of position in measured rooms
+
+**Why.** The decision of 2.8 holds for simulated rooms, and the four rooms of AIR were too few to check it. The single-microphone part of the
+[ACE Challenge corpus](https://zenodo.org/records/6257551) (Eaton et al. 2016) has seven more: offices, meeting rooms, lecture rooms and a lobby.
+
+**Method.** Questions, margins and all filter settings are those of 2.8, nothing was chosen again. What was new, the rooms and the interval, was written into [PLAN.md](../PLAN.md) before anything was scored on ACE.
+
+- In every room the loudspeaker stood still and the microphone had two positions, 1.0 to 1.8 m apart: one 0.8 to 1.7 m from the loudspeaker, the other 2.6 to 3.0 m
+  (positions from the [corpus report](https://arxiv.org/abs/1606.03365)). By reciprocity this is a speaker who moves in front of a fixed microphone, except that a loudspeaker is directional.
+- As in 2.4, only rooms with a decay time of 0.2 to 1.0 s count. That leaves six rooms with 12 impulse responses. Lecture Room 2 (1.6 s) is out.
+- 150 recordings of 20 s with the change after 10 s. With six rooms 1.96 standard errors are too narrow, so the intervals use the t distribution (2.57).
+
+```bash
+python scripts/fetch_measured_rirs.py --out data/measured --only ace   # 417 MB
+python scripts/prepare_measured_rirs.py --sets ace --out results/measured_rirs_ace.json
+python scripts/position_change.py --settings results/position_change_2_8_settings.json --after-switch restarted --measured data/measured/ace.npz --n-items 150 --out results/position_change_2_9_ace.json   # 51 min
+python scripts/position_change.py --pool results/position_change_2_8_air.json results/position_change_2_9_ace.json --out results/position_change_2_9_pooled.json
+python scripts/position_change.py --replot results/position_change_2_8_test.json results/position_change_2_9_ace.json --figure results/position_change_2_9.svg
+```
+
+![SI-SDR gain of the mask network and of online WPE in the seconds before and after a change of position, on 40 simulated rooms and on the six rooms of ACE](../results/position_change_2_9.svg)
+
+ACE decides, the ten rooms of AIR and ACE together are a second look:
+
+| Difference in dB, paired | ACE (6 rooms) | AIR and ACE (10 rooms) | Simulated (40 rooms, 2.8) | By the rule, on ACE |
+|---|---|---|---|---|
+| Network minus online WPE that runs on, seconds 1 and 2 after the change | +1.64 ± 0.38 | +1.68 ± 0.34 | +1.87 ± 0.53 | the network leads again: confirmed |
+| Online WPE runs on minus restarted, seconds 1 and 2 | -0.22 ± 0.19 | -0.19 ± 0.25 | +0.74 ± 0.29 | the old state is worse than an empty one: 2.8 contradicted |
+| Network for 2 s, then DNN-WPE restarted, minus DNN-WPE that runs on, seconds 1 to 10 | +0.68 ± 0.12 | +0.65 ± 0.08 | +0.58 ± 0.20 | going back to the network is worth building: confirmed |
+
+SI-SDR gain over the input in dB on ACE:
+
+| Second after the change | 1 | 2 | 3 | 4 | 5 | 10 |
+|---|---|---|---|---|---|---|
+| Mask network | +2.20 ± 0.37 | +2.07 ± 0.39 | +1.97 ± 0.29 | +2.23 ± 0.38 | +2.19 ± 0.43 | +2.06 ± 0.34 |
+| Online WPE, runs on | +0.02 ± 0.18 | +0.96 ± 0.18 | +1.78 ± 0.35 | +2.21 ± 0.50 | +2.47 ± 0.43 | +2.81 ± 0.44 |
+| Online WPE, restarted | +0.17 ± 0.22 | +1.25 ± 0.30 | +2.24 ± 0.42 | +2.55 ± 0.56 | +2.65 ± 0.45 | +2.82 ± 0.44 |
+| Online WPE, was there all along | +2.85 ± 0.34 | +2.69 ± 0.43 | +2.75 ± 0.55 | +2.76 ± 0.61 | +2.75 ± 0.44 | +2.83 ± 0.44 |
+| Online WPE with the setting of 2.6, runs on | -0.45 ± 0.16 | -0.44 ± 0.23 | -0.01 ± 0.17 | +0.23 ± 0.18 | +0.59 ± 0.16 | +1.36 ± 0.21 |
+| Online WPE with the setting of 2.6, restarted | +0.30 ± 0.22 | +1.39 ± 0.28 | +2.33 ± 0.44 | +2.64 ± 0.54 | +2.80 ± 0.44 | +3.10 ± 0.50 |
+| DNN-WPE, runs on | -0.01 ± 0.22 | +0.74 ± 0.17 | +1.53 ± 0.34 | +1.99 ± 0.56 | +2.30 ± 0.58 | +3.04 ± 0.56 |
+| DNN-WPE, restarted | +0.69 ± 0.19 | +1.68 ± 0.36 | +2.56 ± 0.49 | +2.74 ± 0.71 | +2.83 ± 0.65 | +3.09 ± 0.55 |
+| Network minus online WPE that runs on, paired | +2.18 ± 0.42 | +1.11 ± 0.41 | +0.19 ± 0.40 | +0.02 ± 0.47 | -0.28 ± 0.45 | -0.76 ± 0.43 |
+
+- **The network leads again in measured rooms too**, by 1.64 ± 0.38 dB in the first two seconds, in all six rooms (+1.10 to +2.12 dB) and with each of the four trainings (+1.44 to +1.76 dB). On AIR it
+  leads in all four rooms as well. The change costs online WPE 2.28 ± 0.32 dB, the network 0.14 ± 0.14 dB.
+- **The lead lasts two seconds.** From the third to the fifth second both are level, from the sixth on the filter is ahead (by 0.57 ± 0.46 dB in the sixth). In the simulation it stays level until the end.
+- **An old filter state is harmful in measured rooms**, the opposite of the simulation: online WPE that runs on is 0.22 ± 0.19 dB worse than restarted in the first two seconds, in five of six rooms. It is a small difference with an
+  interval close to 0, and over AIR and ACE together it is open. The other two filters say the same more clearly: -0.82 ± 0.26 dB for DNN-WPE, -1.29 ± 0.28 dB for online WPE with the setting of 2.6. In the simulation an empty online WPE makes the
+  first second worse than the input (-1.17 dB), on ACE it does not (+0.17 dB). I do not know why.
+- **So a device should empty its filter when the speaker moves.** Over ten seconds a restart gains 0.17 ± 0.06 dB for online WPE, 0.49 ± 0.11 dB for DNN-WPE and 1.93 ± 0.38 dB for online WPE with the long memory of 2.6. With this
+  long memory and no restart, online WPE is still 0.70 ± 0.37 dB behind the network in the tenth second.
+- **Going back to the network is worth 0.68 dB, most of it through the restart**: 0.49 dB come from it, 0.19 ± 0.06 dB from the two seconds with the network. In these two seconds the network is 0.95 ± 0.30 dB better than the restarted DNN-WPE.
+- **The setting chosen for a moving speaker does carry over to ACE** (+0.68 ± 0.13 dB over the 20 s against that of 2.6), unlike on the simulated test rooms. The filters do not fail there: one window of 2946 lies more than 5 dB
+  below the input.
+
+Limits of these numbers:
+
+- Six rooms of one university, two positions each, and the positions differ mainly in their distance to the loudspeaker.
+- The speech is convolved with the measured impulse responses, not recorded in the rooms. The noise recordings of the corpus are not used.
+- The change is a jump at a known moment, as in 2.8, with the same four speakers.
