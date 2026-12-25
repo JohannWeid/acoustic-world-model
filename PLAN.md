@@ -121,7 +121,8 @@ carries information up to 8 kHz. Two steps, in this order:
         (`generate_rirs.py --n-rooms 400 --seed 1 --only-split test`, own noise above the solver band) and MIT. The 20 old rooms and AIR are reported.
         Added while the trainings were still running: 300 recordings per set as in 2.6, `scripts/eval_long.py`. The helped filters are not
         scored on 20 s, the decision does not need them.
-        - [ ] Still open: the 20 old rooms and AIR.
+        - [x] The 20 old rooms and AIR (25.12.2026, `results/long_2_7_{old,air}.json`): long minus control +0.01 +- 0.01 and +0.06 +- 0.05 dB;
+              long minus online WPE -0.90 +- 0.39 and -0.51 +- 1.22 dB, so on the four AIR rooms it stays open which one is ahead.
   - [x] Decision on the mean of the seconds 11 to 20, networks averaged over the seeds, paired over rooms, on the new rooms and on MIT.
         *The network uses the past* if long minus control is at least 0.2 dB and its interval is above 0.
         *The lead of the filter was a matter of the training length* if the long network is less than 0.2 dB behind online WPE. Then

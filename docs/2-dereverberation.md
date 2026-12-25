@@ -788,9 +788,33 @@ SI-SDR gain over the input in dB, means over rooms and over the four trainings:
   in the second one (+0.02 ± 0.02 and +0.00 ± 0.02 dB). The +0.02 dB of the third second come from the cut itself, which spoils the last STFT frames. So the state is of use, but not for learning a room.
 - **Online WPE** gains most in the first five seconds and then improves slowly, from +3.32 dB in the fifth to about +4.0 dB in the twentieth second on the simulated rooms. On MIT it stays at +3.1 to +3.4 dB from the eighth second on.
 
+### The 20 old rooms and AIR
+
+The rule names these two sets as reported, not as part of the decision: the old rooms had been scored many times before, and AIR has only four rooms. They were scored afterwards on the laptop, 300 recordings of 20 s each,
+without the network of 2.3.
+
+```bash
+python scripts/eval_long.py --groups wpe --jobs 3 --out results/long_2_7_old_wpe.json   # 12 min; for AIR add --measured data/measured/air.npz
+python scripts/eval_long.py --groups long control --threads 4 --batch 2 --out results/long_2_7_old_networks.json   # 45 min
+python scripts/eval_long.py --combine results/long_2_7_old_wpe.json results/long_2_7_old_networks.json --out results/long_2_7_old.json
+```
+
+Mean of the seconds 11 to 20, SI-SDR gain in dB:
+
+| | Simulated (20 old rooms) | AIR (4 rooms) |
+|---|---|---|
+| Network, long way | +2.31 ± 0.45 | +2.44 ± 0.77 |
+| Network, control | +2.30 ± 0.45 | +2.38 ± 0.77 |
+| Online WPE | +3.21 ± 0.61 | +2.95 ± 0.50 |
+| Long way minus control, paired | +0.01 ± 0.01 | +0.06 ± 0.05 |
+| Long way minus online WPE, paired | -0.90 ± 0.39 | -0.51 ± 1.22 |
+
+- **The long training does not help here either.** The gain over the control is as small as on the two sets that decide.
+- **On the old rooms the filter is ahead again**, in 16 of 20 rooms.
+- **On AIR it stays open which one is ahead**, as in 2.5. The filter wins in three of the four rooms and loses in the fourth by 1.10 dB. Four rooms are too few for a reliable interval.
+
 Limits of these numbers:
 
 - They hold for this network (a causal mask network with 0.95 M parameters and one microphone), this loss and 117 h of audio. A network that estimates a filter, a larger one or one with several microphones may behave differently.
 - The loss scores each 3 s piece by itself. It rewards using the past, but it does not demand it.
 - Nobody moves, and there is no noise.
-- The rule named the 20 old rooms and AIR as sets to be reported as well. They have not been scored with these networks yet.
