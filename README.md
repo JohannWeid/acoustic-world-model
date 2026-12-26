@@ -26,6 +26,7 @@ that the classical filter is ahead, and it gets better still when the network gu
 | Can the network help the filter over its slow start? | **Not over the start, but afterwards.** A filter guided by the network is still 1.2 dB behind the network alone in the first second. From the third second on it is the best of all on the simulated rooms and on MIT, by 0.2 to 0.6 dB. On 40 further simulated rooms the margin is smaller, 0.1 to 0.4 dB, and fades after 7 s. | [2.6](docs/2-dereverberation.md#26-the-network-helps-the-filter) |
 | Does the network learn the room if it is trained on long recordings? | **No.** Trained on 21 s with its memory kept, it is 0.01 dB better in the seconds 11 to 20 than the same network whose memory was reset every 3 s, and 0.05 dB on MIT. Online WPE stays 1.33 and 2.06 dB ahead. | [2.7](docs/2-dereverberation.md#27-training-on-long-recordings) |
 | Does the network lead again when the speaker changes position? | **Yes, for about two seconds.** After a jump to another position it is 1.87 dB ahead of online WPE in 40 simulated rooms and 1.64 dB in six measured ones (ACE). Going back to the network for 2 s and restarting the guided filter gains 0.58 and 0.68 dB over ten seconds, more than half of it through the restart. | [2.8](docs/2-dereverberation.md#28-the-speaker-changes-position), [2.9](docs/2-dereverberation.md#29-the-change-of-position-in-measured-rooms) |
+| And when the speaker walks? | **Then the network is the better choice all the time, in the simulation.** Walking takes about two thirds of the filters' gain and nothing from the network. In the seconds 11 to 20 it is 0.82 dB ahead of online WPE and 0.63 dB ahead of the guided filter at 1 m/s; if the speaker stands still it is 1.38 and 1.52 dB behind. | [2.10](docs/2-dereverberation.md#210-the-speaker-walks) |
 | Does a solver with three times the bandwidth change the first answer? | **No.** With rooms simulated at 48 kHz, valid up to 3.4 kHz instead of 1.1 kHz, WPE stays ahead by about the same margin. | [5.4](docs/5-kernels.md#54-the-solver-at-48-khz-valid-up-to-34-khz) |
 
 ### Speech dereverberation
@@ -53,6 +54,9 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
 - **After a change of position the filter has to start over, the network does not.** On 40 new simulated rooms the network is ahead again by
   1.87 ± 0.53 dB in the two seconds after the change, on six measured rooms (ACE) by 1.64 ± 0.38 dB ([figure](results/position_change_2_9.svg)). One finding of the
   simulation did not hold there: whether the old state of the filter is better than an empty one. In the measured rooms it is slightly worse.
+- **A walking speaker is too fast for the filters.** On 40 further simulated rooms online WPE gains 3.29 ± 0.48 dB if the speaker stands still, 1.29 ± 0.45 dB at 0.1 m/s and
+  1.11 ± 0.38 dB at 1 m/s, the network 1.9 dB at every speed ([figure](results/walking_2_10.svg)). From 0.3 m/s on the lead of the network also shows in the median second. At 0.1 m/s
+  its lead over the guided filter rests on single seconds in which that filter fails. No measured room confirms this yet.
 - **The training seed hardly matters.** Over four trainings the network's gain has a standard deviation of 0.03 dB on the simulated
   rooms and 0.09 dB on MIT ([details](docs/2-dereverberation.md#four-trainings-instead-of-one)).
 
@@ -94,7 +98,7 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
   ([details](docs/1-solver.md#corrections)). A first accuracy table for the C++ kernel rested on single runs, and
   the tests on Linux contradicted it ([details](docs/5-kernels.md)). The C++ speed-up was first summarised as 29 to
   590 times; at 128 x 128 it is only 17.
-- **Not done:** ViSQOL, training on measured rooms, speakers who walk (only a jump was tested), noise, and a surrogate on a coarser grid.
+- **Not done:** ViSQOL, training on measured rooms, walking speakers in measured rooms (only simulated), noise, and a surrogate on a coarser grid.
 
 ## Limits
 

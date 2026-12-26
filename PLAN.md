@@ -177,6 +177,35 @@ carries information up to 8 kHz. Two steps, in this order:
         3. confirmed, +0.68 +- 0.12 dB, of which the restart alone gives 0.49 dB.
   - [x] Also reported: AIR and ACE together (10 rooms), as a second look only, because AIR was already known. The AIR intervals of 2.8 are corrected to the t distribution (3.18 for four rooms).
         Ten rooms: +1.68 +- 0.34, -0.19 +- 0.25 and +0.65 +- 0.08 dB (`results/position_change_2_9_pooled.json`).
+- [x] 2.10 **Who is ahead when the speaker walks?** After a jump the filter needs two to six seconds to learn the new position (2.8, 2.9). Someone who walks gives it no such time,
+      so it could stay behind for good. That adaptive filters struggle with moving speakers is known (Xiang et al., arXiv 1802.08997; Li et al., arXiv 1812.08471; both with several
+      microphones). I found no comparison with a network, and none that varies the speed. No new training. Fixed on 25.12.2026, before any method was scored on a walking speaker:
+  - [x] Recordings of 20 s, one speaker, one microphone. The speaker goes back and forth on a straight path of 2 m for the whole recording, at 0 (stands still), 0.1, 0.3 or 1.0 m/s (normal walking pace
+        indoors). The path is random, at least 0.5 m from the walls and the microphone, and so are the start on it and the direction. All four speeds have the same speech, room, path and start.
+  - [x] Below 1.1 kHz: the solver. One run with the source at the place of the microphone gives, by reciprocity, the impulse responses of all grid cells next to the path (3 cm apart). Every sample of the speech is
+        sent out from where the speaker is at that moment, by fading linearly between neighbouring cells. Tried on three rooms: cells 6 cm apart differ from 3 cm by an error 36 to 38 dB below the signal, so 3 cm is fine enough.
+  - [x] Above 1.1 kHz the noise tail of 2.3 is independent at each position, which is wrong for small steps. New: every value of the noise arrives as a plane wave from a random one of 32 directions, so it moves with the speaker.
+        Tried: the correlation between two positions follows that of a diffuse field in 2D (Bessel function J0). The tail starts at most 9 ms after the direct sound, so that no part of it comes before. Delays change as
+        the speaker walks, so the Doppler shift is included.
+  - [x] Scored are the seconds 11 to 20, SI-SDR gain over the input, when every filter has adapted as well as it can. Reported too: the seconds 1 and 2, and every speed over time.
+  - [x] Methods: the four networks of 2.3, online WPE and DNN-WPE. So that the filters have no handicap, their settings are chosen for each speed separately, on 40 recordings in the 20 validation rooms with the
+        first network: forgetting 0.9999, 0.999, 0.995, 0.99, 0.98 or 0.95 and 40, 20 or 10 taps, the rest as in 2.6. No device knows the speed, so this is the upper limit for the filters. If the best
+        value is 0.95 or 10 taps, the grid is extended once.
+  - [x] Test: 200 recordings in 40 new rooms (`--seed 3`) that nothing was scored on.
+  - [x] Decision, networks averaged, paired over the 40 rooms, 95 % intervals:
+        1. *At walking pace the network is the better choice* if at 1.0 m/s it is at least 0.2 dB above online WPE and at least 0.2 dB above DNN-WPE, both with the interval above 0.
+        2. *From which speed on*: the lowest speed at which 1. holds and also holds at every higher one. Reported next to it: the speeds at which one of the filters is ahead by the same measure.
+        3. *Walking harms the network* if its gain at 1.0 m/s is at least 0.2 dB below that at 0 m/s, with the interval below 0. It was trained with fixed positions only, so training with walking speakers would then be the next
+           step.
+  - [x] Check before the test, on the validation rooms: at 0 m/s a filter has to be ahead of the network, as in 2.7. Otherwise the new simulation is not comparable and has to be explained first.
+  - [x] Tests: at 0 m/s the recording is that of a fixed impulse response; a walk is the same as a source that moves in the solver; the noise has the correlation of a diffuse field; a tone from a
+        speaker coming closer is higher by v/c.
+  - [x] Not part of this step: turning the head, steps and clothes, stopping and starting, noise. Measured confirmation would be the TAU-SRIR DB (nine rooms, impulse responses along trajectories, Zenodo 6408611, 16.8 GB, not for commercial use), if the
+        result is worth it. trajectoRIR (Zenodo 15564430, 6 GB) has only one room.
+  - [x] Result (25.12.2026): 1. yes, at 1.0 m/s the network is 0.82 ± 0.31 dB ahead of online WPE and 0.63 ± 0.24 dB ahead of DNN-WPE. 2. from 0.1 m/s on, the slowest speed tested; at 0 m/s both filters are ahead
+        (1.38 ± 0.40 and 1.52 ± 0.32 dB). 3. no, +0.03 ± 0.07 dB. Looked at afterwards: in the median second of a room the lead at 0.1 m/s over DNN-WPE is only 0.14 ± 0.21 dB, the others hold.
+  - [x] The check before the test was passed (online WPE 0.54 ± 0.44 dB, DNN-WPE 0.56 ± 0.54 dB ahead at 0 m/s). No setting ended at 0.95 or 10 taps, so the grid was not extended.
+  - [ ] Open: confirmation in measured rooms (TAU-SRIR DB).
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.
