@@ -1,0 +1,978 @@
+{
+ "rules": {
+  "decay_time": [
+   0.2,
+   0.9
+  ],
+  "max_gap": 0.1,
+  "min_distance": 0.5,
+  "of_diffuse_field": 0.8
+ },
+ "rooms": [
+  {
+   "room": "bomb_shelter",
+   "decay_time": 1.4913051535415844,
+   "of_diffuse_field": 0.9499690157726204,
+   "usable_paths": 2,
+   "reasons": [
+    "decay time"
+   ]
+  },
+  {
+   "room": "gym",
+   "decay_time": 1.0897141836952522,
+   "of_diffuse_field": 0.9740224501799432,
+   "usable_paths": 2,
+   "reasons": [
+    "decay time"
+   ]
+  },
+  {
+   "room": "pb132",
+   "decay_time": 0.6394844957678463,
+   "of_diffuse_field": 0.9506699431395047,
+   "usable_paths": 2,
+   "reasons": []
+  },
+  {
+   "room": "pc226",
+   "decay_time": 0.47165647939311145,
+   "of_diffuse_field": 0.9489634835250198,
+   "usable_paths": 2,
+   "reasons": []
+  },
+  {
+   "room": "sa203",
+   "decay_time": 0.7381513300919661,
+   "of_diffuse_field": 0.9610807032687279,
+   "usable_paths": 6,
+   "reasons": []
+  },
+  {
+   "room": "sc203",
+   "decay_time": 0.4519350167562248,
+   "of_diffuse_field": 0.8882403589163685,
+   "usable_paths": 4,
+   "reasons": []
+  },
+  {
+   "room": "se203",
+   "decay_time": 0.7583705780343242,
+   "of_diffuse_field": 0.9347346793921855,
+   "usable_paths": 4,
+   "reasons": []
+  },
+  {
+   "room": "tb103",
+   "decay_time": 0.8392893138829111,
+   "of_diffuse_field": 0.9593952688741484,
+   "usable_paths": 4,
+   "reasons": []
+  },
+  {
+   "room": "tc352",
+   "decay_time": 0.5872297535008305,
+   "of_diffuse_field": 0.9518670169424592,
+   "usable_paths": 2,
+   "reasons": []
+  }
+ ],
+ "paths": [
+  {
+   "room": "bomb_shelter",
+   "path": "close",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    2.5,
+    2.5
+   ],
+   "length": 15.664330036649105,
+   "gap": [
+    0.04363323129985819,
+    0.04363323129986085
+   ],
+   "stretches": 360,
+   "decay_time": 1.4913051535415844,
+   "decay_time_unknown": 326,
+   "correlation": 0.9041339333933863,
+   "of_diffuse_field": 0.942684816583104,
+   "correlation_2_to_4_khz": 0.7746295173312786,
+   "diffuse_2_to_4_khz": 0.2898051342963688,
+   "largest_peak_off_ms": [
+    0.125,
+    0.25
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "room": "bomb_shelter",
+   "path": "far",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    5.0,
+    5.0
+   ],
+   "length": 31.32866007329821,
+   "gap": [
+    0.08726646259971638,
+    0.0872664625997217
+   ],
+   "stretches": 360,
+   "decay_time": NaN,
+   "decay_time_unknown": 360,
+   "correlation": 0.808019016383926,
+   "of_diffuse_field": 0.9572532149621369,
+   "correlation_2_to_4_khz": 0.6643663898554988,
+   "diffuse_2_to_4_khz": -0.13454777856123806,
+   "largest_peak_off_ms": [
+    0.0625,
+    1.8125
+   ],
+   "reflection_stronger": 4,
+   "direction_off_deg": [
+    0.0,
+    1.0000000000000568
+   ]
+  },
+  {
+   "room": "gym",
+   "path": "close",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    2.5,
+    2.5
+   ],
+   "length": 15.664330036649105,
+   "gap": [
+    0.04363323129985819,
+    0.04363323129986085
+   ],
+   "stretches": 360,
+   "decay_time": 1.0150596999241288,
+   "decay_time_unknown": 2,
+   "correlation": 0.9251744684956772,
+   "of_diffuse_field": 0.9646224878076209,
+   "correlation_2_to_4_khz": 0.7886017354709509,
+   "diffuse_2_to_4_khz": 0.2898051342963688,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.1875
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0000000000000568
+   ]
+  },
+  {
+   "room": "gym",
+   "path": "far",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    5.0,
+    5.0
+   ],
+   "length": 31.32866007329821,
+   "gap": [
+    0.08726646259971638,
+    0.0872664625997217
+   ],
+   "stretches": 360,
+   "decay_time": 1.1760537756964813,
+   "decay_time_unknown": 1,
+   "correlation": 0.8301084791988079,
+   "of_diffuse_field": 0.9834224125522654,
+   "correlation_2_to_4_khz": 0.6729186259651191,
+   "diffuse_2_to_4_khz": -0.13454777856123806,
+   "largest_peak_off_ms": [
+    0.0625,
+    1.5
+   ],
+   "reflection_stronger": 8,
+   "direction_off_deg": [
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "room": "pb132",
+   "path": "close",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    1.4,
+    1.4
+   ],
+   "length": 8.772024820523498,
+   "gap": [
+    0.024434609527920648,
+    0.024434609527922646
+   ],
+   "stretches": 360,
+   "decay_time": 0.6219443396175675,
+   "decay_time_unknown": 0,
+   "correlation": 0.9433057580890918,
+   "of_diffuse_field": 0.9556982439466747,
+   "correlation_2_to_4_khz": 0.7658575875875457,
+   "diffuse_2_to_4_khz": 0.7196845641549912,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.1875
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "room": "pb132",
+   "path": "far",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    2.8,
+    2.8
+   ],
+   "length": 17.544049641046996,
+   "gap": [
+    0.048869219055841295,
+    0.04886921905584529
+   ],
+   "stretches": 360,
+   "decay_time": 0.6595971434887941,
+   "decay_time_unknown": 0,
+   "correlation": 0.8973296298244835,
+   "of_diffuse_field": 0.9456416423323346,
+   "correlation_2_to_4_khz": 0.6920305675072498,
+   "diffuse_2_to_4_khz": 0.18093768135323146,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.3125
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0
+   ]
+  },
+  {
+   "room": "pc226",
+   "path": "close",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    1.35,
+    1.35
+   ],
+   "length": 8.458738219790517,
+   "gap": [
+    0.023561944901923454,
+    0.023561944901924647
+   ],
+   "stretches": 360,
+   "decay_time": 0.45066727769859716,
+   "decay_time_unknown": 1,
+   "correlation": 0.9475736765402377,
+   "of_diffuse_field": 0.9591424133690842,
+   "correlation_2_to_4_khz": 0.8238789087310651,
+   "diffuse_2_to_4_khz": 0.7374037290404769,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.1875
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0000000000000284
+   ]
+  },
+  {
+   "room": "pc226",
+   "path": "far",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    2.7,
+    2.7
+   ],
+   "length": 16.917476439581034,
+   "gap": [
+    0.04712388980384691,
+    0.047123889803849295
+   ],
+   "stretches": 360,
+   "decay_time": 0.48464936215125665,
+   "decay_time_unknown": 0,
+   "correlation": 0.8941244258294471,
+   "of_diffuse_field": 0.9387845536809553,
+   "correlation_2_to_4_khz": 0.7423028429323121,
+   "diffuse_2_to_4_khz": 0.21600076834702694,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.1875
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    2.0
+   ]
+  },
+  {
+   "room": "sa203",
+   "path": "j1",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 72,
+   "distance": [
+    3.794873470800559,
+    4.657252408878008
+   ],
+   "length": 5.399999999999999,
+   "gap": [
+    0.07273088891222423,
+    0.10060646882476743
+   ],
+   "stretches": 44,
+   "decay_time": 0.7187846479319053,
+   "decay_time_unknown": 0,
+   "correlation": 0.85739955700125,
+   "of_diffuse_field": 0.9738584827788701,
+   "correlation_2_to_4_khz": 0.5338200680434197,
+   "diffuse_2_to_4_khz": -0.10574397692555575,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.5
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.05788299912019568,
+    0.8698976458440484
+   ]
+  },
+  {
+   "room": "sa203",
+   "path": "j2",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 86,
+   "distance": [
+    2.941196824935964,
+    3.9924929555354254
+   ],
+   "length": 5.399999999999999,
+   "gap": [
+    0.058569903773373566,
+    0.09588758828287691
+   ],
+   "stretches": 57,
+   "decay_time": 0.748442693079167,
+   "decay_time_unknown": 0,
+   "correlation": 0.9010982234693885,
+   "of_diffuse_field": 0.9880892998725866,
+   "correlation_2_to_4_khz": 0.6114500776385027,
+   "diffuse_2_to_4_khz": 0.005577830998858421,
+   "largest_peak_off_ms": [
+    0.125,
+    0.625
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    -0.017157333223408955,
+    0.855429324649549
+   ]
+  },
+  {
+   "room": "sa203",
+   "path": "j3",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 108,
+   "distance": [
+    1.9925584429604308,
+    3.355592347112504
+   ],
+   "length": 5.4,
+   "gap": [
+    0.043375260296479645,
+    0.10014637975017804
+   ],
+   "stretches": 70,
+   "decay_time": 0.7144124034735593,
+   "decay_time_unknown": 0,
+   "correlation": 0.8916455378043663,
+   "of_diffuse_field": 0.9461740654497034,
+   "correlation_2_to_4_khz": 0.6192744831237925,
+   "diffuse_2_to_4_khz": 0.24162635372095848,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.6875
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.18306874432332165,
+    2.1808862282513246
+   ]
+  },
+  {
+   "room": "sa203",
+   "path": "j4",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 111,
+   "distance": [
+    1.8973665961010275,
+    3.3000000000000003
+   ],
+   "length": 5.4,
+   "gap": [
+    0.0413787167729639,
+    0.10181534688369265
+   ],
+   "stretches": 72,
+   "decay_time": 0.7520905670811673,
+   "decay_time_unknown": 0,
+   "correlation": 0.8608382137352597,
+   "of_diffuse_field": 0.9111621957875304,
+   "correlation_2_to_4_khz": 0.5525509177306596,
+   "diffuse_2_to_4_khz": 0.27218819687307516,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.9375
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    -0.1908477036547538,
+    2.261674423734064
+   ]
+  },
+  {
+   "room": "sa203",
+   "path": "j5",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 88,
+   "distance": [
+    2.846154272858651,
+    3.923009049186606
+   ],
+   "length": 5.3999999999999995,
+   "gap": [
+    0.0573305460648208,
+    0.09577881192201954
+   ],
+   "stretches": 58,
+   "decay_time": 0.7254376709930557,
+   "decay_time_unknown": 0,
+   "correlation": 0.8801328709866432,
+   "of_diffuse_field": 0.9613870843607448,
+   "correlation_2_to_4_khz": 0.5617610615468274,
+   "diffuse_2_to_4_khz": 0.025790206077197533,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.375
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    2.172413793103459
+   ]
+  },
+  {
+   "room": "sa203",
+   "path": "j6",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 72,
+   "distance": [
+    3.794873470800559,
+    4.657252408878008
+   ],
+   "length": 5.4,
+   "gap": [
+    0.07273088891222423,
+    0.10060646882476831
+   ],
+   "stretches": 44,
+   "decay_time": 0.7534942763787805,
+   "decay_time_unknown": 0,
+   "correlation": 0.845880066538926,
+   "of_diffuse_field": 0.960774322176711,
+   "correlation_2_to_4_khz": 0.46244864230373045,
+   "diffuse_2_to_4_khz": -0.10574397692555593,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.25
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    -0.11411333919886602,
+    1.1753016564019845
+   ]
+  },
+  {
+   "room": "sc203",
+   "path": "j1",
+   "kind": "linear",
+   "height": 1.2000000000000002,
+   "responses": 61,
+   "distance": [
+    5.0,
+    5.780138406647369
+   ],
+   "length": 5.799999999999995,
+   "gap": [
+    0.09394825031275333,
+    0.11589920320151137
+   ],
+   "stretches": 21,
+   "decay_time": 0.44404709051483376,
+   "decay_time_unknown": 0,
+   "correlation": 0.7616111789096777,
+   "of_diffuse_field": 0.9192155637086769,
+   "correlation_2_to_4_khz": 0.45275937169684544,
+   "diffuse_2_to_4_khz": -0.12032256621532503,
+   "largest_peak_off_ms": [
+    0.125,
+    3.125
+   ],
+   "reflection_stronger": 8,
+   "direction_off_deg": [
+    -0.0037911050327466,
+    8.113733150982426
+   ]
+  },
+  {
+   "room": "sc203",
+   "path": "j2",
+   "kind": "linear",
+   "height": 1.2000000000000002,
+   "responses": 99,
+   "distance": [
+    2.5,
+    3.828837943815329
+   ],
+   "length": 5.799999999999997,
+   "gap": [
+    0.05305162490379056,
+    0.1007995829314603
+   ],
+   "stretches": 66,
+   "decay_time": 0.45039137564022247,
+   "decay_time_unknown": 0,
+   "correlation": 0.8213600331859592,
+   "of_diffuse_field": 0.8889763857602715,
+   "correlation_2_to_4_khz": 0.4880010122426879,
+   "diffuse_2_to_4_khz": 0.08670739868734621,
+   "largest_peak_off_ms": [
+    0.25,
+    1.9375
+   ],
+   "reflection_stronger": 5,
+   "direction_off_deg": [
+    -0.009648767308590323,
+    7.236394799058814
+   ]
+  },
+  {
+   "room": "sc203",
+   "path": "j3",
+   "kind": "linear",
+   "height": 1.2000000000000002,
+   "responses": 99,
+   "distance": [
+    2.5,
+    3.8288379438153295
+   ],
+   "length": 5.800000000000001,
+   "gap": [
+    0.05305162490379023,
+    0.10079958293145985
+   ],
+   "stretches": 66,
+   "decay_time": 0.4547134170282498,
+   "decay_time_unknown": 0,
+   "correlation": 0.8199999452407281,
+   "of_diffuse_field": 0.8875043320724657,
+   "correlation_2_to_4_khz": 0.49337872563033397,
+   "diffuse_2_to_4_khz": 0.08670739868734606,
+   "largest_peak_off_ms": [
+    0.125,
+    1.9375
+   ],
+   "reflection_stronger": 13,
+   "direction_off_deg": [
+    0.0,
+    8.231570415404576
+   ]
+  },
+  {
+   "room": "sc203",
+   "path": "j4",
+   "kind": "linear",
+   "height": 1.2000000000000002,
+   "responses": 61,
+   "distance": [
+    5.0,
+    5.780138406647371
+   ],
+   "length": 5.800000000000001,
+   "gap": [
+    0.09394825031275333,
+    0.11589920320151315
+   ],
+   "stretches": 21,
+   "decay_time": 0.4509586823165198,
+   "decay_time_unknown": 0,
+   "correlation": 0.7006004574537288,
+   "of_diffuse_field": 0.8455795585285928,
+   "correlation_2_to_4_khz": 0.34403136133561135,
+   "diffuse_2_to_4_khz": -0.12032256621532486,
+   "largest_peak_off_ms": [
+    0.0625,
+    1.5
+   ],
+   "reflection_stronger": 3,
+   "direction_off_deg": [
+    0.0113733150982398,
+    8.113733150982426
+   ]
+  },
+  {
+   "room": "se203",
+   "path": "j1",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 93,
+   "distance": [
+    4.95,
+    7.10721464428928
+   ],
+   "length": 10.199999999999998,
+   "gap": [
+    0.10154584070550166,
+    0.1744326840387842
+   ],
+   "stretches": 22,
+   "decay_time": 0.8014224400803834,
+   "decay_time_unknown": 0,
+   "correlation": 0.7669554854845373,
+   "of_diffuse_field": 0.9211469268786446,
+   "correlation_2_to_4_khz": 0.3725523488288831,
+   "diffuse_2_to_4_khz": -0.12375949741892435,
+   "largest_peak_off_ms": [
+    0.125,
+    0.8125
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    -0.003150056602891027,
+    1.1197021509101148
+   ]
+  },
+  {
+   "room": "se203",
+   "path": "j2",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 128,
+   "distance": [
+    2.5500969010355576,
+    5.701973342624463
+   ],
+   "length": 10.199999999999998,
+   "gap": [
+    0.06177958242427373,
+    0.21483191746065522
+   ],
+   "stretches": 68,
+   "decay_time": 0.7359395691021586,
+   "decay_time_unknown": 0,
+   "correlation": 0.8818951272877128,
+   "of_diffuse_field": 0.9572207272993298,
+   "correlation_2_to_4_khz": 0.5155246657506651,
+   "diffuse_2_to_4_khz": 0.07636500034081663,
+   "largest_peak_off_ms": [
+    0.125,
+    8.375
+   ],
+   "reflection_stronger": 8,
+   "direction_off_deg": [
+    -0.5010244279854845,
+    3.434948822922024
+   ]
+  },
+  {
+   "room": "se203",
+   "path": "j3",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 128,
+   "distance": [
+    2.5500969010355576,
+    5.701973342624464
+   ],
+   "length": 10.199999999999996,
+   "gap": [
+    0.06177958242427373,
+    0.21483191746065433
+   ],
+   "stretches": 68,
+   "decay_time": 0.7275765545646176,
+   "decay_time_unknown": 0,
+   "correlation": 0.8736970564300895,
+   "of_diffuse_field": 0.9483224319057263,
+   "correlation_2_to_4_khz": 0.5759392803127833,
+   "diffuse_2_to_4_khz": 0.07636500034081643,
+   "largest_peak_off_ms": [
+    0.0625,
+    4.25
+   ],
+   "reflection_stronger": 6,
+   "direction_off_deg": [
+    0.4959022880580761,
+    1.5650511770779758
+   ]
+  },
+  {
+   "room": "se203",
+   "path": "j4",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 93,
+   "distance": [
+    4.95,
+    7.107214644289279
+   ],
+   "length": 10.199999999999994,
+   "gap": [
+    0.10154584070550166,
+    0.17443268403878598
+   ],
+   "stretches": 22,
+   "decay_time": 0.7854581649879409,
+   "decay_time_unknown": 1,
+   "correlation": 0.7434835210975911,
+   "of_diffuse_field": 0.8929560758161726,
+   "correlation_2_to_4_khz": 0.39241518275134646,
+   "diffuse_2_to_4_khz": -0.1237594974189244,
+   "largest_peak_off_ms": [
+    0.0625,
+    1.6875
+   ],
+   "reflection_stronger": 7,
+   "direction_off_deg": [
+    0.0,
+    1.1197021509101432
+   ]
+  },
+  {
+   "room": "tb103",
+   "path": "j1",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 84,
+   "distance": [
+    4.4634628392777875,
+    6.197781861279081
+   ],
+   "length": 7.899999999999998,
+   "gap": [
+    0.08824954271616825,
+    0.14981352572700057
+   ],
+   "stretches": 33,
+   "decay_time": 0.8589757402678673,
+   "decay_time_unknown": 0,
+   "correlation": 0.8235480746006383,
+   "of_diffuse_field": 0.9644647333284231,
+   "correlation_2_to_4_khz": 0.5061889276955972,
+   "diffuse_2_to_4_khz": -0.13160265252079428,
+   "largest_peak_off_ms": [
+    0.1875,
+    1.0
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.04447867796709204,
+    1.4663902209138087
+   ]
+  },
+  {
+   "room": "tb103",
+   "path": "j2",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 121,
+   "distance": [
+    2.2074002441043525,
+    4.568643124604942
+   ],
+   "length": 7.599999999999996,
+   "gap": [
+    0.05063913029020206,
+    0.1633323336879573
+   ],
+   "stretches": 71,
+   "decay_time": 0.8223805378813654,
+   "decay_time_unknown": 2,
+   "correlation": 0.8920973276737817,
+   "of_diffuse_field": 0.9543258044198737,
+   "correlation_2_to_4_khz": 0.6081951092933302,
+   "diffuse_2_to_4_khz": 0.17616184378967853,
+   "largest_peak_off_ms": [
+    0.1875,
+    1.125
+   ],
+   "reflection_stronger": 3,
+   "direction_off_deg": [
+    0.1599714527492324,
+    2.153412587851392
+   ]
+  },
+  {
+   "room": "tb103",
+   "path": "j3",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 117,
+   "distance": [
+    2.2073912206269575,
+    4.394598957811737
+   ],
+   "length": 7.1,
+   "gap": [
+    0.05000059747914665,
+    0.1519053614476671
+   ],
+   "stretches": 71,
+   "decay_time": 0.8149321719022952,
+   "decay_time_unknown": 0,
+   "correlation": 0.8630632308250675,
+   "of_diffuse_field": 0.9244828441659485,
+   "correlation_2_to_4_khz": 0.6042901094867237,
+   "diffuse_2_to_4_khz": 0.171573583216354,
+   "largest_peak_off_ms": [
+    0.0625,
+    10.5
+   ],
+   "reflection_stronger": 11,
+   "direction_off_deg": [
+    0.03722968989310971,
+    3.4992753765008615
+   ]
+  },
+  {
+   "room": "tb103",
+   "path": "j4",
+   "kind": "linear",
+   "height": 1.2,
+   "responses": 76,
+   "distance": [
+    4.463530112916293,
+    5.734326464372254
+   ],
+   "length": 6.8999999999999995,
+   "gap": [
+    0.08723967148629175,
+    0.1290873931782306
+   ],
+   "stretches": 32,
+   "decay_time": 0.8667313640592652,
+   "decay_time_unknown": 0,
+   "correlation": 0.8536312597761633,
+   "of_diffuse_field": 1.0018042902140176,
+   "correlation_2_to_4_khz": 0.54145949407406,
+   "diffuse_2_to_4_khz": -0.13145735561128788,
+   "largest_peak_off_ms": [
+    0.125,
+    8.9375
+   ],
+   "reflection_stronger": 3,
+   "direction_off_deg": [
+    0.12214944934507344,
+    1.461127547703768
+   ]
+  },
+  {
+   "room": "tc352",
+   "path": "open",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    2.35,
+    2.35
+   ],
+   "length": 14.724470234450159,
+   "gap": [
+    0.04101523742186686,
+    0.04101523742186863
+   ],
+   "stretches": 360,
+   "decay_time": 0.5689769510454756,
+   "decay_time_unknown": 0,
+   "correlation": 0.917011674419466,
+   "of_diffuse_field": 0.9514565839951383,
+   "correlation_2_to_4_khz": 0.7175009100595878,
+   "diffuse_2_to_4_khz": 0.34771528308850774,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.3125
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0000000000000284
+   ]
+  },
+  {
+   "room": "tc352",
+   "path": "closed",
+   "kind": "circular",
+   "height": 1.2000000000000002,
+   "responses": 360,
+   "distance": [
+    2.35,
+    2.35
+   ],
+   "length": 14.724470234450159,
+   "gap": [
+    0.04101523742186686,
+    0.04101523742186863
+   ],
+   "stretches": 360,
+   "decay_time": 0.6027835546976453,
+   "decay_time_unknown": 0,
+   "correlation": 0.9178028230868688,
+   "of_diffuse_field": 0.9522774498897801,
+   "correlation_2_to_4_khz": 0.7194233290430817,
+   "diffuse_2_to_4_khz": 0.34771528308850774,
+   "largest_peak_off_ms": [
+    0.0625,
+    0.25
+   ],
+   "reflection_stronger": 0,
+   "direction_off_deg": [
+    0.0,
+    1.0
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-"""Speech of someone who walks in a simulated room (step 2.10): what one microphone hears, and the target.
+"""Speech of someone who walks in a simulated room (step 2.10) or past measured impulse responses (2.11): what one microphone hears, and the target.
 
 The room is linear, so a moving speaker is a sum over the moments of the speech: every sample is sent out from where the
 speaker is at that moment, and goes on reverberating from there. The speaker walks back and forth on a straight path.
@@ -13,6 +13,8 @@ speaker is at that moment, and goes on reverberating from there. The speaker wal
 
 Two simplifications: the tail starts for all positions when it can no longer come before the direct sound of any of them, at most 9 ms after that sound on
 a path of 2 m; and the target ends for all of them `early_ms` after the direct sound from the middle of the path.
+
+`talk_between` does the same with nothing but impulse responses from single points of a path, which is all that a measurement gives.
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from scipy.signal import butter, resample_poly, sosfiltfilt
 from .audio import band_limit, direct_index
 from .fdtd import Room, impulse_responses
 
-__all__ = ["DIRECTIONS", "WalkingRoom", "along_path", "delayed", "plane_waves", "sample_path"]
+__all__ = ["DIRECTIONS", "WalkingRoom", "along_path", "delayed", "plane_waves", "sample_path", "talk_between"]
 
 DIRECTIONS = 32
 OVERSAMPLE = 8  # of the speech, before it is read at fractional times
@@ -65,6 +67,27 @@ def plane_waves(noise: np.ndarray, rng: np.random.Generator, directions: int = D
     angle = 2 * np.pi * (np.arange(directions) + rng.random()) / directions
     which = rng.integers(0, directions, len(noise))
     return np.where(which == np.arange(directions)[:, None], noise, 0.0), np.stack([np.cos(angle), np.sin(angle)], axis=1)
+
+
+def talk_between(speech: np.ndarray, places: list[np.ndarray], nodes: np.ndarray, rirs: np.ndarray, early: np.ndarray) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(reverberant, target) for the same speech and each way of walking, as `WalkingRoom.talk`, from the impulse responses `rirs` (nodes, n) of the
+    places `nodes` in m along the path (ascending, at any distance). The speech is faded linearly from one node to the next. The target
+    contains the first `early[k]` samples of response k. Nothing moves between the nodes, so the Doppler shift comes in small steps."""
+    n, size = len(speech), next_fast_len(len(speech) + rirs.shape[1], real=True)
+    spectra = np.zeros((len(places), 2, size // 2 + 1), dtype=np.complex64)
+    to = lambda x: rfft(np.asarray(x, dtype=np.float32), size)
+    weight = np.zeros(len(nodes))
+    for k, h in enumerate(rirs):
+        weight[k], both = 1.0, None
+        for spectrum, p in zip(spectra, places):
+            part = speech * np.interp(p, nodes, weight)
+            if np.any(part):
+                both = (to(h), to(h[: early[k]])) if both is None else both
+                s = to(part)
+                for j in (0, 1):
+                    spectrum[j] += s * both[j]
+        weight[k] = 0.0
+    return [tuple(irfft(s, size)[:n].astype(np.float64) for s in both) for both in spectra]
 
 
 class WalkingRoom:
