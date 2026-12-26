@@ -205,27 +205,43 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Result (25.12.2026): 1. yes, at 1.0 m/s the network is 0.82 ± 0.31 dB ahead of online WPE and 0.63 ± 0.24 dB ahead of DNN-WPE. 2. from 0.1 m/s on, the slowest speed tested; at 0 m/s both filters are ahead
         (1.38 ± 0.40 and 1.52 ± 0.32 dB). 3. no, +0.03 ± 0.07 dB. Looked at afterwards: in the median second of a room the lead at 0.1 m/s over DNN-WPE is only 0.14 ± 0.21 dB, the others hold.
   - [x] The check before the test was passed (online WPE 0.54 ± 0.44 dB, DNN-WPE 0.56 ± 0.54 dB ahead at 0 m/s). No setting ended at 0.95 or 10 taps, so the grid was not extended.
-  - [ ] Open: confirmation in measured rooms, planned as 2.11.
-- [ ] 2.11 **Is 2.10 true in measured rooms?** The [TAU-SRIR DB](https://zenodo.org/records/6408611) has impulse responses of nine rooms of Tampere University, measured every degree along circles and straight lines
+  - [x] Confirmation in measured rooms: 2.11.
+- [x] 2.11 **Is 2.10 true in measured rooms?** The [TAU-SRIR DB](https://zenodo.org/records/6408611) has impulse responses of nine rooms of Tampere University, measured every degree along circles and straight lines
       around a fixed microphone array. Speech can walk along them. No new training, nothing is tuned again. Fixed on 26.12.2026, before the data were downloaded:
-  - [ ] Walking: as in 2.10, back and forth on 2 m of a measured path for 20 s, at 0, 0.1, 0.3 and 1.0 m/s, with random start and direction. Every sample of the speech is sent out through the impulse responses of the two nearest measured
+  - [x] Walking: as in 2.10, back and forth on 2 m of a measured path for 20 s, at 0, 0.1, 0.3 and 1.0 m/s, with random start and direction. Every sample of the speech is sent out through the impulse responses of the two nearest measured
         points, fading linearly between them. At 0 m/s the speaker stands on a measured point. The microphone is the omnidirectional channel of the Ambisonics format, at 16 kHz. Of the measured heights the one closest to that of the microphone is used.
-  - [ ] Two flaws of the data, tried beforehand on the 20 validation rooms of 2.10 (one recording each, first network): the impulse responses are only 300 ms long, and the points lie centimetres apart. With simulated impulse responses cut to
+  - [x] Two flaws of the data, tried beforehand on the 20 validation rooms of 2.10 (one recording each, first network): the impulse responses are only 300 ms long, and the points lie centimetres apart. With simulated impulse responses cut to
         300 ms or taken every 3, 6 or 10 cm the network's lead over the filters at 1.0 m/s changes by at most 0.10 dB on average. In one room with 0.94 s decay time the cut changed it by 1.6 dB. This trial becomes part of `scripts/check_walking.py`.
-  - [ ] So only paths whose points lie at most 10 cm apart and at least 0.5 m from the microphone count, and rooms with a decay time of 0.2 to 0.9 s in 300 to 900 Hz. It is fitted between -5 and -15 dB, because a response of 300 ms does not
+        *Corrected on 26.12.2026, before anything was scored:* the trial had a mistake, its scored seconds lay about one second too late. Repeated without it (`results/walking_2_11_check.json`): at most 0.08 dB on average, and 1.0 dB in the room with 0.94 s.
+        The rules stay as they are.
+  - [x] So only paths whose points lie at most 10 cm apart and at least 0.5 m from the microphone count, and rooms with a decay time of 0.2 to 0.9 s in 300 to 900 Hz. It is fitted between -5 and -15 dB, because a response of 300 ms does not
         reach -25 dB in every room, and corrected for the missing end. Test: on simulated responses cut to 300 ms the result agrees with that of the whole ones.
-  - [ ] A third flaw is checked before anything is scored: the responses were estimated from a loudspeaker that moved slowly. Noise in them would differ from point to point, no filter could follow it, and that would favour the network. So neighbouring responses are
+  - [x] A third flaw is checked before anything is scored: the responses were estimated from a loudspeaker that moved slowly. Noise in them would differ from point to point, no filter could follow it, and that would favour the network. So neighbouring responses are
         compared, 50 to 200 ms after the direct sound, in 300 to 900 Hz. In a diffuse field their correlation is sin(kd)/(kd) at the distance d. A room counts only if the median over its paths reaches 0.8 times that.
-  - [ ] Methods and settings: the four networks of 2.3, online WPE and DNN-WPE with the settings that 2.10 chose for each speed, online WPE set for a standing speaker. 20 recordings per room, target as in 2.4 (first 50 ms from the direct sound on).
-  - [ ] Decision, seconds 11 to 20, networks averaged, paired over the rooms, 95 % intervals with the t distribution. *Confirmed*: at least 0.2 dB in the expected direction and the interval does not contain 0. *Contradicted*: the interval lies on the
+  - [x] Methods and settings: the four networks of 2.3, online WPE and DNN-WPE with the settings that 2.10 chose for each speed, online WPE set for a standing speaker. 20 recordings per room, target as in 2.4 (first 50 ms from the direct sound on).
+  - [x] Decision, seconds 11 to 20, networks averaged, paired over the rooms, 95 % intervals with the t distribution. *Confirmed*: at least 0.2 dB in the expected direction and the interval does not contain 0. *Contradicted*: the interval lies on the
         other side of 0. Otherwise *open*.
         1. At 1.0 m/s the network is ahead of online WPE and of DNN-WPE (each on its own; the finding of 2.10 is confirmed only if both are).
         2. The same at 0.3 m/s. At 0.1 m/s it is only reported.
         3. Walking harms the filters (1.0 against 0 m/s), and does not harm the network by 0.2 dB or more.
-  - [ ] Known weak point: nine rooms at most. If they differ as much as the simulated ones (standard deviation 1.0 dB), seven rooms give an interval of ±0.9 dB and question 1 stays open even if the lead is as large as in 2.10. On ACE (2.9) the rooms
+  - [x] Known weak point: nine rooms at most. If they differ as much as the simulated ones (standard deviation 1.0 dB), seven rooms give an interval of ±0.9 dB and question 1 stays open even if the lead is as large as in 2.10. On ACE (2.9) the rooms
         differed less (0.4 dB). Question 3 needs fewer rooms. No rooms are added and no rule is changed after scoring.
-  - [ ] Data: 16.8 GB in four files, the noise recordings (6.6 GB) are not needed. Only for non-commercial use, with credit in every publication. No audio made from it goes into the repository.
-  - [ ] Not part of this step: real recordings. The best data found for that is [RealMAN](https://huggingface.co/datasets/AISHELL/RealMAN) (CC BY 4.0): speech from a loudspeaker that a person pushes through the room. Its validation and test part has 11 rooms with
+  - [x] Added on 26.12.2026 after the download, before any method was scored:
+        - A 2 m stretch is taken at random from one of the usable paths of the room. "At most 10 cm" and "at least 0.5 m" hold for the stretch, since the points of a straight line lie further apart towards its ends. A circle may be crossed at its end.
+        - The places come from the published radii and line ends, not from the published directions, which are rounded to a full degree. Both agree within 3 degrees, except at one end of each line in one room (sc203, up to 8 degrees: up to 10 % less way).
+        - "Height closest to that of the microphone" means above the floor under the loudspeaker: 1.2 m in all rooms.
+        - The decay time of a room is the median over all responses of its paths at that height.
+        - The responses contain the travel time of the direct sound up to a constant for each path, and it fits the places (median deviation at most 0.3 ms). So the Doppler shift is there, in small steps from point to point. The target ends 50 ms after
+          the direct sound, which is looked for within 1 ms of where it must be by the distance: at some points a reflection is stronger.
+        - Rooms by these rules (`results/tau_rooms_2_11.json`): seven count (pb132, pc226, sa203, sc203, se203, tb103, tc352; 0.45 to 0.84 s). The bomb shelter (1.5 s) and the gym (1.1 s) are left out for their decay time, none for noise:
+          neighbouring responses reach 0.89 to 0.96 of the correlation in a diffuse field.
+        - Question 3, network: *confirmed* that walking does no harm if the interval of the difference (1.0 minus 0 m/s) lies above -0.2 dB, *contradicted* if the difference is -0.2 dB or less and the interval lies below 0, otherwise *open*.
+  - [x] Data: 16.8 GB in four files, the noise recordings (6.6 GB) are not needed. Only for non-commercial use, with credit in every publication. No audio made from it goes into the repository.
+  - [x] Result (26.12.2026, `results/walking_2_11.json`), seven rooms, 140 recordings: 1. confirmed, at 1.0 m/s the network is 0.39 ± 0.34 dB ahead of online WPE and 0.61 ± 0.32 dB ahead of DNN-WPE. 2. confirmed, at 0.3 m/s 0.40 ± 0.34 and 0.40 ± 0.37 dB.
+        At 0.1 m/s, only reported, the filters are ahead, within the interval (0.29 ± 0.44 and 0.19 ± 0.47 dB); in 2.10 the network was. 3. walking harms the filters: confirmed (-1.87 ± 0.39 and -1.72 ± 0.43 dB); it does not harm the network by 0.2 dB: open
+        (-0.13 ± 0.07 dB, the interval ends at -0.21). Looked at afterwards: in the median second of a room only the lead over DNN-WPE at 1.0 m/s is clear (0.41 ± 0.29 dB).
+  - [ ] Open: recordings in real rooms instead of measured impulse responses.
+  - [x] Not part of this step: real recordings. The best data found for that is [RealMAN](https://huggingface.co/datasets/AISHELL/RealMAN) (CC BY 4.0): speech from a loudspeaker that a person pushes through the room. Its validation and test part has 11 rooms with
         0.40 to 0.89 s decay time (24.5 GB, one of 32 microphones is enough) and there 375 stretches of at least 10 s without a longer gap. The speakers are slow, though (median by room 0.05 to 0.42 m/s), and the target holds only the direct sound.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out

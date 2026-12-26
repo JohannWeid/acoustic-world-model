@@ -8,7 +8,8 @@ WPE anywhere except for a tie on four measured rooms. Against a WPE that is caus
 cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
 make up for the first two seconds, but is the best method after them. Training the network on recordings of 21 s does not teach it to use
 what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again
-for two to three seconds (2.8), in six measured rooms for two (2.9). When the speaker walks, the filters lose two thirds of their gain and the network stays ahead (2.10, simulated only). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+for two to three seconds (2.8), in six measured rooms for two (2.9). When the speaker walks, the filters lose two thirds of their gain and the network
+stays ahead (2.10, simulated). In seven measured rooms that holds from 0.3 m/s on, but the lead over online WPE is only half as large (2.11). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -1021,9 +1022,94 @@ The three questions, by the rules of the plan:
 
 Limits of these numbers:
 
-- Everything here is simulated, in 2D and without furniture. No measured room and no recording of a walking person confirms it yet.
+- Everything here is simulated, in 2D and without furniture. Measured rooms follow in [2.11](#211-the-walking-speaker-in-measured-rooms). No recording of a walking person confirms it yet.
 - Above 1.1 kHz the reverberation is a model: noise from 32 directions, the same ones along the whole path. It has no early reflections that change with the position.
 - The speaker walks all the time, at constant speed on a straight line. Turning the head, stopping, steps and other noise are missing.
 - Nothing between 0 and 0.1 m/s was tested. Even a sitting person moves the head by some centimetres.
 - The filters are those of 2.6. Methods made for moving speakers, such as a Kalman filter with a changing state, were not tested, and neither was a network trained on walking speakers.
 - The same four test speakers as before, one microphone.
+
+## 2.11 The walking speaker in measured rooms
+
+**Why.** 2.10 is simulated throughout, and above 1.1 kHz its reverberation is only a model. The [TAU-SRIR DB](https://zenodo.org/records/6408611) (Politis, Adavanne and Virtanen, Tampere University) has impulse responses
+of nine rooms, measured every degree along circles and straight lines around a fixed microphone array. Speech can walk along them.
+
+**Method.** Speeds, scoring and filter settings are those of 2.10, nothing was trained or tuned. The rules were written into [PLAN.md](../PLAN.md) before the data were downloaded, the choice of rooms and what the files made necessary before
+anything was scored.
+
+- The speaker goes back and forth on 2 m of a measured path. The points lie 2 to 10 cm apart, 1.4 to 5.4 m from the microphone, and the speech fades linearly from one impulse response to the next. The travel time is part of the responses, so
+  the Doppler shift is there, in small steps. At 0 m/s the speaker stands on one point. The target is again the first 50 ms from the direct sound on.
+- Rooms count with a decay time of 0.2 to 0.9 s, measured between -5 and -15 dB because the responses are only 300 ms long. Seven of nine do (0.45 to 0.84 s): meeting rooms, classrooms and lecture halls. The bomb shelter (1.5 s) and the gym (1.1 s) are out.
+- 140 recordings, 20 per room, with the t distribution for the intervals (2.45 for seven rooms).
+
+```bash
+python scripts/fetch_tau_srir.py --out data/measured   # 16.8 GB, unpacked as much again; not for commercial use
+python scripts/prepare_tau_rirs.py --out results/tau_rooms_2_11.json   # 1 min, needs the extra "measured"
+python scripts/check_walking.py --faded --n-items 20 --jobs 3 --out results/walking_2_11_check.json   # 24 min
+python scripts/walking_speaker.py --settings results/walking_2_10_settings.json --measured data/measured/tau.npz --seed 4 --jobs 5 --out results/walking_2_11.json   # 2.4 h
+python scripts/walking_speaker.py --replot results/walking_2_10_test.json results/walking_2_11.json --figure results/walking_2_11.svg
+```
+
+**Checks before the test.**
+
+- *Are such impulse responses good enough?* On the 20 validation rooms of 2.10, with the first network, I replaced the continuous simulation by single responses every 3, 6 or 10 cm, and by responses cut to 300 ms. At 1.0 m/s the lead of the network changes by at
+  most 0.08 dB on average. The cut matters where the room is still loud after 300 ms: in the one room above 0.9 s it takes 1.0 dB from the lead.
+- *Is there noise in the responses?* It would differ from point to point, no filter could follow it, and that would favour the network. Neighbouring responses reach 0.89 to 0.96 of the correlation that a diffuse field has in 300 to 900 Hz, so there is little.
+- *Are the places right?* The travel time of the direct sound fits the published paths (median deviation at most 0.3 ms).
+
+![SI-SDR gain of the mask network, online WPE and DNN-WPE against the speed of the speaker, in 40 simulated and in seven measured rooms](../results/walking_2_11.svg)
+
+SI-SDR gain over the input in dB, seconds 11 to 20, seven measured rooms:
+
+| Speed of the speaker | 0 m/s | 0.1 m/s | 0.3 m/s | 1.0 m/s |
+|---|---|---|---|---|
+| Mask network | +1.38 ± 0.25 | +1.33 ± 0.25 | +1.28 ± 0.22 | +1.24 ± 0.22 |
+| Online WPE, set for this speed | +2.72 ± 0.56 | +1.62 ± 0.25 | +0.88 ± 0.21 | +0.85 ± 0.21 |
+| DNN-WPE, set for this speed | +2.36 ± 0.58 | +1.52 ± 0.28 | +0.88 ± 0.23 | +0.64 ± 0.19 |
+| Online WPE, set for a standing speaker | +2.72 ± 0.56 | +0.90 ± 0.16 | +0.83 ± 0.21 | +0.82 ± 0.21 |
+| Network minus online WPE, paired | -1.34 ± 0.69 | -0.29 ± 0.44 | +0.40 ± 0.34 | +0.39 ± 0.34 |
+| Network minus DNN-WPE, paired | -0.99 ± 0.72 | -0.19 ± 0.47 | +0.40 ± 0.37 | +0.61 ± 0.32 |
+| *The same in the simulation (2.10):* minus online WPE | -1.38 ± 0.40 | +0.64 ± 0.34 | +0.76 ± 0.31 | +0.82 ± 0.31 |
+| minus DNN-WPE | -1.52 ± 0.32 | +0.39 ± 0.29 | +0.66 ± 0.27 | +0.63 ± 0.24 |
+
+The three questions, by the rules of the plan:
+
+| Question | Difference in dB | Answer |
+|---|---|---|
+| Is the network ahead at 1.0 m/s? | +0.39 ± 0.34 (online WPE), +0.61 ± 0.32 (DNN-WPE) | **confirmed** |
+| Is it ahead at 0.3 m/s? | +0.40 ± 0.34, +0.40 ± 0.37 | **confirmed** |
+| Does walking harm the filters (1.0 against 0 m/s)? | -1.87 ± 0.39 (online WPE), -1.72 ± 0.43 (DNN-WPE) | **confirmed** |
+| Does it leave the network unharmed, within 0.2 dB? | -0.13 ± 0.07 | **open**, by a hair: the interval ends at -0.21 dB |
+
+- **The filters lose as much as in the simulation**, about 70 % of their gain at 1.0 m/s. Again the setting for a standing speaker is as good as the one chosen for the speed from 0.3 m/s on: the filters do not follow the speaker.
+- **The network's lead over online WPE is only half as large.** At 1.0 m/s the network gains 0.69 dB less than in the simulated rooms, online WPE only 0.26 dB less. That the network loses more on measured rooms is known from 2.4. The guided filter loses as much as the network that
+  guides it (0.66 dB), so the lead over DNN-WPE stays the same.
+- **It is a narrow result.** The four intervals start between 0.03 and 0.29 dB. As in 2.10 I also took the median second of each room: at 1.0 m/s the network is then ahead by 0.41 ± 0.29 dB of DNN-WPE, but only by 0.22 ± 0.31 dB of online WPE, and at 0.3 m/s by
+  0.17 dB of both (± 0.24 and ± 0.32). Counted by recordings, it is ahead of online WPE in 53 % at 1.0 m/s and of DNN-WPE in 69 % (simulation: 62 and 63 %). Seconds in which a filter fails are not the reason here, each filter has at most two below -5 dB
+  at any speed. **So with a walking speaker network and online WPE are about level in a typical second, and the network is ahead on average because it wins by more than it loses.**
+- **At 0.1 m/s the simulation does not hold.** There the network was ahead, here the filters are, though within the interval. Online WPE loses 1.10 ± 0.37 dB at this speed, in the simulation 2.00 ± 0.23 dB. The speed from which on the network is the better choice seems to lie between
+  0.1 and 0.3 m/s in these rooms. One possible reason was visible before the test: at 2 to 4 kHz neighbouring responses are much more alike than in the diffuse field that 2.10 assumes (0.34 to 0.82 on the paths of these rooms, a diffuse field would have -0.13 to 0.74), so a slow filter has less to
+  relearn. I did not test this.
+- **Walking costs the network a little here**, 0.13 ± 0.07 dB. Part of it may come from the coarse points: in the check on simulated rooms the network's gain also falls by 0.04 to 0.09 dB between 0 and 1.0 m/s if the points are 6 or 10 cm apart, with the continuous simulation by 0.02 dB.
+- **The lead is largest at the start**, 1.25 ± 0.20 dB (online WPE) and 1.07 ± 0.20 dB (DNN-WPE) in the seconds 1 and 2 at 1.0 m/s. On average over the rooms the network is ahead in each of the 20 seconds.
+- **The four trainings agree** (+0.31 to +0.52 dB against online WPE, +0.49 to +0.76 dB against DNN-WPE at 1.0 m/s). The rooms do not quite:
+
+| Room | Decay time | Input SI-SDR | Network minus online WPE at 1.0 m/s | Network minus DNN-WPE at 1.0 m/s |
+|---|---|---|---|---|
+| sc203 | 0.45 s | +5.5 dB | +0.49 dB | +0.73 dB |
+| pc226 | 0.47 s | +8.5 dB | -0.07 dB | +0.12 dB |
+| tc352 | 0.59 s | +5.1 dB | +0.09 dB | +0.31 dB |
+| pb132 | 0.64 s | +3.9 dB | +0.15 dB | +0.43 dB |
+| sa203 | 0.74 s | +2.7 dB | +0.46 dB | +0.67 dB |
+| se203 | 0.76 s | +2.7 dB | +0.98 dB | +1.14 dB |
+| tb103 | 0.84 s | +4.6 dB | +0.66 dB | +0.85 dB |
+
+Limits of these numbers:
+
+- Seven rooms of one university. Rooms with more than 0.9 s of decay time are not covered.
+- The speech is convolved with measured impulse responses, not recorded. The rooms are real, the walk is not: constant speed, no turning of the head, no steps, no noise.
+- The measurement used a loudspeaker, which is directional, on a path around the microphone. A person walking across a room turns away from the microphone at times.
+- The responses end after 300 ms, so the late reverberation of the longer rooms is missing, for all methods.
+- The filters keep the settings that the simulation chose for each speed. Settings chosen in measured rooms could make them better.
+- The filters are those of 2.6, none is made for moving speakers. The same four test speakers as before, one microphone.
+- The database may be used for non-commercial purposes only. The repository contains scores, no audio and no impulse responses.
