@@ -109,15 +109,16 @@ class MeasuredWalkers:
         possible = stretches(path, LENGTH)
         return path, possible[rng.integers(len(possible))], rng.uniform(0, LENGTH), bool(rng.integers(2))
 
-    def __call__(self, i):
+    def __call__(self, i, speeds=SPEEDS, early=EARLY):
+        """[(reverberant, target) at each speed], 20 s each. The target holds the first `early` s from the direct sound on."""
         path, nodes, start, forward = self.way(i)
         before, places = path.rirs.shape[1] / FS, along(path, nodes)
         n = int(round((SECONDS + before) * FS))
         speech = self.speech._speech(i, SECONDS + before - self.speech.crop / FS)[0][-n:]
         t, standing = np.arange(n) / FS - before, places[np.argmin(np.abs(places - start))]
-        walks = [along_path(t, v, start, forward, LENGTH) if v else np.full(n, standing) for v in SPEEDS]
+        walks = [along_path(t, v, start, forward, LENGTH) if v else np.full(n, standing) for v in speeds]
         out = []
-        for x, y in talk_between(speech, walks, places, path.rirs[nodes], path.direct[nodes] + int(EARLY * FS)):
+        for x, y in talk_between(speech, walks, places, path.rirs[nodes], path.direct[nodes] + int(early * FS)):
             g = self.speech.level / (np.sqrt(np.mean(x[-self.speech.crop :] ** 2)) + 1e-12)
             out.append((g * x[-SECONDS * FS :], g * y[-SECONDS * FS :]))
         return out
@@ -270,16 +271,19 @@ def verdict(s):
             "walking harms the network": below(s["walking minus standing"][NETWORK][-1]["late"])}
 
 
+def answer(d, sign=1):
+    """Is the difference d = (mean, half width) at least 0.2 dB in the direction of `sign`? The rule of the steps on measured rooms."""
+    m, h = sign * d[0], d[1]
+    return "confirmed" if m >= MARGIN and m - h > 0 else "contradicted" if m + h < 0 else "open"
+
+
+def both(answers):
+    answers = list(answers)
+    return "confirmed" if all(a == "confirmed" for a in answers) else "contradicted" if "contradicted" in answers else "open"
+
+
 def verdict_measured(s):
     """The questions of PLAN.md, step 2.11: confirmed, contradicted or open."""
-
-    def answer(d, sign=1):
-        m, h = sign * d[0], d[1]
-        return "confirmed" if m >= MARGIN and m - h > 0 else "contradicted" if m + h < 0 else "open"
-
-    def both(answers):
-        return "confirmed" if all(a == "confirmed" for a in answers) else "contradicted" if "contradicted" in answers else "open"
-
     out = {}
     for v in (1.0, 0.3):
         each = {n: answer(s["network minus"][n][SPEEDS.index(v)]["late"]) for n in (WPE, DNN_WPE)}

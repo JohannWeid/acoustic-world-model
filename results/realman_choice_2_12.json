@@ -1,0 +1,7711 @@
+{
+ "source": "https://huggingface.co/datasets/AISHELL/RealMAN/resolve/fea47505cae8041f4b652b0954ba61c77d2b6df1/",
+ "seed": 12,
+ "decay_time": {
+  "Cafeteria1": 0.763,
+  "Cafeteria3": 0.843,
+  "Classroom1": 0.816,
+  "Classroom2": 0.679,
+  "LivingRoom1": 0.598,
+  "LivingRoom2": 0.844,
+  "LivingRoom3": 0.376,
+  "LivingRoom4": 0.427,
+  "LivingRoom5": 0.562,
+  "LivingRoom6": 0.398,
+  "LivingRoom7": 0.68,
+  "OfficeRoom2": 0.49,
+  "OfficeRoom4": 0.888
+ },
+ "recordings": [
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 2.723,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0141_0285",
+    "TRAIN_S_CAF1_0141_0193"
+   ],
+   "seconds": [
+    11.57,
+    10.625
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 2.913,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CAF1_0036_0401",
+    "TEST_S_CAF1_0036_0028",
+    "TEST_S_CAF1_0036_0403",
+    "TEST_S_CAF1_0036_0473",
+    "TEST_S_CAF1_0036_0552"
+   ],
+   "seconds": [
+    6.41,
+    1.535,
+    1.77,
+    9.055,
+    4.685
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 2.243,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CAF1_0036_0067",
+    "TEST_S_CAF1_0036_0353",
+    "TEST_S_CAF1_0036_0077",
+    "TEST_S_CAF1_0036_0459"
+   ],
+   "seconds": [
+    2.925,
+    3.195,
+    2.92,
+    14.605
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 3.873,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CAF1_0245_0456",
+    "TEST_S_CAF1_0245_0122"
+   ],
+   "seconds": [
+    14.535,
+    6.545
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 2.243,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CAF1_0036_0001",
+    "TEST_S_CAF1_0036_0515",
+    "TEST_S_CAF1_0036_0057",
+    "TEST_S_CAF1_0036_0566"
+   ],
+   "seconds": [
+    8.13,
+    7.465,
+    3.07,
+    11.415
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.989,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0137_0200",
+    "TRAIN_S_CAF1_0137_0134",
+    "TRAIN_S_CAF1_0137_0218"
+   ],
+   "seconds": [
+    8.355,
+    3.535,
+    9.125
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 3.032,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0020_0108",
+    "TRAIN_S_CAF1_0020_0087",
+    "TRAIN_S_CAF1_0020_0077",
+    "TRAIN_S_CAF1_0020_0057"
+   ],
+   "seconds": [
+    7.285,
+    5.83,
+    5.335,
+    4.525
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.902,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0137_0061",
+    "TRAIN_S_CAF1_0137_0412",
+    "TRAIN_S_CAF1_0137_0047"
+   ],
+   "seconds": [
+    4.555,
+    8.05,
+    7.43
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.812,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0137_0224",
+    "TRAIN_S_CAF1_0137_0402",
+    "TRAIN_S_CAF1_0137_0169"
+   ],
+   "seconds": [
+    10.205,
+    9.395,
+    3.135
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 3.452,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CAF1_0245_0348",
+    "TEST_S_CAF1_0245_0177",
+    "TEST_S_CAF1_0245_0288"
+   ],
+   "seconds": [
+    14.965,
+    3.572,
+    6.32
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.525,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0020_0025",
+    "TRAIN_S_CAF1_0020_0019",
+    "TRAIN_S_CAF1_0020_0131"
+   ],
+   "seconds": [
+    10.261,
+    6.995,
+    9.056
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "standing",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 3.147,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CAF1_0141_0253",
+    "TRAIN_S_CAF1_0141_0034"
+   ],
+   "seconds": [
+    13.245,
+    10.56
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 2.721,
+   "speed": 0.368,
+   "sentences": [
+    "TRAIN_M_CAF1_0141_0261",
+    "TRAIN_M_CAF1_0141_0161",
+    "TRAIN_M_CAF1_0141_0150"
+   ],
+   "seconds": [
+    11.48,
+    8.425,
+    13.87
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 2.929,
+   "speed": 0.379,
+   "sentences": [
+    "TEST_M_CAF1_0036_0522",
+    "TEST_M_CAF1_0036_0545",
+    "TEST_M_CAF1_0036_0342"
+   ],
+   "seconds": [
+    12.535,
+    6.935,
+    3.235
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.143,
+   "speed": 0.287,
+   "sentences": [
+    "TRAIN_M_CAF1_0137_0361",
+    "TRAIN_M_CAF1_0137_0374"
+   ],
+   "seconds": [
+    13.31,
+    7.985
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 3.961,
+   "speed": 0.252,
+   "sentences": [
+    "TEST_M_CAF1_0245_0068",
+    "TEST_M_CAF1_0245_0445",
+    "TEST_M_CAF1_0245_0137"
+   ],
+   "seconds": [
+    12.852,
+    5.81,
+    4.36
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.167,
+   "speed": 0.262,
+   "sentences": [
+    "TRAIN_M_CAF1_0020_0146",
+    "TRAIN_M_CAF1_0020_0139"
+   ],
+   "seconds": [
+    9.771,
+    11.776
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "P0017",
+   "part": "train",
+   "distance": 2.996,
+   "speed": 0.488,
+   "sentences": [
+    "TRAIN_M_CAF1_P0017_P0017W0207",
+    "TRAIN_M_CAF1_P0017_P0017W0138",
+    "TRAIN_M_CAF1_P0017_P0017W0301",
+    "TRAIN_M_CAF1_P0017_P0017W0146",
+    "TRAIN_M_CAF1_P0017_P0017W0297",
+    "TRAIN_M_CAF1_P0017_P0017W0063"
+   ],
+   "seconds": [
+    4.238,
+    3.36,
+    3.058,
+    5.505,
+    2.055,
+    4.965
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 3.037,
+   "speed": 0.433,
+   "sentences": [
+    "TRAIN_M_CAF1_0141_0043",
+    "TRAIN_M_CAF1_0141_0228"
+   ],
+   "seconds": [
+    10.165,
+    13.905
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 2.861,
+   "speed": 0.521,
+   "sentences": [
+    "TEST_M_CAF1_0036_0161",
+    "TEST_M_CAF1_0036_0262",
+    "TEST_M_CAF1_0036_0021",
+    "TEST_M_CAF1_0036_0559"
+   ],
+   "seconds": [
+    3.48,
+    4.18,
+    8.326,
+    7.77
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.845,
+   "speed": 0.268,
+   "sentences": [
+    "TRAIN_M_CAF1_0137_0342",
+    "TRAIN_M_CAF1_0137_0417"
+   ],
+   "seconds": [
+    12.045,
+    14.51
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 3.451,
+   "speed": 0.258,
+   "sentences": [
+    "TEST_M_CAF1_0245_0067",
+    "TEST_M_CAF1_0245_0307",
+    "TEST_M_CAF1_0245_0061",
+    "TEST_M_CAF1_0245_0016"
+   ],
+   "seconds": [
+    6.159,
+    9.65,
+    1.625,
+    5.442
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.534,
+   "speed": 0.325,
+   "sentences": [
+    "TRAIN_M_CAF1_0020_0042",
+    "TRAIN_M_CAF1_0020_0052",
+    "TRAIN_M_CAF1_0020_0126",
+    "TRAIN_M_CAF1_0020_0017"
+   ],
+   "seconds": [
+    4.01,
+    5.83,
+    7.666,
+    9.756
+   ]
+  },
+  {
+   "room": "Cafeteria1",
+   "group": "brisk",
+   "speaker": "P0017",
+   "part": "train",
+   "distance": 3.159,
+   "speed": 0.423,
+   "sentences": [
+    "TRAIN_M_CAF1_P0017_P0017W0046",
+    "TRAIN_M_CAF1_P0017_P0017W0169",
+    "TRAIN_M_CAF1_P0017_P0017W0062",
+    "TRAIN_M_CAF1_P0017_P0017W0215",
+    "TRAIN_M_CAF1_P0017_P0017W0011"
+   ],
+   "seconds": [
+    3.81,
+    4.829,
+    3.119,
+    4.578,
+    5.826
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "P0010",
+   "part": "val",
+   "distance": 2.573,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_P0010_P0010W0240",
+    "VAL_S_CAF3_P0010_P0010W0124",
+    "VAL_S_CAF3_P0010_P0010W0077",
+    "VAL_S_CAF3_P0010_P0010W0237",
+    "VAL_S_CAF3_P0010_P0010W0202",
+    "VAL_S_CAF3_P0010_P0010W0214",
+    "VAL_S_CAF3_P0010_P0010W0153",
+    "VAL_S_CAF3_P0010_P0010W0270",
+    "VAL_S_CAF3_P0010_P0010W0233"
+   ],
+   "seconds": [
+    2.143,
+    2.525,
+    2.651,
+    2.21,
+    1.69,
+    2.405,
+    1.757,
+    2.195,
+    2.735
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "0006",
+   "part": "val",
+   "distance": 2.61,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_0006_0078",
+    "VAL_S_CAF3_0006_0232",
+    "VAL_S_CAF3_0006_0004",
+    "VAL_S_CAF3_0006_0052",
+    "VAL_S_CAF3_0006_0158"
+   ],
+   "seconds": [
+    2.22,
+    8.945,
+    2.73,
+    4.265,
+    6.775
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "0006",
+   "part": "val",
+   "distance": 2.61,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_0006_0107",
+    "VAL_S_CAF3_0006_0059",
+    "VAL_S_CAF3_0006_0170",
+    "VAL_S_CAF3_0006_0076"
+   ],
+   "seconds": [
+    1.56,
+    13.795,
+    3.86,
+    1.495
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "0006",
+   "part": "val",
+   "distance": 2.61,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_0006_0135",
+    "VAL_S_CAF3_0006_0092",
+    "VAL_S_CAF3_0006_0157",
+    "VAL_S_CAF3_0006_0160"
+   ],
+   "seconds": [
+    2.555,
+    11.68,
+    4.2,
+    4.365
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "0006",
+   "part": "val",
+   "distance": 2.61,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_0006_0003",
+    "VAL_S_CAF3_0006_0169",
+    "VAL_S_CAF3_0006_0042",
+    "VAL_S_CAF3_0006_0068"
+   ],
+   "seconds": [
+    3.14,
+    7.955,
+    3.29,
+    14.53
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "0006",
+   "part": "val",
+   "distance": 2.61,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_0006_0093",
+    "VAL_S_CAF3_0006_0096",
+    "VAL_S_CAF3_0006_0008",
+    "VAL_S_CAF3_0006_0181"
+   ],
+   "seconds": [
+    1.93,
+    14.445,
+    1.24,
+    11.02
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "P0024",
+   "part": "val",
+   "distance": 1.445,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_P0024_P0024W0119",
+    "VAL_S_CAF3_P0024_P0024W0267",
+    "VAL_S_CAF3_P0024_P0024W0239",
+    "VAL_S_CAF3_P0024_P0024W0069",
+    "VAL_S_CAF3_P0024_P0024W0037",
+    "VAL_S_CAF3_P0024_P0024W0138",
+    "VAL_S_CAF3_P0024_P0024W0162",
+    "VAL_S_CAF3_P0024_P0024W0129",
+    "VAL_S_CAF3_P0024_P0024W0013"
+   ],
+   "seconds": [
+    2.725,
+    2.67,
+    2.416,
+    2.758,
+    2.243,
+    2.889,
+    1.872,
+    2.219,
+    4.649
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "P0010",
+   "part": "val",
+   "distance": 2.573,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_P0010_P0010W0156",
+    "VAL_S_CAF3_P0010_P0010W0093",
+    "VAL_S_CAF3_P0010_P0010W0294",
+    "VAL_S_CAF3_P0010_P0010W0299",
+    "VAL_S_CAF3_P0010_P0010W0030",
+    "VAL_S_CAF3_P0010_P0010W0176",
+    "VAL_S_CAF3_P0010_P0010W0298",
+    "VAL_S_CAF3_P0010_P0010W0082"
+   ],
+   "seconds": [
+    2.529,
+    2.405,
+    2.417,
+    2.138,
+    5.17,
+    2.254,
+    2.103,
+    2.117
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "standing",
+   "speaker": "0006",
+   "part": "val",
+   "distance": 2.61,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_CAF3_0006_0046",
+    "VAL_S_CAF3_0006_0213",
+    "VAL_S_CAF3_0006_0091"
+   ],
+   "seconds": [
+    10.13,
+    2.175,
+    11.575
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "P0024",
+   "part": "val",
+   "distance": 2.591,
+   "speed": 0.412,
+   "sentences": [
+    "VAL_M_CAF3_P0024_P0024W0212",
+    "VAL_M_CAF3_P0024_P0024W0229",
+    "VAL_M_CAF3_P0024_P0024W0249",
+    "VAL_M_CAF3_P0024_P0024W0207",
+    "VAL_M_CAF3_P0024_P0024W0122",
+    "VAL_M_CAF3_P0024_P0024W0075",
+    "VAL_M_CAF3_P0024_P0024W0159"
+   ],
+   "seconds": [
+    3.124,
+    2.414,
+    3.802,
+    3.68,
+    2.012,
+    3.461,
+    2.801
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "P0007",
+   "part": "val",
+   "distance": 3.821,
+   "speed": 0.296,
+   "sentences": [
+    "VAL_M_CAF3_P0007_P0007W0171",
+    "VAL_M_CAF3_P0007_P0007W0148",
+    "VAL_M_CAF3_P0007_P0007W0141",
+    "VAL_M_CAF3_P0007_P0007W0285",
+    "VAL_M_CAF3_P0007_P0007W0043",
+    "VAL_M_CAF3_P0007_P0007W0073"
+   ],
+   "seconds": [
+    3.59,
+    2.254,
+    4.005,
+    3.137,
+    2.631,
+    5.224
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "0007",
+   "part": "val",
+   "distance": 3.421,
+   "speed": 0.278,
+   "sentences": [
+    "VAL_M_CAF3_0007_0021",
+    "VAL_M_CAF3_0007_0078",
+    "VAL_M_CAF3_0007_0133"
+   ],
+   "seconds": [
+    4.9,
+    8.041,
+    8.186
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "P0024",
+   "part": "val",
+   "distance": 4.372,
+   "speed": 0.314,
+   "sentences": [
+    "VAL_M_CAF3_P0024_P0024W0252",
+    "VAL_M_CAF3_P0024_P0024W0074",
+    "VAL_M_CAF3_P0024_P0024W0178",
+    "VAL_M_CAF3_P0024_P0024W0141",
+    "VAL_M_CAF3_P0024_P0024W0276",
+    "VAL_M_CAF3_P0024_P0024W0269",
+    "VAL_M_CAF3_P0024_P0024W0127"
+   ],
+   "seconds": [
+    3.305,
+    2.504,
+    2.787,
+    3.603,
+    2.75,
+    3.954,
+    2.434
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "P0007",
+   "part": "val",
+   "distance": 2.971,
+   "speed": 0.276,
+   "sentences": [
+    "VAL_M_CAF3_P0007_P0007W0177",
+    "VAL_M_CAF3_P0007_P0007W0128",
+    "VAL_M_CAF3_P0007_P0007W0162",
+    "VAL_M_CAF3_P0007_P0007W0142",
+    "VAL_M_CAF3_P0007_P0007W0222",
+    "VAL_M_CAF3_P0007_P0007W0024"
+   ],
+   "seconds": [
+    4.345,
+    2.971,
+    2.63,
+    4.109,
+    2.915,
+    5.333
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "0007",
+   "part": "val",
+   "distance": 3.777,
+   "speed": 0.338,
+   "sentences": [
+    "VAL_M_CAF3_0007_0221",
+    "VAL_M_CAF3_0007_0119",
+    "VAL_M_CAF3_0007_0007"
+   ],
+   "seconds": [
+    2.72,
+    7.831,
+    10.106
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "P0024",
+   "part": "val",
+   "distance": 1.775,
+   "speed": 0.276,
+   "sentences": [
+    "VAL_M_CAF3_P0024_P0024W0076",
+    "VAL_M_CAF3_P0024_P0024W0110",
+    "VAL_M_CAF3_P0024_P0024W0116",
+    "VAL_M_CAF3_P0024_P0024W0266",
+    "VAL_M_CAF3_P0024_P0024W0261",
+    "VAL_M_CAF3_P0024_P0024W0135",
+    "VAL_M_CAF3_P0024_P0024W0113",
+    "VAL_M_CAF3_P0024_P0024W0009"
+   ],
+   "seconds": [
+    3.512,
+    3.032,
+    2.381,
+    2.023,
+    3.411,
+    2.191,
+    2.146,
+    4.416
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "0007",
+   "part": "val",
+   "distance": 2.392,
+   "speed": 0.3,
+   "sentences": [
+    "VAL_M_CAF3_0007_0098",
+    "VAL_M_CAF3_0007_0191",
+    "VAL_M_CAF3_0007_0082"
+   ],
+   "seconds": [
+    8.931,
+    8.971,
+    9.256
+   ]
+  },
+  {
+   "room": "Cafeteria3",
+   "group": "brisk",
+   "speaker": "P0024",
+   "part": "val",
+   "distance": 3.543,
+   "speed": 0.278,
+   "sentences": [
+    "VAL_M_CAF3_P0024_P0024W0114",
+    "VAL_M_CAF3_P0024_P0024W0078",
+    "VAL_M_CAF3_P0024_P0024W0146",
+    "VAL_M_CAF3_P0024_P0024W0084",
+    "VAL_M_CAF3_P0024_P0024W0032",
+    "VAL_M_CAF3_P0024_P0024W0070",
+    "VAL_M_CAF3_P0024_P0024W0015"
+   ],
+   "seconds": [
+    3.723,
+    2.704,
+    1.714,
+    3.527,
+    2.554,
+    3.516,
+    4.324
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 2.257,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0244_0220",
+    "TRAIN_S_CLA1_0244_0065",
+    "TRAIN_S_CLA1_0244_0183"
+   ],
+   "seconds": [
+    5.74,
+    8.84,
+    7.56
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 2.882,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0244_0079",
+    "TRAIN_S_CLA1_0244_0017",
+    "TRAIN_S_CLA1_0244_0428",
+    "TRAIN_S_CLA1_0244_0121"
+   ],
+   "seconds": [
+    3.7,
+    10.765,
+    4.79,
+    1.415
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 3.968,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0026_0737",
+    "TRAIN_S_CLA1_0026_0186",
+    "TRAIN_S_CLA1_0026_0135",
+    "TRAIN_S_CLA1_0026_0617"
+   ],
+   "seconds": [
+    2.955,
+    5.961,
+    9.111,
+    4.865
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 3.856,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0026_0549",
+    "TRAIN_S_CLA1_0026_0607",
+    "TRAIN_S_CLA1_0026_0544",
+    "TRAIN_S_CLA1_0026_0330",
+    "TRAIN_S_CLA1_0026_0675",
+    "TRAIN_S_CLA1_0026_0347",
+    "TRAIN_S_CLA1_0026_0114"
+   ],
+   "seconds": [
+    2.23,
+    1.64,
+    7.066,
+    0.93,
+    3.055,
+    1.245,
+    5.806
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 3.206,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0011_0169",
+    "TRAIN_S_CLA1_0011_0020",
+    "TRAIN_S_CLA1_0011_0005"
+   ],
+   "seconds": [
+    10.7,
+    6.39,
+    6.575
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "P0021",
+   "part": "train",
+   "distance": 3.137,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_P0021_P0021W0211",
+    "TRAIN_S_CLA1_P0021_P0021W0288",
+    "TRAIN_S_CLA1_P0021_P0021W0228",
+    "TRAIN_S_CLA1_P0021_P0021W0279",
+    "TRAIN_S_CLA1_P0021_P0021W0225",
+    "TRAIN_S_CLA1_P0021_P0021W0034"
+   ],
+   "seconds": [
+    2.917,
+    3.107,
+    3.334,
+    4.231,
+    3.99,
+    3.817
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 1.573,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0011_0049",
+    "TRAIN_S_CLA1_0011_0179",
+    "TRAIN_S_CLA1_0011_0138"
+   ],
+   "seconds": [
+    11.475,
+    6.73,
+    14.64
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 4.223,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0026_0324",
+    "TRAIN_S_CLA1_0026_0522",
+    "TRAIN_S_CLA1_0026_0276",
+    "TRAIN_S_CLA1_0026_0417",
+    "TRAIN_S_CLA1_0026_0412",
+    "TRAIN_S_CLA1_0026_0589",
+    "TRAIN_S_CLA1_0026_0611"
+   ],
+   "seconds": [
+    6.036,
+    1.655,
+    3.12,
+    2.89,
+    1.47,
+    3.995,
+    3.175
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 1.234,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0244_0179",
+    "TRAIN_S_CLA1_0244_0038",
+    "TRAIN_S_CLA1_0244_0142"
+   ],
+   "seconds": [
+    6.915,
+    4.47,
+    11.745
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "P0001",
+   "part": "train",
+   "distance": 1.886,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_P0001_P0001W0198",
+    "TRAIN_S_CLA1_P0001_P0001W0006",
+    "TRAIN_S_CLA1_P0001_P0001W0046",
+    "TRAIN_S_CLA1_P0001_P0001W0088",
+    "TRAIN_S_CLA1_P0001_P0001W0017",
+    "TRAIN_S_CLA1_P0001_P0001W0278"
+   ],
+   "seconds": [
+    3.839,
+    4.005,
+    3.918,
+    2.257,
+    3.826,
+    2.548
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "P0001",
+   "part": "train",
+   "distance": 1.836,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_P0001_P0001W0277",
+    "TRAIN_S_CLA1_P0001_P0001W0109",
+    "TRAIN_S_CLA1_P0001_P0001W0067",
+    "TRAIN_S_CLA1_P0001_P0001W0145",
+    "TRAIN_S_CLA1_P0001_P0001W0130"
+   ],
+   "seconds": [
+    4.577,
+    4.297,
+    3.482,
+    3.998,
+    4.103
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 3.656,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA1_0026_0001",
+    "TRAIN_S_CLA1_0026_0137",
+    "TRAIN_S_CLA1_0026_0799",
+    "TRAIN_S_CLA1_0026_0218"
+   ],
+   "seconds": [
+    7.761,
+    5.861,
+    1.845,
+    4.975
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.139,
+   "speed": 0.085,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0379",
+    "TRAIN_M_CLA1_0026_0301",
+    "TRAIN_M_CLA1_0026_0044",
+    "TRAIN_M_CLA1_0026_0615",
+    "TRAIN_M_CLA1_0026_0213"
+   ],
+   "seconds": [
+    3.085,
+    8.216,
+    2.63,
+    3.78,
+    7.696
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.132,
+   "speed": 0.091,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0309",
+    "TRAIN_M_CLA1_0026_0541",
+    "TRAIN_M_CLA1_0026_0545",
+    "TRAIN_M_CLA1_0026_0311",
+    "TRAIN_M_CLA1_0026_0667",
+    "TRAIN_M_CLA1_0026_0127"
+   ],
+   "seconds": [
+    1.53,
+    4.515,
+    2.13,
+    2.265,
+    1.54,
+    11.031
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 4.089,
+   "speed": 0.144,
+   "sentences": [
+    "TRAIN_M_CLA1_0244_0351",
+    "TRAIN_M_CLA1_0244_0067"
+   ],
+   "seconds": [
+    8.09,
+    14.48
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 3.715,
+   "speed": 0.124,
+   "sentences": [
+    "TRAIN_M_CLA1_P0023_P0023W0275",
+    "TRAIN_M_CLA1_P0023_P0023W0222",
+    "TRAIN_M_CLA1_P0023_P0023W0094",
+    "TRAIN_M_CLA1_P0023_P0023W0180",
+    "TRAIN_M_CLA1_P0023_P0023W0139",
+    "TRAIN_M_CLA1_P0023_P0023W0044",
+    "TRAIN_M_CLA1_P0023_P0023W0042",
+    "TRAIN_M_CLA1_P0023_P0023W0278"
+   ],
+   "seconds": [
+    1.938,
+    3.427,
+    3.367,
+    2.819,
+    3.305,
+    2.214,
+    2.676,
+    3.105
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.115,
+   "speed": 0.096,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0381",
+    "TRAIN_M_CLA1_0026_0325",
+    "TRAIN_M_CLA1_0026_0326",
+    "TRAIN_M_CLA1_0026_0772",
+    "TRAIN_M_CLA1_0026_0557"
+   ],
+   "seconds": [
+    4.95,
+    2.185,
+    5.721,
+    3.835,
+    4.195
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.108,
+   "speed": 0.105,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0180",
+    "TRAIN_M_CLA1_0026_0691",
+    "TRAIN_M_CLA1_0026_0438",
+    "TRAIN_M_CLA1_0026_0671",
+    "TRAIN_M_CLA1_0026_0026",
+    "TRAIN_M_CLA1_0026_0266"
+   ],
+   "seconds": [
+    3.315,
+    2.705,
+    4.75,
+    3.3,
+    5.671,
+    2.36
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.604,
+   "speed": 0.116,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0640",
+    "TRAIN_M_CLA1_0026_0082",
+    "TRAIN_M_CLA1_0026_0742",
+    "TRAIN_M_CLA1_0026_0151"
+   ],
+   "seconds": [
+    3.58,
+    9.401,
+    1.91,
+    6.676
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.106,
+   "speed": 0.096,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0665",
+    "TRAIN_M_CLA1_0026_0582",
+    "TRAIN_M_CLA1_0026_0179",
+    "TRAIN_M_CLA1_0026_0117"
+   ],
+   "seconds": [
+    2.46,
+    7.051,
+    5.456,
+    8.711
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.263,
+   "speed": 0.099,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0095",
+    "TRAIN_M_CLA1_0026_0207"
+   ],
+   "seconds": [
+    13.341,
+    12.906
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.929,
+   "speed": 0.117,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0628",
+    "TRAIN_M_CLA1_0026_0033",
+    "TRAIN_M_CLA1_0026_0550",
+    "TRAIN_M_CLA1_0026_0481",
+    "TRAIN_M_CLA1_0026_0192"
+   ],
+   "seconds": [
+    2.51,
+    9.906,
+    4.585,
+    1.62,
+    9.396
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.623,
+   "speed": 0.143,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0601",
+    "TRAIN_M_CLA1_0026_0493",
+    "TRAIN_M_CLA1_0026_0747",
+    "TRAIN_M_CLA1_0026_0066"
+   ],
+   "seconds": [
+    6.446,
+    3.14,
+    5.936,
+    5.906
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "slow",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.099,
+   "speed": 0.052,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0364",
+    "TRAIN_M_CLA1_0026_0005",
+    "TRAIN_M_CLA1_0026_0165"
+   ],
+   "seconds": [
+    9.476,
+    9.586,
+    6.606
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 2.293,
+   "speed": 0.296,
+   "sentences": [
+    "TRAIN_M_CLA1_P0023_P0023W0057",
+    "TRAIN_M_CLA1_P0023_P0023W0063",
+    "TRAIN_M_CLA1_P0023_P0023W0256",
+    "TRAIN_M_CLA1_P0023_P0023W0018",
+    "TRAIN_M_CLA1_P0023_P0023W0023",
+    "TRAIN_M_CLA1_P0023_P0023W0051"
+   ],
+   "seconds": [
+    2.773,
+    2.205,
+    3.383,
+    4.661,
+    5.544,
+    2.65
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "P0021",
+   "part": "train",
+   "distance": 2.749,
+   "speed": 0.368,
+   "sentences": [
+    "TRAIN_M_CLA1_P0021_P0021W0099",
+    "TRAIN_M_CLA1_P0021_P0021W0162",
+    "TRAIN_M_CLA1_P0021_P0021W0182",
+    "TRAIN_M_CLA1_P0021_P0021W0051",
+    "TRAIN_M_CLA1_P0021_P0021W0087",
+    "TRAIN_M_CLA1_P0021_P0021W0139"
+   ],
+   "seconds": [
+    3.254,
+    3.658,
+    3.836,
+    3.024,
+    3.133,
+    4.295
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "0140",
+   "part": "train",
+   "distance": 3.967,
+   "speed": 0.268,
+   "sentences": [
+    "TRAIN_M_CLA1_0140_0175",
+    "TRAIN_M_CLA1_0140_0306",
+    "TRAIN_M_CLA1_0140_0166",
+    "TRAIN_M_CLA1_0140_0109"
+   ],
+   "seconds": [
+    5.535,
+    3.08,
+    5.455,
+    7.76
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "P0001",
+   "part": "train",
+   "distance": 3.858,
+   "speed": 0.4,
+   "sentences": [
+    "TRAIN_M_CLA1_P0001_P0001W0020",
+    "TRAIN_M_CLA1_P0001_P0001W0117",
+    "TRAIN_M_CLA1_P0001_P0001W0204",
+    "TRAIN_M_CLA1_P0001_P0001W0252",
+    "TRAIN_M_CLA1_P0001_P0001W0148",
+    "TRAIN_M_CLA1_P0001_P0001W0059"
+   ],
+   "seconds": [
+    4.255,
+    3.481,
+    4.263,
+    4.145,
+    3.095,
+    2.691
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 3.267,
+   "speed": 0.316,
+   "sentences": [
+    "TRAIN_M_CLA1_0244_0420",
+    "TRAIN_M_CLA1_0244_0080",
+    "TRAIN_M_CLA1_0244_0283"
+   ],
+   "seconds": [
+    2.235,
+    12.135,
+    10.365
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 3.392,
+   "speed": 0.271,
+   "sentences": [
+    "TRAIN_M_CLA1_0011_0043",
+    "TRAIN_M_CLA1_0011_0075",
+    "TRAIN_M_CLA1_0011_0063"
+   ],
+   "seconds": [
+    7.88,
+    2.56,
+    11.175
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.612,
+   "speed": 0.262,
+   "sentences": [
+    "TRAIN_M_CLA1_0026_0627",
+    "TRAIN_M_CLA1_0026_0307",
+    "TRAIN_M_CLA1_0026_0723",
+    "TRAIN_M_CLA1_0026_0394"
+   ],
+   "seconds": [
+    2.355,
+    3.81,
+    6.556,
+    8.62
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 4.218,
+   "speed": 0.313,
+   "sentences": [
+    "TRAIN_M_CLA1_P0023_P0023W0072",
+    "TRAIN_M_CLA1_P0023_P0023W0005",
+    "TRAIN_M_CLA1_P0023_P0023W0245",
+    "TRAIN_M_CLA1_P0023_P0023W0014",
+    "TRAIN_M_CLA1_P0023_P0023W0106",
+    "TRAIN_M_CLA1_P0023_P0023W0041"
+   ],
+   "seconds": [
+    3.848,
+    5.183,
+    3.171,
+    5.267,
+    2.459,
+    2.094
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "P0021",
+   "part": "train",
+   "distance": 1.249,
+   "speed": 0.254,
+   "sentences": [
+    "TRAIN_M_CLA1_P0021_P0021W0083",
+    "TRAIN_M_CLA1_P0021_P0021W0018",
+    "TRAIN_M_CLA1_P0021_P0021W0247",
+    "TRAIN_M_CLA1_P0021_P0021W0254",
+    "TRAIN_M_CLA1_P0021_P0021W0014",
+    "TRAIN_M_CLA1_P0021_P0021W0124"
+   ],
+   "seconds": [
+    3.366,
+    6.14,
+    2.051,
+    2.905,
+    5.165,
+    2.412
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "0140",
+   "part": "train",
+   "distance": 1.875,
+   "speed": 0.26,
+   "sentences": [
+    "TRAIN_M_CLA1_0140_0355",
+    "TRAIN_M_CLA1_0140_0151",
+    "TRAIN_M_CLA1_0140_0227",
+    "TRAIN_M_CLA1_0140_0265"
+   ],
+   "seconds": [
+    6.15,
+    3.87,
+    9.21,
+    8.265
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "P0001",
+   "part": "train",
+   "distance": 1.82,
+   "speed": 0.341,
+   "sentences": [
+    "TRAIN_M_CLA1_P0001_P0001W0142",
+    "TRAIN_M_CLA1_P0001_P0001W0283",
+    "TRAIN_M_CLA1_P0001_P0001W0152",
+    "TRAIN_M_CLA1_P0001_P0001W0098",
+    "TRAIN_M_CLA1_P0001_P0001W0153"
+   ],
+   "seconds": [
+    3.692,
+    4.663,
+    4.145,
+    3.481,
+    4.549
+   ]
+  },
+  {
+   "room": "Classroom1",
+   "group": "brisk",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 3.62,
+   "speed": 0.255,
+   "sentences": [
+    "TRAIN_M_CLA1_0244_0196",
+    "TRAIN_M_CLA1_0244_0397"
+   ],
+   "seconds": [
+    8.42,
+    12.775
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.177,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0026_0595",
+    "TRAIN_S_CLA2_0026_0076",
+    "TRAIN_S_CLA2_0026_0654",
+    "TRAIN_S_CLA2_0026_0635",
+    "TRAIN_S_CLA2_0026_0252",
+    "TRAIN_S_CLA2_0026_0699",
+    "TRAIN_S_CLA2_0026_0353"
+   ],
+   "seconds": [
+    4.495,
+    5.336,
+    3.355,
+    2.045,
+    1.945,
+    2.115,
+    2.825
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.45,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0026_0059",
+    "TRAIN_S_CLA2_0026_0137",
+    "TRAIN_S_CLA2_0026_0378",
+    "TRAIN_S_CLA2_0026_0484",
+    "TRAIN_S_CLA2_0026_0606"
+   ],
+   "seconds": [
+    5.285,
+    5.861,
+    6.651,
+    1.395,
+    2.595
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "P0021",
+   "part": "train",
+   "distance": 1.683,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_P0021_P0021W0158",
+    "TRAIN_S_CLA2_P0021_P0021W0281",
+    "TRAIN_S_CLA2_P0021_P0021W0225",
+    "TRAIN_S_CLA2_P0021_P0021W0131",
+    "TRAIN_S_CLA2_P0021_P0021W0145",
+    "TRAIN_S_CLA2_P0021_P0021W0012"
+   ],
+   "seconds": [
+    4.183,
+    3.185,
+    3.99,
+    2.545,
+    4.471,
+    6.385
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 2.262,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0034_0219",
+    "TRAIN_S_CLA2_0034_0249",
+    "TRAIN_S_CLA2_0034_0134",
+    "TRAIN_S_CLA2_0034_0170",
+    "TRAIN_S_CLA2_0034_0431"
+   ],
+   "seconds": [
+    3.54,
+    3.085,
+    2.555,
+    9.001,
+    7.445
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 1.899,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0034_0381",
+    "TRAIN_S_CLA2_0034_0304",
+    "TRAIN_S_CLA2_0034_0599",
+    "TRAIN_S_CLA2_0034_0476"
+   ],
+   "seconds": [
+    7.87,
+    5.69,
+    5.335,
+    4.375
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 3.199,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CLA2_0023_0209",
+    "TEST_S_CLA2_0023_0166",
+    "TEST_S_CLA2_0023_0022",
+    "TEST_S_CLA2_0023_0118",
+    "TEST_S_CLA2_0023_0005",
+    "TEST_S_CLA2_0023_0066"
+   ],
+   "seconds": [
+    4.097,
+    0.925,
+    3.668,
+    2.48,
+    6.798,
+    2.33
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 1.899,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0034_0108",
+    "TRAIN_S_CLA2_0034_0254",
+    "TRAIN_S_CLA2_0034_0550",
+    "TRAIN_S_CLA2_0034_0226"
+   ],
+   "seconds": [
+    5.18,
+    9.266,
+    3.145,
+    5.965
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 1.851,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_P0005_P0005W0133",
+    "TRAIN_S_CLA2_P0005_P0005W0251",
+    "TRAIN_S_CLA2_P0005_P0005W0019",
+    "TRAIN_S_CLA2_P0005_P0005W0043",
+    "TRAIN_S_CLA2_P0005_P0005W0195"
+   ],
+   "seconds": [
+    4.586,
+    3.47,
+    4.75,
+    3.776,
+    3.658
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 1.851,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_P0005_P0005W0126",
+    "TRAIN_S_CLA2_P0005_P0005W0186",
+    "TRAIN_S_CLA2_P0005_P0005W0086",
+    "TRAIN_S_CLA2_P0005_P0005W0041",
+    "TRAIN_S_CLA2_P0005_P0005W0026"
+   ],
+   "seconds": [
+    3.083,
+    4.809,
+    3.153,
+    5.114,
+    3.999
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 2.262,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0034_0574",
+    "TRAIN_S_CLA2_0034_0494",
+    "TRAIN_S_CLA2_0034_0167",
+    "TRAIN_S_CLA2_0034_0569"
+   ],
+   "seconds": [
+    2.32,
+    5.71,
+    3.11,
+    8.911
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 3.199,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_CLA2_0023_0287",
+    "TEST_S_CLA2_0023_0179",
+    "TEST_S_CLA2_0023_0238",
+    "TEST_S_CLA2_0023_0212"
+   ],
+   "seconds": [
+    8.424,
+    3.42,
+    7.716,
+    9.544
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "standing",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 1.899,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_CLA2_0034_0324",
+    "TRAIN_S_CLA2_0034_0125",
+    "TRAIN_S_CLA2_0034_0073",
+    "TRAIN_S_CLA2_0034_0335"
+   ],
+   "seconds": [
+    1.665,
+    2.235,
+    12.797,
+    5.005
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.216,
+   "speed": 0.312,
+   "sentences": [
+    "TRAIN_M_CLA2_0026_0012",
+    "TRAIN_M_CLA2_0026_0415",
+    "TRAIN_M_CLA2_0026_0517",
+    "TRAIN_M_CLA2_0026_0224",
+    "TRAIN_M_CLA2_0026_0696"
+   ],
+   "seconds": [
+    8.551,
+    3.385,
+    3.67,
+    3.345,
+    2.11
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 2.452,
+   "speed": 0.388,
+   "sentences": [
+    "TRAIN_M_CLA2_P0005_P0005W0207",
+    "TRAIN_M_CLA2_P0005_P0005W0222",
+    "TRAIN_M_CLA2_P0005_P0005W0280",
+    "TRAIN_M_CLA2_P0005_P0005W0183",
+    "TRAIN_M_CLA2_P0005_P0005W0151",
+    "TRAIN_M_CLA2_P0005_P0005W0010"
+   ],
+   "seconds": [
+    3.447,
+    3.646,
+    4.68,
+    4.374,
+    3.376,
+    4.327
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 1.706,
+   "speed": 0.251,
+   "sentences": [
+    "TRAIN_M_CLA2_0034_0015",
+    "TRAIN_M_CLA2_0034_0160",
+    "TRAIN_M_CLA2_0034_0021"
+   ],
+   "seconds": [
+    12.892,
+    4.445,
+    3.0
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0004",
+   "part": "train",
+   "distance": 2.303,
+   "speed": 0.317,
+   "sentences": [
+    "TRAIN_M_CLA2_0004_0158",
+    "TRAIN_M_CLA2_0004_0059",
+    "TRAIN_M_CLA2_0004_0147",
+    "TRAIN_M_CLA2_0004_0301"
+   ],
+   "seconds": [
+    2.17,
+    10.275,
+    4.23,
+    6.891
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.01,
+   "speed": 0.252,
+   "sentences": [
+    "TRAIN_M_CLA2_0026_0321",
+    "TRAIN_M_CLA2_0026_0577",
+    "TRAIN_M_CLA2_0026_0544",
+    "TRAIN_M_CLA2_0026_0753",
+    "TRAIN_M_CLA2_0026_0204"
+   ],
+   "seconds": [
+    4.775,
+    4.11,
+    7.066,
+    2.825,
+    2.61
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 3.141,
+   "speed": 0.256,
+   "sentences": [
+    "TRAIN_M_CLA2_P0005_P0005W0274",
+    "TRAIN_M_CLA2_P0005_P0005W0138",
+    "TRAIN_M_CLA2_P0005_P0005W0201",
+    "TRAIN_M_CLA2_P0005_P0005W0216",
+    "TRAIN_M_CLA2_P0005_P0005W0271",
+    "TRAIN_M_CLA2_P0005_P0005W0208"
+   ],
+   "seconds": [
+    3.928,
+    5.008,
+    4.234,
+    3.493,
+    2.354,
+    3.576
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 1.999,
+   "speed": 0.31,
+   "sentences": [
+    "TRAIN_M_CLA2_0034_0290",
+    "TRAIN_M_CLA2_0034_0483"
+   ],
+   "seconds": [
+    12.811,
+    9.676
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0004",
+   "part": "train",
+   "distance": 1.855,
+   "speed": 0.288,
+   "sentences": [
+    "TRAIN_M_CLA2_0004_0248",
+    "TRAIN_M_CLA2_0004_0216",
+    "TRAIN_M_CLA2_0004_0083",
+    "TRAIN_M_CLA2_0004_0137"
+   ],
+   "seconds": [
+    3.265,
+    2.05,
+    8.79,
+    8.271
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.839,
+   "speed": 0.26,
+   "sentences": [
+    "TRAIN_M_CLA2_0026_0307",
+    "TRAIN_M_CLA2_0026_0759",
+    "TRAIN_M_CLA2_0026_0715",
+    "TRAIN_M_CLA2_0026_0257",
+    "TRAIN_M_CLA2_0026_0400",
+    "TRAIN_M_CLA2_0026_0210"
+   ],
+   "seconds": [
+    3.81,
+    2.34,
+    4.11,
+    2.505,
+    6.731,
+    5.005
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 2.305,
+   "speed": 0.336,
+   "sentences": [
+    "TRAIN_M_CLA2_P0005_P0005W0082",
+    "TRAIN_M_CLA2_P0005_P0005W0266",
+    "TRAIN_M_CLA2_P0005_P0005W0172",
+    "TRAIN_M_CLA2_P0005_P0005W0003",
+    "TRAIN_M_CLA2_P0005_P0005W0269",
+    "TRAIN_M_CLA2_P0005_P0005W0242"
+   ],
+   "seconds": [
+    3.811,
+    3.576,
+    2.307,
+    4.746,
+    4.598,
+    2.542
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0034",
+   "part": "train",
+   "distance": 3.89,
+   "speed": 0.281,
+   "sentences": [
+    "TRAIN_M_CLA2_0034_0524",
+    "TRAIN_M_CLA2_0034_0090",
+    "TRAIN_M_CLA2_0034_0272",
+    "TRAIN_M_CLA2_0034_0462",
+    "TRAIN_M_CLA2_0034_0032"
+   ],
+   "seconds": [
+    4.41,
+    2.605,
+    2.83,
+    5.465,
+    4.892
+   ]
+  },
+  {
+   "room": "Classroom2",
+   "group": "brisk",
+   "speaker": "0004",
+   "part": "train",
+   "distance": 2.011,
+   "speed": 0.28,
+   "sentences": [
+    "TRAIN_M_CLA2_0004_0084",
+    "TRAIN_M_CLA2_0004_0282",
+    "TRAIN_M_CLA2_0004_0082",
+    "TRAIN_M_CLA2_0004_0302"
+   ],
+   "seconds": [
+    5.285,
+    1.59,
+    11.21,
+    10.786
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 2.361,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_P0005_P0005W0080",
+    "TRAIN_S_LIV1_P0005_P0005W0138",
+    "TRAIN_S_LIV1_P0005_P0005W0250",
+    "TRAIN_S_LIV1_P0005_P0005W0279",
+    "TRAIN_S_LIV1_P0005_P0005W0174",
+    "TRAIN_S_LIV1_P0005_P0005W0102"
+   ],
+   "seconds": [
+    2.895,
+    5.008,
+    3.505,
+    3.059,
+    4.328,
+    3.364
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0003",
+   "part": "train",
+   "distance": 3.32,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0003_0071",
+    "TRAIN_S_LIV1_0003_0090",
+    "TRAIN_S_LIV1_0003_0082"
+   ],
+   "seconds": [
+    6.101,
+    11.641,
+    6.331
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "P0021",
+   "part": "train",
+   "distance": 2.916,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_P0021_P0021W0029",
+    "TRAIN_S_LIV1_P0021_P0021W0287",
+    "TRAIN_S_LIV1_P0021_P0021W0215",
+    "TRAIN_S_LIV1_P0021_P0021W0033",
+    "TRAIN_S_LIV1_P0021_P0021W0047",
+    "TRAIN_S_LIV1_P0021_P0021W0248",
+    "TRAIN_S_LIV1_P0021_P0021W0142"
+   ],
+   "seconds": [
+    2.434,
+    4.337,
+    3.455,
+    2.349,
+    4.512,
+    2.445,
+    4.466
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 2.825,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0011_0181",
+    "TRAIN_S_LIV1_0011_0037"
+   ],
+   "seconds": [
+    11.09,
+    12.325
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 2.02,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_P0005_P0005W0066",
+    "TRAIN_S_LIV1_P0005_P0005W0165",
+    "TRAIN_S_LIV1_P0005_P0005W0135",
+    "TRAIN_S_LIV1_P0005_P0005W0202",
+    "TRAIN_S_LIV1_P0005_P0005W0112",
+    "TRAIN_S_LIV1_P0005_P0005W0263"
+   ],
+   "seconds": [
+    5.373,
+    3.4,
+    3.563,
+    2.648,
+    4.128,
+    4.468
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 1.7,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0011_0020",
+    "TRAIN_S_LIV1_0011_0132",
+    "TRAIN_S_LIV1_0011_0025"
+   ],
+   "seconds": [
+    6.39,
+    12.465,
+    6.325
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 2.325,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0011_0067",
+    "TRAIN_S_LIV1_0011_0179",
+    "TRAIN_S_LIV1_0011_0007",
+    "TRAIN_S_LIV1_0011_0217"
+   ],
+   "seconds": [
+    5.31,
+    6.73,
+    1.655,
+    7.24
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 2.02,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_P0005_P0005W0219",
+    "TRAIN_S_LIV1_P0005_P0005W0177",
+    "TRAIN_S_LIV1_P0005_P0005W0266",
+    "TRAIN_S_LIV1_P0005_P0005W0210",
+    "TRAIN_S_LIV1_P0005_P0005W0079",
+    "TRAIN_S_LIV1_P0005_P0005W0103",
+    "TRAIN_S_LIV1_P0005_P0005W0122"
+   ],
+   "seconds": [
+    2.601,
+    3.012,
+    3.576,
+    3.74,
+    3.646,
+    3.247,
+    2.248
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0003",
+   "part": "train",
+   "distance": 2.58,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0003_0012",
+    "TRAIN_S_LIV1_0003_0181",
+    "TRAIN_S_LIV1_0003_0147"
+   ],
+   "seconds": [
+    5.821,
+    11.196,
+    12.851
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 2.123,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_P0004_P0004W0294",
+    "TRAIN_S_LIV1_P0004_P0004W0176",
+    "TRAIN_S_LIV1_P0004_P0004W0070",
+    "TRAIN_S_LIV1_P0004_P0004W0180",
+    "TRAIN_S_LIV1_P0004_P0004W0007"
+   ],
+   "seconds": [
+    3.882,
+    3.41,
+    4.736,
+    2.708,
+    7.023
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 2.548,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0011_0097",
+    "TRAIN_S_LIV1_0011_0117",
+    "TRAIN_S_LIV1_0011_0049"
+   ],
+   "seconds": [
+    12.565,
+    4.875,
+    11.475
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "standing",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 2.667,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV1_0011_0166",
+    "TRAIN_S_LIV1_0011_0113",
+    "TRAIN_S_LIV1_0011_0081"
+   ],
+   "seconds": [
+    9.35,
+    2.42,
+    13.16
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0003",
+   "part": "train",
+   "distance": 2.363,
+   "speed": 0.282,
+   "sentences": [
+    "TRAIN_M_LIV1_0003_0073",
+    "TRAIN_M_LIV1_0003_0107",
+    "TRAIN_M_LIV1_0003_0002"
+   ],
+   "seconds": [
+    4.956,
+    11.996,
+    4.33
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 3.384,
+   "speed": 0.314,
+   "sentences": [
+    "TRAIN_M_LIV1_0011_0156",
+    "TRAIN_M_LIV1_0011_0170"
+   ],
+   "seconds": [
+    11.875,
+    13.125
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0033",
+   "part": "train",
+   "distance": 2.938,
+   "speed": 0.281,
+   "sentences": [
+    "TRAIN_M_LIV1_0033_0022",
+    "TRAIN_M_LIV1_0033_0159",
+    "TRAIN_M_LIV1_0033_0021",
+    "TRAIN_M_LIV1_0033_0043"
+   ],
+   "seconds": [
+    4.27,
+    8.482,
+    6.09,
+    2.778
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "P0005",
+   "part": "train",
+   "distance": 2.813,
+   "speed": 0.287,
+   "sentences": [
+    "TRAIN_M_LIV1_P0005_P0005W0116",
+    "TRAIN_M_LIV1_P0005_P0005W0128",
+    "TRAIN_M_LIV1_P0005_P0005W0207",
+    "TRAIN_M_LIV1_P0005_P0005W0025",
+    "TRAIN_M_LIV1_P0005_P0005W0194",
+    "TRAIN_M_LIV1_P0005_P0005W0039",
+    "TRAIN_M_LIV1_P0005_P0005W0111"
+   ],
+   "seconds": [
+    2.472,
+    2.683,
+    3.447,
+    3.224,
+    3.952,
+    3.13,
+    3.705
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.031,
+   "speed": 0.309,
+   "sentences": [
+    "TRAIN_M_LIV1_0020_0129",
+    "TRAIN_M_LIV1_0020_0088"
+   ],
+   "seconds": [
+    13.816,
+    9.976
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0014",
+   "part": "train",
+   "distance": 1.721,
+   "speed": 0.29,
+   "sentences": [
+    "TRAIN_M_LIV1_0014_0303",
+    "TRAIN_M_LIV1_0014_0040",
+    "TRAIN_M_LIV1_0014_0183",
+    "TRAIN_M_LIV1_0014_0291"
+   ],
+   "seconds": [
+    4.11,
+    9.846,
+    2.91,
+    3.795
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 2.325,
+   "speed": 0.302,
+   "sentences": [
+    "TRAIN_M_LIV1_P0004_P0004W0026",
+    "TRAIN_M_LIV1_P0004_P0004W0098",
+    "TRAIN_M_LIV1_P0004_P0004W0037",
+    "TRAIN_M_LIV1_P0004_P0004W0044",
+    "TRAIN_M_LIV1_P0004_P0004W0076"
+   ],
+   "seconds": [
+    4.768,
+    4.598,
+    2.306,
+    3.889,
+    5.783
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "P0022",
+   "part": "train",
+   "distance": 2.038,
+   "speed": 0.269,
+   "sentences": [
+    "TRAIN_M_LIV1_P0022_P0022W0280",
+    "TRAIN_M_LIV1_P0022_P0022W0113",
+    "TRAIN_M_LIV1_P0022_P0022W0266",
+    "TRAIN_M_LIV1_P0022_P0022W0047",
+    "TRAIN_M_LIV1_P0022_P0022W0176",
+    "TRAIN_M_LIV1_P0022_P0022W0058"
+   ],
+   "seconds": [
+    3.325,
+    3.637,
+    4.745,
+    3.613,
+    3.131,
+    4.174
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0035",
+   "part": "train",
+   "distance": 2.575,
+   "speed": 0.295,
+   "sentences": [
+    "TRAIN_M_LIV1_0035_0293",
+    "TRAIN_M_LIV1_0035_0068",
+    "TRAIN_M_LIV1_0035_0274",
+    "TRAIN_M_LIV1_0035_0070"
+   ],
+   "seconds": [
+    11.786,
+    2.025,
+    4.685,
+    1.56
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "P0021",
+   "part": "train",
+   "distance": 2.073,
+   "speed": 0.287,
+   "sentences": [
+    "TRAIN_M_LIV1_P0021_P0021W0191",
+    "TRAIN_M_LIV1_P0021_P0021W0148",
+    "TRAIN_M_LIV1_P0021_P0021W0031",
+    "TRAIN_M_LIV1_P0021_P0021W0184",
+    "TRAIN_M_LIV1_P0021_P0021W0163",
+    "TRAIN_M_LIV1_P0021_P0021W0210",
+    "TRAIN_M_LIV1_P0021_P0021W0139"
+   ],
+   "seconds": [
+    2.145,
+    4.769,
+    2.747,
+    2.708,
+    1.953,
+    3.99,
+    4.295
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0003",
+   "part": "train",
+   "distance": 2.534,
+   "speed": 0.271,
+   "sentences": [
+    "TRAIN_M_LIV1_0003_0121",
+    "TRAIN_M_LIV1_0003_0213"
+   ],
+   "seconds": [
+    15.152,
+    7.486
+   ]
+  },
+  {
+   "room": "LivingRoom1",
+   "group": "brisk",
+   "speaker": "0011",
+   "part": "train",
+   "distance": 2.684,
+   "speed": 0.398,
+   "sentences": [
+    "TRAIN_M_LIV1_0011_0103",
+    "TRAIN_M_LIV1_0011_0087",
+    "TRAIN_M_LIV1_0011_0207"
+   ],
+   "seconds": [
+    7.58,
+    10.16,
+    12.125
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.666,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_LIV2_0010_0135",
+    "TEST_S_LIV2_0010_0084"
+   ],
+   "seconds": [
+    11.505,
+    15.0
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.658,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0083",
+    "TRAIN_S_LIV2_P0019_P0019W0067",
+    "TRAIN_S_LIV2_P0019_P0019W0248",
+    "TRAIN_S_LIV2_P0019_P0019W0218"
+   ],
+   "seconds": [
+    3.575,
+    4.452,
+    5.849,
+    6.136
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.264,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0138",
+    "TRAIN_S_LIV2_P0019_P0019W0219",
+    "TRAIN_S_LIV2_P0019_P0019W0250",
+    "TRAIN_S_LIV2_P0019_P0019W0077",
+    "TRAIN_S_LIV2_P0019_P0019W0182"
+   ],
+   "seconds": [
+    5.228,
+    4.905,
+    5.647,
+    3.492,
+    3.305
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.499,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0190",
+    "TRAIN_S_LIV2_P0019_P0019W0101",
+    "TRAIN_S_LIV2_P0019_P0019W0106",
+    "TRAIN_S_LIV2_P0019_P0019W0121",
+    "TRAIN_S_LIV2_P0019_P0019W0129"
+   ],
+   "seconds": [
+    3.614,
+    4.686,
+    3.249,
+    4.773,
+    3.868
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.477,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_LIV2_0010_0183",
+    "TEST_S_LIV2_0010_0156",
+    "TEST_S_LIV2_0010_0037"
+   ],
+   "seconds": [
+    3.93,
+    11.82,
+    14.18
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 3.339,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0249",
+    "TRAIN_S_LIV2_P0019_P0019W0142",
+    "TRAIN_S_LIV2_P0019_P0019W0257",
+    "TRAIN_S_LIV2_P0019_P0019W0198",
+    "TRAIN_S_LIV2_P0019_P0019W0230"
+   ],
+   "seconds": [
+    5.805,
+    3.728,
+    4.126,
+    3.947,
+    5.502
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.726,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_LIV2_0010_0027",
+    "TEST_S_LIV2_0010_0008"
+   ],
+   "seconds": [
+    12.265,
+    13.585
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.336,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0022",
+    "TRAIN_S_LIV2_P0019_P0019W0051",
+    "TRAIN_S_LIV2_P0019_P0019W0128",
+    "TRAIN_S_LIV2_P0019_P0019W0222"
+   ],
+   "seconds": [
+    6.046,
+    3.987,
+    5.072,
+    5.263
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.212,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_LIV2_0010_0010",
+    "TEST_S_LIV2_0010_0064",
+    "TEST_S_LIV2_0010_0056"
+   ],
+   "seconds": [
+    6.364,
+    10.64,
+    9.044
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.805,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_LIV2_0010_0061",
+    "TEST_S_LIV2_0010_0024"
+   ],
+   "seconds": [
+    13.725,
+    13.38
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.044,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0079",
+    "TRAIN_S_LIV2_P0019_P0019W0137",
+    "TRAIN_S_LIV2_P0019_P0019W0179",
+    "TRAIN_S_LIV2_P0019_P0019W0116",
+    "TRAIN_S_LIV2_P0019_P0019W0049"
+   ],
+   "seconds": [
+    4.818,
+    4.805,
+    6.13,
+    3.423,
+    3.762
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.371,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV2_P0019_P0019W0172",
+    "TRAIN_S_LIV2_P0019_P0019W0259",
+    "TRAIN_S_LIV2_P0019_P0019W0140",
+    "TRAIN_S_LIV2_P0019_P0019W0292",
+    "TRAIN_S_LIV2_P0019_P0019W0056"
+   ],
+   "seconds": [
+    4.626,
+    3.858,
+    4.869,
+    4.967,
+    4.161
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 1.654,
+   "speed": 0.421,
+   "sentences": [
+    "TRAIN_M_LIV2_P0019_P0019W0130",
+    "TRAIN_M_LIV2_P0019_P0019W0023",
+    "TRAIN_M_LIV2_P0019_P0019W0076",
+    "TRAIN_M_LIV2_P0019_P0019W0233",
+    "TRAIN_M_LIV2_P0019_P0019W0040"
+   ],
+   "seconds": [
+    5.228,
+    5.855,
+    4.489,
+    3.487,
+    4.18
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.688,
+   "speed": 0.476,
+   "sentences": [
+    "TEST_M_LIV2_0010_0043",
+    "TEST_M_LIV2_0010_0018"
+   ],
+   "seconds": [
+    14.44,
+    10.656
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.263,
+   "speed": 0.39,
+   "sentences": [
+    "TRAIN_M_LIV2_P0019_P0019W0227",
+    "TRAIN_M_LIV2_P0019_P0019W0112",
+    "TRAIN_M_LIV2_P0019_P0019W0287",
+    "TRAIN_M_LIV2_P0019_P0019W0208",
+    "TRAIN_M_LIV2_P0019_P0019W0165"
+   ],
+   "seconds": [
+    3.673,
+    4.405,
+    3.317,
+    3.956,
+    5.163
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.529,
+   "speed": 0.419,
+   "sentences": [
+    "TEST_M_LIV2_0010_0013",
+    "TEST_M_LIV2_0010_0170",
+    "TEST_M_LIV2_0010_0062"
+   ],
+   "seconds": [
+    5.88,
+    4.355,
+    13.485
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.519,
+   "speed": 0.442,
+   "sentences": [
+    "TRAIN_M_LIV2_P0019_P0019W0148",
+    "TRAIN_M_LIV2_P0019_P0019W0104",
+    "TRAIN_M_LIV2_P0019_P0019W0224",
+    "TRAIN_M_LIV2_P0019_P0019W0275"
+   ],
+   "seconds": [
+    4.505,
+    6.371,
+    4.863,
+    5.229
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 3.235,
+   "speed": 0.463,
+   "sentences": [
+    "TEST_M_LIV2_0010_0015",
+    "TEST_M_LIV2_0010_0017",
+    "TEST_M_LIV2_0010_0102"
+   ],
+   "seconds": [
+    4.384,
+    7.249,
+    10.995
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.598,
+   "speed": 0.342,
+   "sentences": [
+    "TRAIN_M_LIV2_P0019_P0019W0105",
+    "TRAIN_M_LIV2_P0019_P0019W0283",
+    "TRAIN_M_LIV2_P0019_P0019W0199",
+    "TRAIN_M_LIV2_P0019_P0019W0072",
+    "TRAIN_M_LIV2_P0019_P0019W0288"
+   ],
+   "seconds": [
+    4.351,
+    4.26,
+    5.697,
+    4.305,
+    4.05
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.334,
+   "speed": 0.416,
+   "sentences": [
+    "TEST_M_LIV2_0010_0151",
+    "TEST_M_LIV2_0010_0142",
+    "TEST_M_LIV2_0010_0171",
+    "TEST_M_LIV2_0010_0045"
+   ],
+   "seconds": [
+    2.05,
+    12.945,
+    2.975,
+    7.035
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.278,
+   "speed": 0.303,
+   "sentences": [
+    "TRAIN_M_LIV2_P0019_P0019W0013",
+    "TRAIN_M_LIV2_P0019_P0019W0253",
+    "TRAIN_M_LIV2_P0019_P0019W0011",
+    "TRAIN_M_LIV2_P0019_P0019W0154",
+    "TRAIN_M_LIV2_P0019_P0019W0054"
+   ],
+   "seconds": [
+    4.443,
+    5.472,
+    5.519,
+    3.876,
+    4.175
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.779,
+   "speed": 0.379,
+   "sentences": [
+    "TEST_M_LIV2_0010_0039",
+    "TEST_M_LIV2_0010_0167"
+   ],
+   "seconds": [
+    13.01,
+    9.715
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.049,
+   "speed": 0.36,
+   "sentences": [
+    "TRAIN_M_LIV2_P0019_P0019W0144",
+    "TRAIN_M_LIV2_P0019_P0019W0294",
+    "TRAIN_M_LIV2_P0019_P0019W0185",
+    "TRAIN_M_LIV2_P0019_P0019W0286",
+    "TRAIN_M_LIV2_P0019_P0019W0113"
+   ],
+   "seconds": [
+    5.316,
+    5.865,
+    3.453,
+    4.955,
+    5.605
+   ]
+  },
+  {
+   "room": "LivingRoom2",
+   "group": "brisk",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.306,
+   "speed": 0.433,
+   "sentences": [
+    "TEST_M_LIV2_0010_0072",
+    "TEST_M_LIV2_0010_0076"
+   ],
+   "seconds": [
+    10.265,
+    13.39
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 3.097,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0212_0408",
+    "TRAIN_S_LIV3_0212_0171"
+   ],
+   "seconds": [
+    11.515,
+    10.615
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 2.152,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0015_0015",
+    "TRAIN_S_LIV3_0015_0151",
+    "TRAIN_S_LIV3_0015_0140"
+   ],
+   "seconds": [
+    2.485,
+    12.16,
+    9.13
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 2.328,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0135_0248",
+    "TRAIN_S_LIV3_0135_0261",
+    "TRAIN_S_LIV3_0135_0016"
+   ],
+   "seconds": [
+    10.6,
+    9.11,
+    12.981
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 1.586,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0029_0067",
+    "TRAIN_S_LIV3_0029_0263"
+   ],
+   "seconds": [
+    10.946,
+    12.29
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 1.897,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0029_0143",
+    "TRAIN_S_LIV3_0029_0310",
+    "TRAIN_S_LIV3_0029_0163"
+   ],
+   "seconds": [
+    8.001,
+    8.26,
+    6.376
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 2.031,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0015_0374",
+    "TRAIN_S_LIV3_0015_0134",
+    "TRAIN_S_LIV3_0015_0179",
+    "TRAIN_S_LIV3_0015_0344"
+   ],
+   "seconds": [
+    13.03,
+    1.6,
+    3.835,
+    10.441
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 1.806,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0212_0449",
+    "TRAIN_S_LIV3_0212_0030",
+    "TRAIN_S_LIV3_0212_0014"
+   ],
+   "seconds": [
+    5.48,
+    9.285,
+    6.9
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 2.031,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0015_0105",
+    "TRAIN_S_LIV3_0015_0356"
+   ],
+   "seconds": [
+    10.63,
+    13.49
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 1.257,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0029_0242",
+    "TRAIN_S_LIV3_0029_0158"
+   ],
+   "seconds": [
+    11.285,
+    10.416
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 3.345,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0135_0175",
+    "TRAIN_S_LIV3_0135_0040",
+    "TRAIN_S_LIV3_0135_0424"
+   ],
+   "seconds": [
+    10.194,
+    7.624,
+    10.365
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 1.806,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0212_0140",
+    "TRAIN_S_LIV3_0212_0139",
+    "TRAIN_S_LIV3_0212_0076"
+   ],
+   "seconds": [
+    8.4,
+    11.47,
+    6.67
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "standing",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 2.093,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV3_0135_0052",
+    "TRAIN_S_LIV3_0135_0314",
+    "TRAIN_S_LIV3_0135_0059",
+    "TRAIN_S_LIV3_0135_0186"
+   ],
+   "seconds": [
+    5.065,
+    3.85,
+    7.657,
+    9.924
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 3.2,
+   "speed": 0.15,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0380",
+    "TRAIN_M_LIV3_0135_0215",
+    "TRAIN_M_LIV3_0135_0074"
+   ],
+   "seconds": [
+    9.755,
+    8.93,
+    10.947
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 2.128,
+   "speed": 0.135,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0185",
+    "TRAIN_M_LIV3_0135_0251"
+   ],
+   "seconds": [
+    14.278,
+    8.555
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 2.277,
+   "speed": 0.123,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0004",
+    "TRAIN_M_LIV3_0135_0305",
+    "TRAIN_M_LIV3_0135_0207"
+   ],
+   "seconds": [
+    9.016,
+    6.12,
+    10.64
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 1.58,
+   "speed": 0.128,
+   "sentences": [
+    "TRAIN_M_LIV3_0244_0436",
+    "TRAIN_M_LIV3_0244_0022",
+    "TRAIN_M_LIV3_0244_0159",
+    "TRAIN_M_LIV3_0244_0134"
+   ],
+   "seconds": [
+    5.49,
+    4.665,
+    7.465,
+    5.575
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 1.889,
+   "speed": 0.143,
+   "sentences": [
+    "TRAIN_M_LIV3_0244_0241",
+    "TRAIN_M_LIV3_0244_0125",
+    "TRAIN_M_LIV3_0244_0322"
+   ],
+   "seconds": [
+    9.245,
+    5.33,
+    8.785
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 1.982,
+   "speed": 0.136,
+   "sentences": [
+    "TRAIN_M_LIV3_0212_0323",
+    "TRAIN_M_LIV3_0212_0354",
+    "TRAIN_M_LIV3_0212_0454"
+   ],
+   "seconds": [
+    10.165,
+    9.005,
+    7.905
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 1.878,
+   "speed": 0.098,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0049",
+    "TRAIN_M_LIV3_0135_0219"
+   ],
+   "seconds": [
+    12.274,
+    14.94
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 1.961,
+   "speed": 0.12,
+   "sentences": [
+    "TRAIN_M_LIV3_0244_0084",
+    "TRAIN_M_LIV3_0244_0098",
+    "TRAIN_M_LIV3_0244_0340"
+   ],
+   "seconds": [
+    6.945,
+    5.315,
+    14.145
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 1.292,
+   "speed": 0.132,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0367",
+    "TRAIN_M_LIV3_0135_0361",
+    "TRAIN_M_LIV3_0135_0073",
+    "TRAIN_M_LIV3_0135_0235"
+   ],
+   "seconds": [
+    4.995,
+    7.5,
+    4.4,
+    3.835
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 3.27,
+   "speed": 0.135,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0230",
+    "TRAIN_M_LIV3_0135_0407",
+    "TRAIN_M_LIV3_0135_0333"
+   ],
+   "seconds": [
+    8.57,
+    9.44,
+    9.575
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0135",
+   "part": "train",
+   "distance": 1.763,
+   "speed": 0.117,
+   "sentences": [
+    "TRAIN_M_LIV3_0135_0116",
+    "TRAIN_M_LIV3_0135_0406",
+    "TRAIN_M_LIV3_0135_0198"
+   ],
+   "seconds": [
+    10.712,
+    4.92,
+    10.645
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "slow",
+   "speaker": "0244",
+   "part": "train",
+   "distance": 1.958,
+   "speed": 0.147,
+   "sentences": [
+    "TRAIN_M_LIV3_0244_0379",
+    "TRAIN_M_LIV3_0244_0180"
+   ],
+   "seconds": [
+    9.49,
+    13.155
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 3.161,
+   "speed": 0.39,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0219",
+    "TRAIN_M_LIV3_0015_0257",
+    "TRAIN_M_LIV3_0015_0182"
+   ],
+   "seconds": [
+    7.575,
+    7.345,
+    10.12
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 2.146,
+   "speed": 0.263,
+   "sentences": [
+    "TRAIN_M_LIV3_0029_0225",
+    "TRAIN_M_LIV3_0029_0076"
+   ],
+   "seconds": [
+    16.105,
+    6.351
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 2.316,
+   "speed": 0.331,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0186",
+    "TRAIN_M_LIV3_0015_0176",
+    "TRAIN_M_LIV3_0015_0334"
+   ],
+   "seconds": [
+    8.53,
+    10.355,
+    8.635
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 1.581,
+   "speed": 0.251,
+   "sentences": [
+    "TRAIN_M_LIV3_0029_0198",
+    "TRAIN_M_LIV3_0029_0289",
+    "TRAIN_M_LIV3_0029_0232"
+   ],
+   "seconds": [
+    9.301,
+    10.445,
+    9.87
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 1.907,
+   "speed": 0.267,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0451",
+    "TRAIN_M_LIV3_0015_0287",
+    "TRAIN_M_LIV3_0015_0314"
+   ],
+   "seconds": [
+    4.28,
+    11.965,
+    14.75
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 2.039,
+   "speed": 0.288,
+   "sentences": [
+    "TRAIN_M_LIV3_0029_0187",
+    "TRAIN_M_LIV3_0029_0148",
+    "TRAIN_M_LIV3_0029_0138"
+   ],
+   "seconds": [
+    14.127,
+    4.766,
+    7.256
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 1.821,
+   "speed": 0.254,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0294",
+    "TRAIN_M_LIV3_0015_0306",
+    "TRAIN_M_LIV3_0015_0279"
+   ],
+   "seconds": [
+    5.89,
+    4.935,
+    14.665
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 2.031,
+   "speed": 0.311,
+   "sentences": [
+    "TRAIN_M_LIV3_0029_0132",
+    "TRAIN_M_LIV3_0029_0301",
+    "TRAIN_M_LIV3_0029_0181"
+   ],
+   "seconds": [
+    10.911,
+    8.795,
+    8.727
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 1.265,
+   "speed": 0.306,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0321",
+    "TRAIN_M_LIV3_0015_0032",
+    "TRAIN_M_LIV3_0015_0220",
+    "TRAIN_M_LIV3_0015_0354"
+   ],
+   "seconds": [
+    3.58,
+    11.405,
+    4.885,
+    3.42
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0029",
+   "part": "train",
+   "distance": 3.391,
+   "speed": 0.272,
+   "sentences": [
+    "TRAIN_M_LIV3_0029_0217",
+    "TRAIN_M_LIV3_0029_0047",
+    "TRAIN_M_LIV3_0029_0098"
+   ],
+   "seconds": [
+    15.63,
+    2.875,
+    3.715
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 1.837,
+   "speed": 0.309,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0088",
+    "TRAIN_M_LIV3_0015_0146",
+    "TRAIN_M_LIV3_0015_0007"
+   ],
+   "seconds": [
+    14.7,
+    1.91,
+    12.4
+   ]
+  },
+  {
+   "room": "LivingRoom3",
+   "group": "brisk",
+   "speaker": "0015",
+   "part": "train",
+   "distance": 2.112,
+   "speed": 0.251,
+   "sentences": [
+    "TRAIN_M_LIV3_0015_0042",
+    "TRAIN_M_LIV3_0015_0391"
+   ],
+   "seconds": [
+    11.565,
+    11.19
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.726,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0127_0165",
+    "TRAIN_S_LIV4_0127_0038"
+   ],
+   "seconds": [
+    8.7,
+    11.445
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 2.374,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0215_0292",
+    "TRAIN_S_LIV4_0215_0096",
+    "TRAIN_S_LIV4_0215_0208"
+   ],
+   "seconds": [
+    5.67,
+    9.8,
+    5.62
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 1.678,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_LIV4_0245_0233",
+    "TEST_S_LIV4_0245_0032",
+    "TEST_S_LIV4_0245_0198"
+   ],
+   "seconds": [
+    6.482,
+    12.959,
+    11.106
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0128",
+   "part": "train",
+   "distance": 1.776,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0128_0069",
+    "TRAIN_S_LIV4_0128_0050",
+    "TRAIN_S_LIV4_0128_0224"
+   ],
+   "seconds": [
+    7.865,
+    6.78,
+    9.825
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.955,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0137_0277",
+    "TRAIN_S_LIV4_0137_0082"
+   ],
+   "seconds": [
+    9.945,
+    12.65
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.982,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0137_0322",
+    "TRAIN_S_LIV4_0137_0339"
+   ],
+   "seconds": [
+    11.81,
+    12.78
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.798,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0215_0033",
+    "TRAIN_S_LIV4_0215_0224",
+    "TRAIN_S_LIV4_0215_0248"
+   ],
+   "seconds": [
+    7.865,
+    6.465,
+    8.9
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0128",
+   "part": "train",
+   "distance": 1.902,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0128_0023",
+    "TRAIN_S_LIV4_0128_0052",
+    "TRAIN_S_LIV4_0128_0303",
+    "TRAIN_S_LIV4_0128_0143"
+   ],
+   "seconds": [
+    7.766,
+    6.616,
+    2.035,
+    7.819
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.931,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0215_0394",
+    "TRAIN_S_LIV4_0215_0251"
+   ],
+   "seconds": [
+    10.42,
+    10.395
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0032",
+   "part": "train",
+   "distance": 1.867,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0032_0158",
+    "TRAIN_S_LIV4_0032_0041",
+    "TRAIN_S_LIV4_0032_0181",
+    "TRAIN_S_LIV4_0032_0486"
+   ],
+   "seconds": [
+    1.08,
+    3.785,
+    3.065,
+    12.94
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.446,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0215_0337",
+    "TRAIN_S_LIV4_0215_0237"
+   ],
+   "seconds": [
+    12.63,
+    8.53
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "standing",
+   "speaker": "0131",
+   "part": "train",
+   "distance": 1.996,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV4_0131_0132",
+    "TRAIN_S_LIV4_0131_0181",
+    "TRAIN_S_LIV4_0131_0166"
+   ],
+   "seconds": [
+    4.575,
+    4.45,
+    11.03
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 1.726,
+   "speed": 0.098,
+   "sentences": [
+    "TRAIN_M_LIV4_0139_0247",
+    "TRAIN_M_LIV4_0139_0349"
+   ],
+   "seconds": [
+    10.575,
+    9.665
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.41,
+   "speed": 0.143,
+   "sentences": [
+    "TRAIN_M_LIV4_0139_0347",
+    "TRAIN_M_LIV4_0139_0122",
+    "TRAIN_M_LIV4_0139_0058"
+   ],
+   "seconds": [
+    9.125,
+    8.55,
+    9.325
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 1.677,
+   "speed": 0.146,
+   "sentences": [
+    "TRAIN_M_LIV4_0139_0331",
+    "TRAIN_M_LIV4_0139_0073"
+   ],
+   "seconds": [
+    13.86,
+    10.705
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 1.757,
+   "speed": 0.122,
+   "sentences": [
+    "TRAIN_M_LIV4_0139_0157",
+    "TRAIN_M_LIV4_0139_0022",
+    "TRAIN_M_LIV4_0139_0215"
+   ],
+   "seconds": [
+    7.86,
+    6.255,
+    6.19
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.94,
+   "speed": 0.069,
+   "sentences": [
+    "TRAIN_M_LIV4_0137_0017",
+    "TRAIN_M_LIV4_0137_0005",
+    "TRAIN_M_LIV4_0137_0138"
+   ],
+   "seconds": [
+    10.05,
+    4.585,
+    6.195
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.993,
+   "speed": 0.12,
+   "sentences": [
+    "TRAIN_M_LIV4_0137_0415",
+    "TRAIN_M_LIV4_0137_0193"
+   ],
+   "seconds": [
+    14.275,
+    14.695
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.795,
+   "speed": 0.126,
+   "sentences": [
+    "TRAIN_M_LIV4_0137_0348",
+    "TRAIN_M_LIV4_0137_0401"
+   ],
+   "seconds": [
+    11.75,
+    8.36
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 1.904,
+   "speed": 0.143,
+   "sentences": [
+    "TEST_M_LIV4_0245_0336",
+    "TEST_M_LIV4_0245_0332"
+   ],
+   "seconds": [
+    10.455,
+    12.01
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.924,
+   "speed": 0.094,
+   "sentences": [
+    "TRAIN_M_LIV4_0137_0137",
+    "TRAIN_M_LIV4_0137_0033",
+    "TRAIN_M_LIV4_0137_0314"
+   ],
+   "seconds": [
+    12.435,
+    7.385,
+    7.92
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.841,
+   "speed": 0.103,
+   "sentences": [
+    "TEST_M_LIV4_P0002_P0002W0134",
+    "TEST_M_LIV4_P0002_P0002W0193",
+    "TEST_M_LIV4_P0002_P0002W0230",
+    "TEST_M_LIV4_P0002_P0002W0177",
+    "TEST_M_LIV4_P0002_P0002W0076"
+   ],
+   "seconds": [
+    5.017,
+    5.16,
+    4.058,
+    4.917,
+    5.906
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 1.44,
+   "speed": 0.117,
+   "sentences": [
+    "TRAIN_M_LIV4_0139_0187",
+    "TRAIN_M_LIV4_0139_0189",
+    "TRAIN_M_LIV4_0139_0013"
+   ],
+   "seconds": [
+    9.325,
+    7.775,
+    8.2
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "slow",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 2.068,
+   "speed": 0.118,
+   "sentences": [
+    "TRAIN_M_LIV4_P0023_P0023W0011",
+    "TRAIN_M_LIV4_P0023_P0023W0057",
+    "TRAIN_M_LIV4_P0023_P0023W0273",
+    "TRAIN_M_LIV4_P0023_P0023W0191",
+    "TRAIN_M_LIV4_P0023_P0023W0139",
+    "TRAIN_M_LIV4_P0023_P0023W0086",
+    "TRAIN_M_LIV4_P0023_P0023W0175"
+   ],
+   "seconds": [
+    5.258,
+    2.773,
+    2.23,
+    2.249,
+    3.305,
+    3.705,
+    2.46
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0022",
+   "part": "train",
+   "distance": 1.728,
+   "speed": 0.272,
+   "sentences": [
+    "TRAIN_M_LIV4_0022_0421",
+    "TRAIN_M_LIV4_0022_0130",
+    "TRAIN_M_LIV4_0022_0333",
+    "TRAIN_M_LIV4_0022_0011",
+    "TRAIN_M_LIV4_0022_0303",
+    "TRAIN_M_LIV4_0022_0350",
+    "TRAIN_M_LIV4_0022_0551"
+   ],
+   "seconds": [
+    2.31,
+    5.516,
+    2.61,
+    2.425,
+    1.57,
+    2.55,
+    3.84
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0245",
+   "part": "test",
+   "distance": 2.375,
+   "speed": 0.272,
+   "sentences": [
+    "TEST_M_LIV4_0245_0254",
+    "TEST_M_LIV4_0245_0045",
+    "TEST_M_LIV4_0245_0036"
+   ],
+   "seconds": [
+    11.49,
+    2.457,
+    6.745
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.678,
+   "speed": 0.439,
+   "sentences": [
+    "TRAIN_M_LIV4_0127_0011",
+    "TRAIN_M_LIV4_0127_0314"
+   ],
+   "seconds": [
+    12.36,
+    13.585
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0128",
+   "part": "train",
+   "distance": 1.763,
+   "speed": 0.278,
+   "sentences": [
+    "TRAIN_M_LIV4_0128_0294",
+    "TRAIN_M_LIV4_0128_0233",
+    "TRAIN_M_LIV4_0128_0036"
+   ],
+   "seconds": [
+    11.145,
+    7.65,
+    6.3
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.964,
+   "speed": 0.356,
+   "sentences": [
+    "TRAIN_M_LIV4_0215_0064",
+    "TRAIN_M_LIV4_0215_0204"
+   ],
+   "seconds": [
+    14.89,
+    6.64
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.97,
+   "speed": 0.253,
+   "sentences": [
+    "TEST_M_LIV4_P0002_P0002W0105",
+    "TEST_M_LIV4_P0002_P0002W0087",
+    "TEST_M_LIV4_P0002_P0002W0089",
+    "TEST_M_LIV4_P0002_P0002W0256",
+    "TEST_M_LIV4_P0002_P0002W0174"
+   ],
+   "seconds": [
+    3.655,
+    3.911,
+    4.292,
+    4.649,
+    5.064
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0032",
+   "part": "train",
+   "distance": 1.797,
+   "speed": 0.252,
+   "sentences": [
+    "TRAIN_M_LIV4_0032_0197",
+    "TRAIN_M_LIV4_0032_0092",
+    "TRAIN_M_LIV4_0032_0176",
+    "TRAIN_M_LIV4_0032_0074",
+    "TRAIN_M_LIV4_0032_0321"
+   ],
+   "seconds": [
+    5.405,
+    3.5,
+    3.93,
+    2.615,
+    8.205
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.899,
+   "speed": 0.276,
+   "sentences": [
+    "TRAIN_M_LIV4_0127_0349",
+    "TRAIN_M_LIV4_0127_0367",
+    "TRAIN_M_LIV4_0127_0028"
+   ],
+   "seconds": [
+    8.765,
+    10.555,
+    11.18
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0128",
+   "part": "train",
+   "distance": 1.922,
+   "speed": 0.253,
+   "sentences": [
+    "TRAIN_M_LIV4_0128_0272",
+    "TRAIN_M_LIV4_0128_0297",
+    "TRAIN_M_LIV4_0128_0270"
+   ],
+   "seconds": [
+    9.89,
+    2.35,
+    9.94
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.861,
+   "speed": 0.285,
+   "sentences": [
+    "TRAIN_M_LIV4_0215_0223",
+    "TRAIN_M_LIV4_0215_0081",
+    "TRAIN_M_LIV4_0215_0243",
+    "TRAIN_M_LIV4_0215_0202"
+   ],
+   "seconds": [
+    10.24,
+    3.655,
+    5.585,
+    13.905
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.441,
+   "speed": 0.401,
+   "sentences": [
+    "TRAIN_M_LIV4_0127_0254",
+    "TRAIN_M_LIV4_0127_0116",
+    "TRAIN_M_LIV4_0127_0124"
+   ],
+   "seconds": [
+    8.45,
+    7.125,
+    13.81
+   ]
+  },
+  {
+   "room": "LivingRoom4",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.99,
+   "speed": 0.352,
+   "sentences": [
+    "TRAIN_M_LIV4_0215_0088",
+    "TRAIN_M_LIV4_0215_0249",
+    "TRAIN_M_LIV4_0215_0284"
+   ],
+   "seconds": [
+    7.46,
+    10.56,
+    11.245
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.726,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0127_0077",
+    "TRAIN_S_LIV5_0127_0129"
+   ],
+   "seconds": [
+    11.285,
+    10.8
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0131",
+   "part": "train",
+   "distance": 1.996,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0131_0132",
+    "TRAIN_S_LIV5_0131_0181",
+    "TRAIN_S_LIV5_0131_0166"
+   ],
+   "seconds": [
+    4.575,
+    4.45,
+    11.03
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.981,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0137_0244",
+    "TRAIN_S_LIV5_0137_0101",
+    "TRAIN_S_LIV5_0137_0380"
+   ],
+   "seconds": [
+    3.71,
+    11.57,
+    6.63
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 2.111,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0215_0369",
+    "TRAIN_S_LIV5_0215_0279",
+    "TRAIN_S_LIV5_0215_0256"
+   ],
+   "seconds": [
+    9.105,
+    7.135,
+    11.445
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.931,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0215_0394",
+    "TRAIN_S_LIV5_0215_0251"
+   ],
+   "seconds": [
+    10.42,
+    10.395
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 2.111,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0215_0132",
+    "TRAIN_S_LIV5_0215_0322",
+    "TRAIN_S_LIV5_0215_0351"
+   ],
+   "seconds": [
+    3.955,
+    12.58,
+    8.21
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.798,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0215_0033",
+    "TRAIN_S_LIV5_0215_0224",
+    "TRAIN_S_LIV5_0215_0248"
+   ],
+   "seconds": [
+    7.865,
+    6.465,
+    8.9
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0131",
+   "part": "train",
+   "distance": 1.932,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0131_0208",
+    "TRAIN_S_LIV5_0131_0312"
+   ],
+   "seconds": [
+    12.555,
+    12.695
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0131",
+   "part": "train",
+   "distance": 1.932,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0131_0309",
+    "TRAIN_S_LIV5_0131_0049",
+    "TRAIN_S_LIV5_0131_0021"
+   ],
+   "seconds": [
+    11.71,
+    7.455,
+    11.19
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 1.734,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_P0023_P0023W0266",
+    "TRAIN_S_LIV5_P0023_P0023W0115",
+    "TRAIN_S_LIV5_P0023_P0023W0221",
+    "TRAIN_S_LIV5_P0023_P0023W0124",
+    "TRAIN_S_LIV5_P0023_P0023W0224",
+    "TRAIN_S_LIV5_P0023_P0023W0214",
+    "TRAIN_S_LIV5_P0023_P0023W0308",
+    "TRAIN_S_LIV5_P0023_P0023W0041"
+   ],
+   "seconds": [
+    2.222,
+    2.439,
+    3.342,
+    2.493,
+    3.221,
+    1.879,
+    2.905,
+    2.094
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 2.624,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_0215_0133",
+    "TRAIN_S_LIV5_0215_0092"
+   ],
+   "seconds": [
+    11.05,
+    11.925
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "standing",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 1.734,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV5_P0023_P0023W0096",
+    "TRAIN_S_LIV5_P0023_P0023W0149",
+    "TRAIN_S_LIV5_P0023_P0023W0217",
+    "TRAIN_S_LIV5_P0023_P0023W0145",
+    "TRAIN_S_LIV5_P0023_P0023W0218",
+    "TRAIN_S_LIV5_P0023_P0023W0296",
+    "TRAIN_S_LIV5_P0023_P0023W0009"
+   ],
+   "seconds": [
+    3.005,
+    3.239,
+    1.566,
+    3.805,
+    3.435,
+    3.578,
+    3.905
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.702,
+   "speed": 0.089,
+   "sentences": [
+    "TEST_M_LIV5_P0002_P0002W0257",
+    "TEST_M_LIV5_P0002_P0002W0108",
+    "TEST_M_LIV5_P0002_P0002W0132",
+    "TEST_M_LIV5_P0002_P0002W0298",
+    "TEST_M_LIV5_P0002_P0002W0286"
+   ],
+   "seconds": [
+    4.151,
+    5.204,
+    5.545,
+    4.265,
+    4.841
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.993,
+   "speed": 0.12,
+   "sentences": [
+    "TRAIN_M_LIV5_0137_0415",
+    "TRAIN_M_LIV5_0137_0193"
+   ],
+   "seconds": [
+    14.275,
+    14.695
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.94,
+   "speed": 0.069,
+   "sentences": [
+    "TRAIN_M_LIV5_0137_0017",
+    "TRAIN_M_LIV5_0137_0005",
+    "TRAIN_M_LIV5_0137_0138"
+   ],
+   "seconds": [
+    10.05,
+    4.585,
+    6.195
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 2.147,
+   "speed": 0.093,
+   "sentences": [
+    "TEST_M_LIV5_P0002_P0002W0301",
+    "TEST_M_LIV5_P0002_P0002W0022",
+    "TEST_M_LIV5_P0002_P0002W0226",
+    "TEST_M_LIV5_P0002_P0002W0215",
+    "TEST_M_LIV5_P0002_P0002W0071"
+   ],
+   "seconds": [
+    3.7,
+    6.757,
+    3.25,
+    4.193,
+    4.762
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.924,
+   "speed": 0.094,
+   "sentences": [
+    "TRAIN_M_LIV5_0137_0137",
+    "TRAIN_M_LIV5_0137_0033",
+    "TRAIN_M_LIV5_0137_0314"
+   ],
+   "seconds": [
+    12.435,
+    7.385,
+    7.92
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.095,
+   "speed": 0.125,
+   "sentences": [
+    "TRAIN_M_LIV5_0137_0187",
+    "TRAIN_M_LIV5_0137_0189",
+    "TRAIN_M_LIV5_0137_0013",
+    "TRAIN_M_LIV5_0137_0159"
+   ],
+   "seconds": [
+    3.815,
+    9.45,
+    5.59,
+    5.27
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 1.787,
+   "speed": 0.07,
+   "sentences": [
+    "TRAIN_M_LIV5_P0023_P0023W0106",
+    "TRAIN_M_LIV5_P0023_P0023W0215",
+    "TRAIN_M_LIV5_P0023_P0023W0134",
+    "TRAIN_M_LIV5_P0023_P0023W0128",
+    "TRAIN_M_LIV5_P0023_P0023W0065",
+    "TRAIN_M_LIV5_P0023_P0023W0263",
+    "TRAIN_M_LIV5_P0023_P0023W0082"
+   ],
+   "seconds": [
+    2.459,
+    3.351,
+    3.63,
+    3.088,
+    2.371,
+    2.224,
+    3.84
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.841,
+   "speed": 0.103,
+   "sentences": [
+    "TEST_M_LIV5_P0002_P0002W0134",
+    "TEST_M_LIV5_P0002_P0002W0193",
+    "TEST_M_LIV5_P0002_P0002W0230",
+    "TEST_M_LIV5_P0002_P0002W0177",
+    "TEST_M_LIV5_P0002_P0002W0076"
+   ],
+   "seconds": [
+    5.017,
+    5.16,
+    4.058,
+    4.917,
+    5.906
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 1.795,
+   "speed": 0.126,
+   "sentences": [
+    "TRAIN_M_LIV5_0137_0348",
+    "TRAIN_M_LIV5_0137_0401"
+   ],
+   "seconds": [
+    11.75,
+    8.36
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0131",
+   "part": "train",
+   "distance": 1.753,
+   "speed": 0.108,
+   "sentences": [
+    "TRAIN_M_LIV5_0131_0299",
+    "TRAIN_M_LIV5_0131_0112",
+    "TRAIN_M_LIV5_0131_0274"
+   ],
+   "seconds": [
+    8.005,
+    8.27,
+    6.525
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "0137",
+   "part": "train",
+   "distance": 2.579,
+   "speed": 0.106,
+   "sentences": [
+    "TRAIN_M_LIV5_0137_0001",
+    "TRAIN_M_LIV5_0137_0048",
+    "TRAIN_M_LIV5_0137_0008"
+   ],
+   "seconds": [
+    10.085,
+    9.735,
+    3.755
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "slow",
+   "speaker": "P0023",
+   "part": "train",
+   "distance": 1.739,
+   "speed": 0.124,
+   "sentences": [
+    "TRAIN_M_LIV5_P0023_P0023W0239",
+    "TRAIN_M_LIV5_P0023_P0023W0252",
+    "TRAIN_M_LIV5_P0023_P0023W0093",
+    "TRAIN_M_LIV5_P0023_P0023W0306",
+    "TRAIN_M_LIV5_P0023_P0023W0167",
+    "TRAIN_M_LIV5_P0023_P0023W0250",
+    "TRAIN_M_LIV5_P0023_P0023W0016",
+    "TRAIN_M_LIV5_P0023_P0023W0110"
+   ],
+   "seconds": [
+    1.605,
+    2.776,
+    2.041,
+    3.031,
+    3.744,
+    2.068,
+    4.705,
+    3.205
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.698,
+   "speed": 0.275,
+   "sentences": [
+    "TRAIN_M_LIV5_0127_0108",
+    "TRAIN_M_LIV5_0127_0186"
+   ],
+   "seconds": [
+    9.09,
+    11.5
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.99,
+   "speed": 0.352,
+   "sentences": [
+    "TRAIN_M_LIV5_0215_0088",
+    "TRAIN_M_LIV5_0215_0249",
+    "TRAIN_M_LIV5_0215_0284"
+   ],
+   "seconds": [
+    7.46,
+    10.56,
+    11.245
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.97,
+   "speed": 0.253,
+   "sentences": [
+    "TEST_M_LIV5_P0002_P0002W0105",
+    "TEST_M_LIV5_P0002_P0002W0087",
+    "TEST_M_LIV5_P0002_P0002W0089",
+    "TEST_M_LIV5_P0002_P0002W0256",
+    "TEST_M_LIV5_P0002_P0002W0174"
+   ],
+   "seconds": [
+    3.655,
+    3.911,
+    4.292,
+    4.649,
+    5.064
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 2.136,
+   "speed": 0.295,
+   "sentences": [
+    "TRAIN_M_LIV5_0127_0355",
+    "TRAIN_M_LIV5_0127_0096",
+    "TRAIN_M_LIV5_0127_0087"
+   ],
+   "seconds": [
+    9.025,
+    8.41,
+    9.015
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.928,
+   "speed": 0.343,
+   "sentences": [
+    "TRAIN_M_LIV5_0215_0164",
+    "TRAIN_M_LIV5_0215_0370",
+    "TRAIN_M_LIV5_0215_0253"
+   ],
+   "seconds": [
+    6.16,
+    9.455,
+    5.455
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 2.107,
+   "speed": 0.265,
+   "sentences": [
+    "TRAIN_M_LIV5_0127_0242",
+    "TRAIN_M_LIV5_0127_0021"
+   ],
+   "seconds": [
+    14.905,
+    6.285
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.771,
+   "speed": 0.341,
+   "sentences": [
+    "TRAIN_M_LIV5_0215_0167",
+    "TRAIN_M_LIV5_0215_0117",
+    "TRAIN_M_LIV5_0215_0050"
+   ],
+   "seconds": [
+    11.865,
+    3.705,
+    5.155
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.911,
+   "speed": 0.373,
+   "sentences": [
+    "TRAIN_M_LIV5_0127_0236",
+    "TRAIN_M_LIV5_0127_0318"
+   ],
+   "seconds": [
+    13.875,
+    9.505
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 1.899,
+   "speed": 0.299,
+   "sentences": [
+    "TRAIN_M_LIV5_0215_0078",
+    "TRAIN_M_LIV5_0215_0175",
+    "TRAIN_M_LIV5_0215_0034"
+   ],
+   "seconds": [
+    8.705,
+    6.475,
+    11.9
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.765,
+   "speed": 0.385,
+   "sentences": [
+    "TRAIN_M_LIV5_0127_0360",
+    "TRAIN_M_LIV5_0127_0275"
+   ],
+   "seconds": [
+    11.11,
+    11.86
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0215",
+   "part": "train",
+   "distance": 2.609,
+   "speed": 0.355,
+   "sentences": [
+    "TRAIN_M_LIV5_0215_0385",
+    "TRAIN_M_LIV5_0215_0288",
+    "TRAIN_M_LIV5_0215_0173"
+   ],
+   "seconds": [
+    10.11,
+    7.21,
+    12.785
+   ]
+  },
+  {
+   "room": "LivingRoom5",
+   "group": "brisk",
+   "speaker": "0127",
+   "part": "train",
+   "distance": 1.748,
+   "speed": 0.403,
+   "sentences": [
+    "TRAIN_M_LIV5_0127_0154",
+    "TRAIN_M_LIV5_0127_0015",
+    "TRAIN_M_LIV5_0127_0280"
+   ],
+   "seconds": [
+    7.505,
+    8.275,
+    6.89
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0017",
+   "part": "val",
+   "distance": 2.1,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_LIV6_0017_0618",
+    "VAL_S_LIV6_0017_0009",
+    "VAL_S_LIV6_0017_0472",
+    "VAL_S_LIV6_0017_0496",
+    "VAL_S_LIV6_0017_0212",
+    "VAL_S_LIV6_0017_0413"
+   ],
+   "seconds": [
+    1.47,
+    3.21,
+    3.526,
+    2.875,
+    8.916,
+    2.399
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.559,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV6_0026_0417",
+    "TRAIN_S_LIV6_0026_0156",
+    "TRAIN_S_LIV6_0026_0416",
+    "TRAIN_S_LIV6_0026_0358",
+    "TRAIN_S_LIV6_0026_0175"
+   ],
+   "seconds": [
+    2.89,
+    8.561,
+    2.435,
+    5.371,
+    2.785
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0243",
+   "part": "train",
+   "distance": 2.898,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV6_0243_0216",
+    "TRAIN_S_LIV6_0243_0043",
+    "TRAIN_S_LIV6_0243_0250"
+   ],
+   "seconds": [
+    8.52,
+    1.89,
+    10.144
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0017",
+   "part": "val",
+   "distance": 3.033,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_LIV6_0017_0370",
+    "VAL_S_LIV6_0017_0579",
+    "VAL_S_LIV6_0017_0554",
+    "VAL_S_LIV6_0017_0022",
+    "VAL_S_LIV6_0017_0045",
+    "VAL_S_LIV6_0017_0543",
+    "VAL_S_LIV6_0017_0105"
+   ],
+   "seconds": [
+    6.646,
+    3.054,
+    3.805,
+    1.795,
+    2.5,
+    2.0,
+    7.936
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.649,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV6_0026_0535",
+    "TRAIN_S_LIV6_0026_0247",
+    "TRAIN_S_LIV6_0026_0590",
+    "TRAIN_S_LIV6_0026_0366",
+    "TRAIN_S_LIV6_0026_0248"
+   ],
+   "seconds": [
+    6.546,
+    3.518,
+    3.335,
+    6.546,
+    2.11
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0243",
+   "part": "train",
+   "distance": 1.895,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV6_0243_0001",
+    "TRAIN_S_LIV6_0243_0212",
+    "TRAIN_S_LIV6_0243_0240",
+    "TRAIN_S_LIV6_0243_0228",
+    "TRAIN_S_LIV6_0243_0103"
+   ],
+   "seconds": [
+    1.845,
+    5.57,
+    2.84,
+    7.545,
+    6.745
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0129",
+   "part": "train",
+   "distance": 2.59,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV6_0129_0241",
+    "TRAIN_S_LIV6_0129_0108"
+   ],
+   "seconds": [
+    9.995,
+    14.785
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.133,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV6_0026_0374",
+    "TRAIN_S_LIV6_0026_0780",
+    "TRAIN_S_LIV6_0026_0648",
+    "TRAIN_S_LIV6_0026_0492",
+    "TRAIN_S_LIV6_0026_0497",
+    "TRAIN_S_LIV6_0026_0204",
+    "TRAIN_S_LIV6_0026_0085"
+   ],
+   "seconds": [
+    2.21,
+    1.025,
+    2.215,
+    6.561,
+    2.155,
+    2.61,
+    5.02
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "standing",
+   "speaker": "0017",
+   "part": "val",
+   "distance": 2.309,
+   "speed": 0.0,
+   "sentences": [
+    "VAL_S_LIV6_0017_0483",
+    "VAL_S_LIV6_0017_0152",
+    "VAL_S_LIV6_0017_0574",
+    "VAL_S_LIV6_0017_0398",
+    "VAL_S_LIV6_0017_0390"
+   ],
+   "seconds": [
+    2.245,
+    11.076,
+    1.54,
+    2.43,
+    4.675
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0129",
+   "part": "train",
+   "distance": 2.176,
+   "speed": 0.105,
+   "sentences": [
+    "TRAIN_M_LIV6_0129_0106",
+    "TRAIN_M_LIV6_0129_0315",
+    "TRAIN_M_LIV6_0129_0321"
+   ],
+   "seconds": [
+    4.64,
+    9.485,
+    10.43
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0017",
+   "part": "val",
+   "distance": 2.518,
+   "speed": 0.078,
+   "sentences": [
+    "VAL_M_LIV6_0017_0049",
+    "VAL_M_LIV6_0017_0141",
+    "VAL_M_LIV6_0017_0269",
+    "VAL_M_LIV6_0017_0270"
+   ],
+   "seconds": [
+    3.82,
+    5.145,
+    2.275,
+    13.411
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0243",
+   "part": "train",
+   "distance": 2.865,
+   "speed": 0.053,
+   "sentences": [
+    "TRAIN_M_LIV6_0243_0118",
+    "TRAIN_M_LIV6_0243_0033",
+    "TRAIN_M_LIV6_0243_0092"
+   ],
+   "seconds": [
+    11.14,
+    7.15,
+    9.22
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0129",
+   "part": "train",
+   "distance": 3.04,
+   "speed": 0.085,
+   "sentences": [
+    "TRAIN_M_LIV6_0129_0054",
+    "TRAIN_M_LIV6_0129_0040"
+   ],
+   "seconds": [
+    10.69,
+    10.91
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0129",
+   "part": "train",
+   "distance": 1.609,
+   "speed": 0.101,
+   "sentences": [
+    "TRAIN_M_LIV6_0129_0004",
+    "TRAIN_M_LIV6_0129_0002"
+   ],
+   "seconds": [
+    10.66,
+    10.81
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0243",
+   "part": "train",
+   "distance": 1.844,
+   "speed": 0.114,
+   "sentences": [
+    "TRAIN_M_LIV6_0243_0328",
+    "TRAIN_M_LIV6_0243_0141",
+    "TRAIN_M_LIV6_0243_0189",
+    "TRAIN_M_LIV6_0243_0102"
+   ],
+   "seconds": [
+    6.035,
+    4.24,
+    8.18,
+    4.115
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0017",
+   "part": "val",
+   "distance": 2.612,
+   "speed": 0.141,
+   "sentences": [
+    "VAL_M_LIV6_0017_0602",
+    "VAL_M_LIV6_0017_0583",
+    "VAL_M_LIV6_0017_0325",
+    "VAL_M_LIV6_0017_0298",
+    "VAL_M_LIV6_0017_0035"
+   ],
+   "seconds": [
+    1.975,
+    9.569,
+    2.835,
+    4.94,
+    2.335
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0129",
+   "part": "train",
+   "distance": 2.18,
+   "speed": 0.081,
+   "sentences": [
+    "TRAIN_M_LIV6_0129_0128",
+    "TRAIN_M_LIV6_0129_0239",
+    "TRAIN_M_LIV6_0129_0025"
+   ],
+   "seconds": [
+    13.895,
+    4.21,
+    7.575
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "slow",
+   "speaker": "0243",
+   "part": "train",
+   "distance": 2.296,
+   "speed": 0.134,
+   "sentences": [
+    "TRAIN_M_LIV6_0243_0385",
+    "TRAIN_M_LIV6_0243_0266",
+    "TRAIN_M_LIV6_0243_0313",
+    "TRAIN_M_LIV6_0243_0036"
+   ],
+   "seconds": [
+    1.615,
+    9.051,
+    6.287,
+    4.27
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.11,
+   "speed": 0.256,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0700",
+    "TRAIN_M_LIV6_0026_0594",
+    "TRAIN_M_LIV6_0026_0313",
+    "TRAIN_M_LIV6_0026_0285",
+    "TRAIN_M_LIV6_0026_0018"
+   ],
+   "seconds": [
+    1.645,
+    3.38,
+    2.675,
+    4.911,
+    7.666
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0129",
+   "part": "train",
+   "distance": 2.53,
+   "speed": 0.263,
+   "sentences": [
+    "TRAIN_M_LIV6_0129_0307",
+    "TRAIN_M_LIV6_0129_0169",
+    "TRAIN_M_LIV6_0129_0007"
+   ],
+   "seconds": [
+    13.815,
+    4.885,
+    4.255
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.896,
+   "speed": 0.314,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0077",
+    "TRAIN_M_LIV6_0026_0353",
+    "TRAIN_M_LIV6_0026_0020"
+   ],
+   "seconds": [
+    13.361,
+    2.825,
+    6.851
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 3.042,
+   "speed": 0.311,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0410",
+    "TRAIN_M_LIV6_0026_0346",
+    "TRAIN_M_LIV6_0026_0517",
+    "TRAIN_M_LIV6_0026_0205"
+   ],
+   "seconds": [
+    3.035,
+    3.44,
+    3.67,
+    11.036
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.586,
+   "speed": 0.255,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0456",
+    "TRAIN_M_LIV6_0026_0129",
+    "TRAIN_M_LIV6_0026_0441",
+    "TRAIN_M_LIV6_0026_0174"
+   ],
+   "seconds": [
+    3.79,
+    3.81,
+    1.76,
+    10.726
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 1.907,
+   "speed": 0.274,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0243",
+    "TRAIN_M_LIV6_0026_0176",
+    "TRAIN_M_LIV6_0026_0183",
+    "TRAIN_M_LIV6_0026_0638",
+    "TRAIN_M_LIV6_0026_0692"
+   ],
+   "seconds": [
+    6.361,
+    5.471,
+    2.405,
+    1.99,
+    4.01
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.58,
+   "speed": 0.257,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0130",
+    "TRAIN_M_LIV6_0026_0215",
+    "TRAIN_M_LIV6_0026_0271",
+    "TRAIN_M_LIV6_0026_0495",
+    "TRAIN_M_LIV6_0026_0488"
+   ],
+   "seconds": [
+    7.866,
+    2.195,
+    6.641,
+    1.98,
+    2.125
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.176,
+   "speed": 0.288,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0090",
+    "TRAIN_M_LIV6_0026_0476",
+    "TRAIN_M_LIV6_0026_0403",
+    "TRAIN_M_LIV6_0026_0550",
+    "TRAIN_M_LIV6_0026_0234",
+    "TRAIN_M_LIV6_0026_0361"
+   ],
+   "seconds": [
+    3.915,
+    2.86,
+    4.58,
+    4.586,
+    2.215,
+    2.955
+   ]
+  },
+  {
+   "room": "LivingRoom6",
+   "group": "brisk",
+   "speaker": "0026",
+   "part": "train",
+   "distance": 2.294,
+   "speed": 0.276,
+   "sentences": [
+    "TRAIN_M_LIV6_0026_0798",
+    "TRAIN_M_LIV6_0026_0486",
+    "TRAIN_M_LIV6_0026_0250",
+    "TRAIN_M_LIV6_0026_0767",
+    "TRAIN_M_LIV6_0026_0581",
+    "TRAIN_M_LIV6_0026_0134"
+   ],
+   "seconds": [
+    2.775,
+    4.711,
+    2.45,
+    3.035,
+    3.505,
+    5.781
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.228,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0016",
+    "TRAIN_S_LIV7_0024_0052",
+    "TRAIN_S_LIV7_0024_0024"
+   ],
+   "seconds": [
+    7.736,
+    11.766,
+    12.176
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.597,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0303",
+    "TRAIN_S_LIV7_0024_0314",
+    "TRAIN_S_LIV7_0024_0342",
+    "TRAIN_S_LIV7_0024_0268",
+    "TRAIN_S_LIV7_0024_0012"
+   ],
+   "seconds": [
+    1.82,
+    4.48,
+    4.57,
+    8.986,
+    9.396
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 3.558,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0141_0219",
+    "TRAIN_S_LIV7_0141_0049",
+    "TRAIN_S_LIV7_0141_0128"
+   ],
+   "seconds": [
+    11.305,
+    5.64,
+    7.175
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 1.817,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0021_0365",
+    "TRAIN_S_LIV7_0021_0157"
+   ],
+   "seconds": [
+    11.591,
+    11.325
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.597,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0323",
+    "TRAIN_S_LIV7_0024_0039",
+    "TRAIN_S_LIV7_0024_0034"
+   ],
+   "seconds": [
+    7.816,
+    7.486,
+    7.471
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 3.063,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_P0004_P0004W0240",
+    "TRAIN_S_LIV7_P0004_P0004W0032",
+    "TRAIN_S_LIV7_P0004_P0004W0198",
+    "TRAIN_S_LIV7_P0004_P0004W0075",
+    "TRAIN_S_LIV7_P0004_P0004W0080",
+    "TRAIN_S_LIV7_P0004_P0004W0221"
+   ],
+   "seconds": [
+    4.075,
+    2.893,
+    3.202,
+    5.629,
+    3.749,
+    4.75
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0210",
+   "part": "train",
+   "distance": 1.945,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0210_0266",
+    "TRAIN_S_LIV7_0210_0011"
+   ],
+   "seconds": [
+    11.975,
+    10.49
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 1.881,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0280",
+    "TRAIN_S_LIV7_0024_0008",
+    "TRAIN_S_LIV7_0024_0080"
+   ],
+   "seconds": [
+    7.881,
+    6.411,
+    8.611
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.061,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0316",
+    "TRAIN_S_LIV7_0024_0236",
+    "TRAIN_S_LIV7_0024_0227"
+   ],
+   "seconds": [
+    4.685,
+    11.186,
+    10.166
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 3.577,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_P0019_P0019W0283",
+    "TRAIN_S_LIV7_P0019_P0019W0011",
+    "TRAIN_S_LIV7_P0019_P0019W0120",
+    "TRAIN_S_LIV7_P0019_P0019W0234",
+    "TRAIN_S_LIV7_P0019_P0019W0023"
+   ],
+   "seconds": [
+    4.26,
+    5.519,
+    4.514,
+    3.46,
+    5.855
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.597,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0021",
+    "TRAIN_S_LIV7_0024_0212"
+   ],
+   "seconds": [
+    14.231,
+    10.756
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "standing",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.228,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_LIV7_0024_0178",
+    "TRAIN_S_LIV7_0024_0092",
+    "TRAIN_S_LIV7_0024_0234"
+   ],
+   "seconds": [
+    1.945,
+    8.626,
+    11.896
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.26,
+   "speed": 0.111,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0003",
+    "TRAIN_M_LIV7_0021_0347",
+    "TRAIN_M_LIV7_0021_0342",
+    "TRAIN_M_LIV7_0021_0008"
+   ],
+   "seconds": [
+    5.995,
+    7.036,
+    2.9,
+    4.255
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.455,
+   "speed": 0.125,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0385",
+    "TRAIN_M_LIV7_0021_0131"
+   ],
+   "seconds": [
+    14.432,
+    7.98
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 3.555,
+   "speed": 0.113,
+   "sentences": [
+    "TRAIN_M_LIV7_0024_0037",
+    "TRAIN_M_LIV7_0024_0332"
+   ],
+   "seconds": [
+    13.861,
+    9.431
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0210",
+   "part": "train",
+   "distance": 1.819,
+   "speed": 0.145,
+   "sentences": [
+    "TRAIN_M_LIV7_0210_0092",
+    "TRAIN_M_LIV7_0210_0149"
+   ],
+   "seconds": [
+    14.91,
+    8.495
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.452,
+   "speed": 0.127,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0428",
+    "TRAIN_M_LIV7_0021_0038"
+   ],
+   "seconds": [
+    12.886,
+    7.435
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.871,
+   "speed": 0.098,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0215",
+    "TRAIN_M_LIV7_0021_0258",
+    "TRAIN_M_LIV7_0021_0288"
+   ],
+   "seconds": [
+    9.75,
+    7.2,
+    10.935
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 1.928,
+   "speed": 0.108,
+   "sentences": [
+    "TRAIN_M_LIV7_0141_0250",
+    "TRAIN_M_LIV7_0141_0117",
+    "TRAIN_M_LIV7_0141_0285"
+   ],
+   "seconds": [
+    7.555,
+    9.13,
+    11.57
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 1.955,
+   "speed": 0.132,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0304",
+    "TRAIN_M_LIV7_0021_0129"
+   ],
+   "seconds": [
+    8.64,
+    14.23
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.063,
+   "speed": 0.072,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0302",
+    "TRAIN_M_LIV7_0021_0140"
+   ],
+   "seconds": [
+    12.14,
+    10.56
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 3.5,
+   "speed": 0.141,
+   "sentences": [
+    "TRAIN_M_LIV7_P0004_P0004W0066",
+    "TRAIN_M_LIV7_P0004_P0004W0282",
+    "TRAIN_M_LIV7_P0004_P0004W0101",
+    "TRAIN_M_LIV7_P0004_P0004W0217",
+    "TRAIN_M_LIV7_P0004_P0004W0238"
+   ],
+   "seconds": [
+    4.119,
+    4.613,
+    5.012,
+    2.864,
+    4.956
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.794,
+   "speed": 0.119,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0040",
+    "TRAIN_M_LIV7_0021_0313",
+    "TRAIN_M_LIV7_0021_0352"
+   ],
+   "seconds": [
+    5.79,
+    4.53,
+    11.311
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "slow",
+   "speaker": "0210",
+   "part": "train",
+   "distance": 2.181,
+   "speed": 0.13,
+   "sentences": [
+    "TRAIN_M_LIV7_0210_0073",
+    "TRAIN_M_LIV7_0210_0174"
+   ],
+   "seconds": [
+    12.485,
+    9.185
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.226,
+   "speed": 0.256,
+   "sentences": [
+    "TRAIN_M_LIV7_0024_0007",
+    "TRAIN_M_LIV7_0024_0269"
+   ],
+   "seconds": [
+    10.711,
+    10.266
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0210",
+   "part": "train",
+   "distance": 2.553,
+   "speed": 0.251,
+   "sentences": [
+    "TRAIN_M_LIV7_0210_0167",
+    "TRAIN_M_LIV7_0210_0290",
+    "TRAIN_M_LIV7_0210_0058"
+   ],
+   "seconds": [
+    8.65,
+    10.445,
+    11.57
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 3.536,
+   "speed": 0.254,
+   "sentences": [
+    "TRAIN_M_LIV7_P0019_P0019W0075",
+    "TRAIN_M_LIV7_P0019_P0019W0188",
+    "TRAIN_M_LIV7_P0019_P0019W0257",
+    "TRAIN_M_LIV7_P0019_P0019W0267",
+    "TRAIN_M_LIV7_P0019_P0019W0217",
+    "TRAIN_M_LIV7_P0019_P0019W0134"
+   ],
+   "seconds": [
+    4.905,
+    3.335,
+    4.126,
+    3.629,
+    3.361,
+    4.575
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 1.837,
+   "speed": 0.32,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0228",
+    "TRAIN_M_LIV7_0021_0401",
+    "TRAIN_M_LIV7_0021_0072"
+   ],
+   "seconds": [
+    8.18,
+    7.031,
+    10.47
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 2.597,
+   "speed": 0.272,
+   "sentences": [
+    "TRAIN_M_LIV7_0141_0062",
+    "TRAIN_M_LIV7_0141_0280"
+   ],
+   "seconds": [
+    13.72,
+    13.255
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.932,
+   "speed": 0.263,
+   "sentences": [
+    "TRAIN_M_LIV7_0024_0221",
+    "TRAIN_M_LIV7_0024_0329"
+   ],
+   "seconds": [
+    10.016,
+    13.866
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0210",
+   "part": "train",
+   "distance": 1.921,
+   "speed": 0.268,
+   "sentences": [
+    "TRAIN_M_LIV7_0210_0325",
+    "TRAIN_M_LIV7_0210_0208"
+   ],
+   "seconds": [
+    9.56,
+    11.495
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 1.881,
+   "speed": 0.253,
+   "sentences": [
+    "TRAIN_M_LIV7_P0019_P0019W0242",
+    "TRAIN_M_LIV7_P0019_P0019W0237",
+    "TRAIN_M_LIV7_P0019_P0019W0004",
+    "TRAIN_M_LIV7_P0019_P0019W0116",
+    "TRAIN_M_LIV7_P0019_P0019W0087"
+   ],
+   "seconds": [
+    6.005,
+    4.762,
+    5.249,
+    3.423,
+    3.807
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0021",
+   "part": "train",
+   "distance": 2.068,
+   "speed": 0.258,
+   "sentences": [
+    "TRAIN_M_LIV7_0021_0297",
+    "TRAIN_M_LIV7_0021_0150",
+    "TRAIN_M_LIV7_0021_0364"
+   ],
+   "seconds": [
+    5.234,
+    10.02,
+    6.681
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0141",
+   "part": "train",
+   "distance": 3.577,
+   "speed": 0.405,
+   "sentences": [
+    "TRAIN_M_LIV7_0141_0010",
+    "TRAIN_M_LIV7_0141_0051"
+   ],
+   "seconds": [
+    8.34,
+    12.205
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0024",
+   "part": "train",
+   "distance": 2.615,
+   "speed": 0.25,
+   "sentences": [
+    "TRAIN_M_LIV7_0024_0315",
+    "TRAIN_M_LIV7_0024_0401",
+    "TRAIN_M_LIV7_0024_0285",
+    "TRAIN_M_LIV7_0024_0275"
+   ],
+   "seconds": [
+    8.186,
+    4.565,
+    1.565,
+    12.371
+   ]
+  },
+  {
+   "room": "LivingRoom7",
+   "group": "brisk",
+   "speaker": "0210",
+   "part": "train",
+   "distance": 2.285,
+   "speed": 0.28,
+   "sentences": [
+    "TRAIN_M_LIV7_0210_0157",
+    "TRAIN_M_LIV7_0210_0285",
+    "TRAIN_M_LIV7_0210_0281"
+   ],
+   "seconds": [
+    7.95,
+    8.42,
+    8.67
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0072",
+    "TEST_S_OFR2_0010_0175",
+    "TEST_S_OFR2_0010_0110"
+   ],
+   "seconds": [
+    10.265,
+    9.595,
+    11.365
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0149",
+    "TEST_S_OFR2_0010_0070"
+   ],
+   "seconds": [
+    12.44,
+    11.07
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0041",
+    "TEST_S_OFR2_0010_0125",
+    "TEST_S_OFR2_0010_0047",
+    "TEST_S_OFR2_0010_0082"
+   ],
+   "seconds": [
+    9.24,
+    1.25,
+    7.16,
+    5.335
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0141",
+    "TEST_S_OFR2_0010_0035"
+   ],
+   "seconds": [
+    14.505,
+    6.22
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0021",
+    "TEST_S_OFR2_0010_0104",
+    "TEST_S_OFR2_0010_0152"
+   ],
+   "seconds": [
+    10.51,
+    8.145,
+    13.835
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0014",
+    "TEST_S_OFR2_0010_0162"
+   ],
+   "seconds": [
+    14.551,
+    9.74
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 1.175,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0023_0271",
+    "TEST_S_OFR2_0023_0281"
+   ],
+   "seconds": [
+    10.129,
+    13.241
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0018",
+    "TEST_S_OFR2_0010_0147"
+   ],
+   "seconds": [
+    10.656,
+    10.89
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0032",
+    "TEST_S_OFR2_0010_0109",
+    "TEST_S_OFR2_0010_0108",
+    "TEST_S_OFR2_0010_0165",
+    "TEST_S_OFR2_0010_0062"
+   ],
+   "seconds": [
+    7.915,
+    2.095,
+    3.34,
+    5.075,
+    13.485
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0171",
+    "TEST_S_OFR2_0010_0065",
+    "TEST_S_OFR2_0010_0040"
+   ],
+   "seconds": [
+    2.975,
+    10.18,
+    10.61
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0066",
+    "TEST_S_OFR2_0010_0022",
+    "TEST_S_OFR2_0010_0180"
+   ],
+   "seconds": [
+    8.22,
+    11.375,
+    11.025
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.559,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR2_0010_0038",
+    "TEST_S_OFR2_0010_0138",
+    "TEST_S_OFR2_0010_0116"
+   ],
+   "seconds": [
+    6.815,
+    6.959,
+    14.19
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.602,
+   "speed": 0.134,
+   "sentences": [
+    "TEST_M_OFR2_0010_0127",
+    "TEST_M_OFR2_0010_0150"
+   ],
+   "seconds": [
+    10.84,
+    9.755
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.495,
+   "speed": 0.147,
+   "sentences": [
+    "TEST_M_OFR2_0010_0092",
+    "TEST_M_OFR2_0010_0157",
+    "TEST_M_OFR2_0010_0160"
+   ],
+   "seconds": [
+    7.705,
+    6.73,
+    10.315
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.421,
+   "speed": 0.14,
+   "sentences": [
+    "TEST_M_OFR2_0010_0106",
+    "TEST_M_OFR2_0010_0179"
+   ],
+   "seconds": [
+    11.905,
+    12.49
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 1.262,
+   "speed": 0.105,
+   "sentences": [
+    "TEST_M_OFR2_0023_0026",
+    "TEST_M_OFR2_0023_0103",
+    "TEST_M_OFR2_0023_0155",
+    "TEST_M_OFR2_0023_0055",
+    "TEST_M_OFR2_0023_0290"
+   ],
+   "seconds": [
+    3.588,
+    4.159,
+    2.014,
+    6.7,
+    7.976
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 1.26,
+   "speed": 0.13,
+   "sentences": [
+    "TEST_M_OFR2_0023_0263",
+    "TEST_M_OFR2_0023_0030",
+    "TEST_M_OFR2_0023_0065",
+    "TEST_M_OFR2_0023_0227"
+   ],
+   "seconds": [
+    3.589,
+    2.843,
+    9.058,
+    7.878
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.238,
+   "speed": 0.11,
+   "sentences": [
+    "TEST_M_OFR2_0010_0057",
+    "TEST_M_OFR2_0010_0075",
+    "TEST_M_OFR2_0010_0123"
+   ],
+   "seconds": [
+    6.846,
+    9.125,
+    13.115
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.219,
+   "speed": 0.133,
+   "sentences": [
+    "TEST_M_OFR2_0010_0183",
+    "TEST_M_OFR2_0010_0013",
+    "TEST_M_OFR2_0010_0184"
+   ],
+   "seconds": [
+    3.93,
+    5.88,
+    10.305
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 1.227,
+   "speed": 0.074,
+   "sentences": [
+    "TEST_M_OFR2_0023_0296",
+    "TEST_M_OFR2_0023_0022",
+    "TEST_M_OFR2_0023_0196",
+    "TEST_M_OFR2_0023_0025"
+   ],
+   "seconds": [
+    6.631,
+    3.668,
+    2.805,
+    9.548
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 1.224,
+   "speed": 0.132,
+   "sentences": [
+    "TEST_M_OFR2_0023_0046",
+    "TEST_M_OFR2_0023_0216",
+    "TEST_M_OFR2_0023_0088",
+    "TEST_M_OFR2_0023_0003",
+    "TEST_M_OFR2_0023_0063",
+    "TEST_M_OFR2_0023_0222"
+   ],
+   "seconds": [
+    3.083,
+    1.55,
+    3.275,
+    1.57,
+    7.611,
+    13.155
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.192,
+   "speed": 0.095,
+   "sentences": [
+    "TEST_M_OFR2_0010_0026",
+    "TEST_M_OFR2_0010_0067"
+   ],
+   "seconds": [
+    13.575,
+    9.625
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 1.113,
+   "speed": 0.137,
+   "sentences": [
+    "TEST_M_OFR2_0010_0068",
+    "TEST_M_OFR2_0010_0093",
+    "TEST_M_OFR2_0010_0096",
+    "TEST_M_OFR2_0010_0008"
+   ],
+   "seconds": [
+    11.33,
+    3.065,
+    2.18,
+    13.585
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "slow",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 0.882,
+   "speed": 0.065,
+   "sentences": [
+    "TEST_M_OFR2_0036_0290",
+    "TEST_M_OFR2_0036_0482",
+    "TEST_M_OFR2_0036_0304",
+    "TEST_M_OFR2_0036_0433"
+   ],
+   "seconds": [
+    3.845,
+    2.18,
+    3.56,
+    13.295
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.752,
+   "speed": 0.253,
+   "sentences": [
+    "TEST_M_OFR2_P0002_P0002W0279",
+    "TEST_M_OFR2_P0002_P0002W0051",
+    "TEST_M_OFR2_P0002_P0002W0301",
+    "TEST_M_OFR2_P0002_P0002W0287",
+    "TEST_M_OFR2_P0002_P0002W0017"
+   ],
+   "seconds": [
+    3.534,
+    5.988,
+    3.7,
+    3.915,
+    4.589
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0006",
+   "part": "test",
+   "distance": 1.616,
+   "speed": 0.261,
+   "sentences": [
+    "TEST_M_OFR2_P0006_P0006W0028",
+    "TEST_M_OFR2_P0006_P0006W0162",
+    "TEST_M_OFR2_P0006_P0006W0157",
+    "TEST_M_OFR2_P0006_P0006W0083",
+    "TEST_M_OFR2_P0006_P0006W0012",
+    "TEST_M_OFR2_P0006_P0006W0121"
+   ],
+   "seconds": [
+    4.709,
+    3.857,
+    3.178,
+    3.517,
+    4.705,
+    3.196
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 1.798,
+   "speed": 0.273,
+   "sentences": [
+    "TEST_M_OFR2_0036_0027",
+    "TEST_M_OFR2_0036_0431",
+    "TEST_M_OFR2_0036_0113"
+   ],
+   "seconds": [
+    2.565,
+    12.78,
+    5.04
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "0023",
+   "part": "test",
+   "distance": 1.673,
+   "speed": 0.253,
+   "sentences": [
+    "TEST_M_OFR2_0023_0123",
+    "TEST_M_OFR2_0023_0124",
+    "TEST_M_OFR2_0023_0126",
+    "TEST_M_OFR2_0023_0220",
+    "TEST_M_OFR2_0023_0051"
+   ],
+   "seconds": [
+    4.14,
+    1.805,
+    1.72,
+    10.607,
+    5.822
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.676,
+   "speed": 0.254,
+   "sentences": [
+    "TEST_M_OFR2_P0002_P0002W0256",
+    "TEST_M_OFR2_P0002_P0002W0299",
+    "TEST_M_OFR2_P0002_P0002W0189",
+    "TEST_M_OFR2_P0002_P0002W0067",
+    "TEST_M_OFR2_P0002_P0002W0230"
+   ],
+   "seconds": [
+    4.649,
+    3.708,
+    3.405,
+    4.405,
+    4.058
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0006",
+   "part": "test",
+   "distance": 1.745,
+   "speed": 0.258,
+   "sentences": [
+    "TEST_M_OFR2_P0006_P0006W0299",
+    "TEST_M_OFR2_P0006_P0006W0143",
+    "TEST_M_OFR2_P0006_P0006W0221",
+    "TEST_M_OFR2_P0006_P0006W0305",
+    "TEST_M_OFR2_P0006_P0006W0109",
+    "TEST_M_OFR2_P0006_P0006W0040"
+   ],
+   "seconds": [
+    3.296,
+    2.06,
+    4.728,
+    3.066,
+    2.869,
+    4.129
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 1.219,
+   "speed": 0.251,
+   "sentences": [
+    "TEST_M_OFR2_0036_0478",
+    "TEST_M_OFR2_0036_0426",
+    "TEST_M_OFR2_0036_0121",
+    "TEST_M_OFR2_0036_0425"
+   ],
+   "seconds": [
+    7.515,
+    6.36,
+    5.06,
+    4.01
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0002",
+   "part": "test",
+   "distance": 1.849,
+   "speed": 0.268,
+   "sentences": [
+    "TEST_M_OFR2_P0002_P0002W0223",
+    "TEST_M_OFR2_P0002_P0002W0098",
+    "TEST_M_OFR2_P0002_P0002W0163",
+    "TEST_M_OFR2_P0002_P0002W0131",
+    "TEST_M_OFR2_P0002_P0002W0266"
+   ],
+   "seconds": [
+    4.78,
+    3.466,
+    4.53,
+    2.625,
+    5.926
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0006",
+   "part": "test",
+   "distance": 1.777,
+   "speed": 0.25,
+   "sentences": [
+    "TEST_M_OFR2_P0006_P0006W0081",
+    "TEST_M_OFR2_P0006_P0006W0209",
+    "TEST_M_OFR2_P0006_P0006W0092",
+    "TEST_M_OFR2_P0006_P0006W0233",
+    "TEST_M_OFR2_P0006_P0006W0043",
+    "TEST_M_OFR2_P0006_P0006W0047",
+    "TEST_M_OFR2_P0006_P0006W0080"
+   ],
+   "seconds": [
+    3.586,
+    2.255,
+    2.516,
+    3.277,
+    1.846,
+    3.876,
+    3.177
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 1.543,
+   "speed": 0.258,
+   "sentences": [
+    "TEST_M_OFR2_0036_0201",
+    "TEST_M_OFR2_0036_0323",
+    "TEST_M_OFR2_0036_0344",
+    "TEST_M_OFR2_0036_0399"
+   ],
+   "seconds": [
+    5.16,
+    9.98,
+    4.29,
+    4.16
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "P0006",
+   "part": "test",
+   "distance": 1.664,
+   "speed": 0.281,
+   "sentences": [
+    "TEST_M_OFR2_P0006_P0006W0148",
+    "TEST_M_OFR2_P0006_P0006W0104",
+    "TEST_M_OFR2_P0006_P0006W0185",
+    "TEST_M_OFR2_P0006_P0006W0309",
+    "TEST_M_OFR2_P0006_P0006W0140",
+    "TEST_M_OFR2_P0006_P0006W0272",
+    "TEST_M_OFR2_P0006_P0006W0275"
+   ],
+   "seconds": [
+    2.833,
+    2.983,
+    2.099,
+    2.896,
+    4.383,
+    4.783,
+    3.549
+   ]
+  },
+  {
+   "room": "OfficeRoom2",
+   "group": "brisk",
+   "speaker": "0036",
+   "part": "test",
+   "distance": 1.51,
+   "speed": 0.295,
+   "sentences": [
+    "TEST_M_OFR2_0036_0048",
+    "TEST_M_OFR2_0036_0176",
+    "TEST_M_OFR2_0036_0396",
+    "TEST_M_OFR2_0036_0316",
+    "TEST_M_OFR2_0036_0541"
+   ],
+   "seconds": [
+    6.93,
+    7.585,
+    1.92,
+    2.555,
+    3.3
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.093,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0212_0386",
+    "TRAIN_S_OFR4_0212_0111",
+    "TRAIN_S_OFR4_0212_0335"
+   ],
+   "seconds": [
+    2.535,
+    10.465,
+    7.79
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.484,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0139_0395",
+    "TRAIN_S_OFR4_0139_0226",
+    "TRAIN_S_OFR4_0139_0029"
+   ],
+   "seconds": [
+    5.985,
+    10.22,
+    13.745
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.688,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0020_0096",
+    "TRAIN_S_OFR4_0020_0033",
+    "TRAIN_S_OFR4_0020_0046"
+   ],
+   "seconds": [
+    10.871,
+    6.055,
+    8.23
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.093,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0212_0333",
+    "TRAIN_S_OFR4_0212_0150",
+    "TRAIN_S_OFR4_0212_0337",
+    "TRAIN_S_OFR4_0212_0239",
+    "TRAIN_S_OFR4_0212_0025"
+   ],
+   "seconds": [
+    4.655,
+    5.44,
+    3.525,
+    3.475,
+    7.435
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.484,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0139_0287",
+    "TRAIN_S_OFR4_0139_0108"
+   ],
+   "seconds": [
+    10.275,
+    12.835
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 3.885,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_P0004_P0004W0105",
+    "TRAIN_S_OFR4_P0004_P0004W0066",
+    "TRAIN_S_OFR4_P0004_P0004W0224",
+    "TRAIN_S_OFR4_P0004_P0004W0064",
+    "TRAIN_S_OFR4_P0004_P0004W0169"
+   ],
+   "seconds": [
+    5.105,
+    4.119,
+    3.847,
+    4.304,
+    5.693
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.271,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0139_0033",
+    "TRAIN_S_OFR4_0139_0342",
+    "TRAIN_S_OFR4_0139_0389"
+   ],
+   "seconds": [
+    6.875,
+    6.355,
+    8.235
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.367,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0212_0377",
+    "TRAIN_S_OFR4_0212_0371",
+    "TRAIN_S_OFR4_0212_0193"
+   ],
+   "seconds": [
+    1.52,
+    14.265,
+    10.73
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.271,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0139_0146",
+    "TRAIN_S_OFR4_0139_0122"
+   ],
+   "seconds": [
+    13.37,
+    8.55
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.271,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0139_0209",
+    "TRAIN_S_OFR4_0139_0203",
+    "TRAIN_S_OFR4_0139_0326"
+   ],
+   "seconds": [
+    4.76,
+    9.195,
+    6.13
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.093,
+   "speed": 0.0,
+   "sentences": [
+    "TRAIN_S_OFR4_0212_0051",
+    "TRAIN_S_OFR4_0212_0203"
+   ],
+   "seconds": [
+    12.34,
+    11.325
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "standing",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.631,
+   "speed": 0.0,
+   "sentences": [
+    "TEST_S_OFR4_0010_0002",
+    "TEST_S_OFR4_0010_0031",
+    "TEST_S_OFR4_0010_0125",
+    "TEST_S_OFR4_0010_0167"
+   ],
+   "seconds": [
+    5.754,
+    11.64,
+    1.25,
+    9.715
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.067,
+   "speed": 0.094,
+   "sentences": [
+    "TRAIN_M_OFR4_0020_0165",
+    "TRAIN_M_OFR4_0020_0106"
+   ],
+   "seconds": [
+    7.385,
+    14.861
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.446,
+   "speed": 0.068,
+   "sentences": [
+    "TEST_M_OFR4_0010_0016",
+    "TEST_M_OFR4_0010_0133",
+    "TEST_M_OFR4_0010_0096",
+    "TEST_M_OFR4_0010_0002"
+   ],
+   "seconds": [
+    5.265,
+    9.25,
+    2.18,
+    5.754
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 2.74,
+   "speed": 0.053,
+   "sentences": [
+    "TEST_M_OFR4_0010_0083",
+    "TEST_M_OFR4_0010_0106",
+    "TEST_M_OFR4_0010_0163"
+   ],
+   "seconds": [
+    1.77,
+    11.905,
+    7.66
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 2.156,
+   "speed": 0.096,
+   "sentences": [
+    "TRAIN_M_OFR4_P0004_P0004W0194",
+    "TRAIN_M_OFR4_P0004_P0004W0290",
+    "TRAIN_M_OFR4_P0004_P0004W0209",
+    "TRAIN_M_OFR4_P0004_P0004W0146",
+    "TRAIN_M_OFR4_P0004_P0004W0071",
+    "TRAIN_M_OFR4_P0004_P0004W0067"
+   ],
+   "seconds": [
+    5.434,
+    3.028,
+    4.934,
+    2.658,
+    2.978,
+    5.167
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 2.48,
+   "speed": 0.09,
+   "sentences": [
+    "TRAIN_M_OFR4_P0004_P0004W0019",
+    "TRAIN_M_OFR4_P0004_P0004W0197",
+    "TRAIN_M_OFR4_P0004_P0004W0009",
+    "TRAIN_M_OFR4_P0004_P0004W0199",
+    "TRAIN_M_OFR4_P0004_P0004W0092"
+   ],
+   "seconds": [
+    5.335,
+    4.7,
+    4.017,
+    5.484,
+    4.149
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0010",
+   "part": "test",
+   "distance": 3.468,
+   "speed": 0.105,
+   "sentences": [
+    "TEST_M_OFR4_0010_0099",
+    "TEST_M_OFR4_0010_0045",
+    "TEST_M_OFR4_0010_0136"
+   ],
+   "seconds": [
+    12.71,
+    7.035,
+    11.065
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.268,
+   "speed": 0.096,
+   "sentences": [
+    "TRAIN_M_OFR4_0139_0058",
+    "TRAIN_M_OFR4_0139_0246"
+   ],
+   "seconds": [
+    9.325,
+    10.745
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 2.414,
+   "speed": 0.131,
+   "sentences": [
+    "TRAIN_M_OFR4_P0004_P0004W0187",
+    "TRAIN_M_OFR4_P0004_P0004W0114",
+    "TRAIN_M_OFR4_P0004_P0004W0251",
+    "TRAIN_M_OFR4_P0004_P0004W0259",
+    "TRAIN_M_OFR4_P0004_P0004W0065",
+    "TRAIN_M_OFR4_P0004_P0004W0025"
+   ],
+   "seconds": [
+    3.403,
+    3.777,
+    4.541,
+    2.89,
+    4.736,
+    4.247
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.266,
+   "speed": 0.096,
+   "sentences": [
+    "TRAIN_M_OFR4_0020_0164",
+    "TRAIN_M_OFR4_0020_0104",
+    "TRAIN_M_OFR4_0020_0185"
+   ],
+   "seconds": [
+    9.826,
+    2.83,
+    9.606
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.296,
+   "speed": 0.098,
+   "sentences": [
+    "TRAIN_M_OFR4_0139_0060",
+    "TRAIN_M_OFR4_0139_0019"
+   ],
+   "seconds": [
+    9.17,
+    14.375
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "0139",
+   "part": "train",
+   "distance": 2.169,
+   "speed": 0.092,
+   "sentences": [
+    "TRAIN_M_OFR4_0139_0046",
+    "TRAIN_M_OFR4_0139_0291"
+   ],
+   "seconds": [
+    13.945,
+    10.415
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "slow",
+   "speaker": "P0004",
+   "part": "train",
+   "distance": 2.572,
+   "speed": 0.087,
+   "sentences": [
+    "TRAIN_M_OFR4_P0004_P0004W0261",
+    "TRAIN_M_OFR4_P0004_P0004W0068",
+    "TRAIN_M_OFR4_P0004_P0004W0023",
+    "TRAIN_M_OFR4_P0004_P0004W0117",
+    "TRAIN_M_OFR4_P0004_P0004W0201"
+   ],
+   "seconds": [
+    3.519,
+    3.81,
+    5.779,
+    4.057,
+    2.941
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.067,
+   "speed": 0.272,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0212",
+    "TRAIN_M_OFR4_P0019_P0019W0207",
+    "TRAIN_M_OFR4_P0019_P0019W0085",
+    "TRAIN_M_OFR4_P0019_P0019W0012",
+    "TRAIN_M_OFR4_P0019_P0019W0305",
+    "TRAIN_M_OFR4_P0019_P0019W0297"
+   ],
+   "seconds": [
+    3.441,
+    3.258,
+    4.005,
+    5.425,
+    3.705,
+    2.905
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.431,
+   "speed": 0.256,
+   "sentences": [
+    "TRAIN_M_OFR4_0212_0298",
+    "TRAIN_M_OFR4_0212_0330",
+    "TRAIN_M_OFR4_0212_0185"
+   ],
+   "seconds": [
+    8.6,
+    7.0,
+    11.025
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 2.666,
+   "speed": 0.254,
+   "sentences": [
+    "TRAIN_M_OFR4_0020_0058",
+    "TRAIN_M_OFR4_0020_0155",
+    "TRAIN_M_OFR4_0020_0019",
+    "TRAIN_M_OFR4_0020_0123"
+   ],
+   "seconds": [
+    7.47,
+    3.945,
+    6.995,
+    14.226
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.147,
+   "speed": 0.256,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0112",
+    "TRAIN_M_OFR4_P0019_P0019W0236",
+    "TRAIN_M_OFR4_P0019_P0019W0139",
+    "TRAIN_M_OFR4_P0019_P0019W0023"
+   ],
+   "seconds": [
+    4.405,
+    5.144,
+    5.605,
+    5.855
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.458,
+   "speed": 0.28,
+   "sentences": [
+    "TRAIN_M_OFR4_0212_0198",
+    "TRAIN_M_OFR4_0212_0208",
+    "TRAIN_M_OFR4_0212_0450"
+   ],
+   "seconds": [
+    11.835,
+    4.165,
+    5.35
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "0020",
+   "part": "train",
+   "distance": 3.452,
+   "speed": 0.279,
+   "sentences": [
+    "TRAIN_M_OFR4_0020_0177",
+    "TRAIN_M_OFR4_0020_0170",
+    "TRAIN_M_OFR4_0020_0067",
+    "TRAIN_M_OFR4_0020_0090"
+   ],
+   "seconds": [
+    8.896,
+    4.305,
+    4.23,
+    8.681
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.271,
+   "speed": 0.276,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0107",
+    "TRAIN_M_OFR4_P0019_P0019W0135",
+    "TRAIN_M_OFR4_P0019_P0019W0234",
+    "TRAIN_M_OFR4_P0019_P0019W0154",
+    "TRAIN_M_OFR4_P0019_P0019W0280"
+   ],
+   "seconds": [
+    4.239,
+    5.235,
+    3.46,
+    3.876,
+    3.477
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "0212",
+   "part": "train",
+   "distance": 2.414,
+   "speed": 0.304,
+   "sentences": [
+    "TRAIN_M_OFR4_0212_0368",
+    "TRAIN_M_OFR4_0212_0372",
+    "TRAIN_M_OFR4_0212_0236",
+    "TRAIN_M_OFR4_0212_0266",
+    "TRAIN_M_OFR4_0212_0380"
+   ],
+   "seconds": [
+    2.55,
+    1.8,
+    6.12,
+    5.57,
+    4.205
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.275,
+   "speed": 0.252,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0229",
+    "TRAIN_M_OFR4_P0019_P0019W0017",
+    "TRAIN_M_OFR4_P0019_P0019W0049",
+    "TRAIN_M_OFR4_P0019_P0019W0089",
+    "TRAIN_M_OFR4_P0019_P0019W0248"
+   ],
+   "seconds": [
+    3.975,
+    4.973,
+    3.762,
+    3.367,
+    5.849
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.294,
+   "speed": 0.293,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0286",
+    "TRAIN_M_OFR4_P0019_P0019W0255",
+    "TRAIN_M_OFR4_P0019_P0019W0088",
+    "TRAIN_M_OFR4_P0019_P0019W0045",
+    "TRAIN_M_OFR4_P0019_P0019W0018"
+   ],
+   "seconds": [
+    4.955,
+    3.528,
+    4.254,
+    4.158,
+    5.084
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.182,
+   "speed": 0.298,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0226",
+    "TRAIN_M_OFR4_P0019_P0019W0153",
+    "TRAIN_M_OFR4_P0019_P0019W0121",
+    "TRAIN_M_OFR4_P0019_P0019W0253",
+    "TRAIN_M_OFR4_P0019_P0019W0246"
+   ],
+   "seconds": [
+    5.077,
+    4.379,
+    4.773,
+    5.472,
+    4.505
+   ]
+  },
+  {
+   "room": "OfficeRoom4",
+   "group": "brisk",
+   "speaker": "P0019",
+   "part": "train",
+   "distance": 2.578,
+   "speed": 0.264,
+   "sentences": [
+    "TRAIN_M_OFR4_P0019_P0019W0193",
+    "TRAIN_M_OFR4_P0019_P0019W0076",
+    "TRAIN_M_OFR4_P0019_P0019W0028",
+    "TRAIN_M_OFR4_P0019_P0019W0230"
+   ],
+   "seconds": [
+    5.04,
+    4.489,
+    5.234,
+    5.502
+   ]
+  }
+ ]
+}
