@@ -240,9 +240,48 @@ carries information up to 8 kHz. Two steps, in this order:
   - [x] Result (26.12.2026, `results/walking_2_11.json`), seven rooms, 140 recordings: 1. confirmed, at 1.0 m/s the network is 0.39 ± 0.34 dB ahead of online WPE and 0.61 ± 0.32 dB ahead of DNN-WPE. 2. confirmed, at 0.3 m/s 0.40 ± 0.34 and 0.40 ± 0.37 dB.
         At 0.1 m/s, only reported, the filters are ahead, within the interval (0.29 ± 0.44 and 0.19 ± 0.47 dB); in 2.10 the network was. 3. walking harms the filters: confirmed (-1.87 ± 0.39 and -1.72 ± 0.43 dB); it does not harm the network by 0.2 dB: open
         (-0.13 ± 0.07 dB, the interval ends at -0.21). Looked at afterwards: in the median second of a room only the lead over DNN-WPE at 1.0 m/s is clear (0.41 ± 0.29 dB).
-  - [ ] Open: recordings in real rooms instead of measured impulse responses.
-  - [x] Not part of this step: real recordings. The best data found for that is [RealMAN](https://huggingface.co/datasets/AISHELL/RealMAN) (CC BY 4.0): speech from a loudspeaker that a person pushes through the room. Its validation and test part has 11 rooms with
-        0.40 to 0.89 s decay time (24.5 GB, one of 32 microphones is enough) and there 375 stretches of at least 10 s without a longer gap. The speakers are slow, though (median by room 0.05 to 0.42 m/s), and the target holds only the direct sound.
+  - [x] Recordings in real rooms instead of measured impulse responses: 2.12.
+  - [x] Not part of this step: real recordings. The best data found for that is [RealMAN](https://huggingface.co/datasets/AISHELL/RealMAN) (CC BY 4.0): speech from a loudspeaker that a person pushes through the room. The speakers are slow, though, and the target holds only the
+        direct sound. *Corrected on 26.12.2026:* the number of usable stretches given here before was wrong, because the time stamps of several sessions of a speaker overlap. The right numbers are in 2.12.
+- [x] 2.12 **Does it hold in real recordings?** All steps so far convolved dry speech with impulse responses. [RealMAN](https://huggingface.co/datasets/AISHELL/RealMAN) (CC BY 4.0) has real ones: Mandarin speech from a loudspeaker that a person pushed
+      through real rooms or left standing, 32 microphones, places from a camera every 0.1 s. No training, nothing is tuned again. Fixed on 26.12.2026 from the published lists of places alone, before any audio was downloaded:
+  - [x] Data: the recordings without added noise (`ma_speech`) and the published direct sound (`dp_speech`), microphone 0, at 16 kHz. All three parts of the data set are used, since nothing is trained on them. The archives hold one file for each sentence and microphone.
+        Only the needed ones are fetched from inside the archives, about 0.7 GB. This way has not been tried with audio yet; if it fails, whole archives of the chosen rooms are needed (several GB each) and that is asked for first.
+  - [x] Recordings: 20 s from the start of a sentence. Between the sentences of a session 0.3 to 0.7 s are missing. Sentences are joined if less than 1 s is missing and the place fits, and they are joined without a gap. Filling the gaps with silence would decide the
+        comparison: both filters weigh a frame with one over its power, so silence outweighs everything else. In the trial below their gain at 0 m/s fell from 2.4 and 2.3 to 0.0 dB.
+  - [x] Groups by the mean speed over the seconds 6 to 20: *standing*, *slow* (0.05 to 0.15 m/s), *brisk* (at least 0.25 m/s; the fastest reaches 0.52 m/s). So the 1.0 m/s of 2.10 and 2.11 cannot be tested. The camera sees 6 m far; recordings that reach this limit are left
+        out, because their speed is not known.
+  - [x] Rooms: indoors, published decay time 0.38 to 0.89 s, at least 8 brisk recordings. These are 13 (Cafeteria1 and 3, Classroom1 and 2, LivingRoom1 to 7, OfficeRoom2 and 4). Up to 12 brisk recordings of each are drawn with a fixed seed, the speakers taking turns. Each gets
+        a standing partner, the one with the most similar mean distance to the microphone, and a slow one where the room has at least 8 of them (8 rooms: Classroom1, LivingRoom3 to 7, OfficeRoom2 and 4). That is 150 brisk,
+        150 standing and 93 slow recordings. The mean distances of the brisk and the standing ones differ by at most 0.12 m in each room, except in Cafeteria3 (the standing ones are 0.7 m nearer).
+  - [x] Target: as before the direct sound and the first 50 ms after it, but here it has to be estimated, since only the direct sound is published. In every STFT band a filter that changes over time (24 frames, window falling off with 0.15 s to both sides, regularisation 0.001) is
+        fitted from the direct sound to the recording; what its first 7 frames (0 to 48 ms) make of the direct sound is the target.
+  - [x] Tried beforehand on the seven rooms of 2.11, where the true target is known (21 recordings at 0, 0.1 and 0.3 m/s, first network; the settings above were chosen there). The estimate reaches 17.5 to 19.7 dB SI-SDR against the true target, 15.0 to 16.4 dB with made-up noise (rumble 10 dB
+        and pink noise 25 dB below the speech) and a direct sound whose delay, level and colour are slightly wrong. The network's lead over each filter comes out within 0.11 dB of the true one on average, in every case. Scored against the direct sound alone it would not
+        (at 0 m/s -0.3 instead of -1.2 dB against online WPE). This trial becomes `scripts/check_reference.py`.
+  - [x] A high-pass at 100 Hz (Butterworth, 4th order) on recording and direct sound, because the rooms rumble. It is the same for all methods and changes the lead by up to 0.17 dB in the trial.
+  - [x] Checked before anything is scored, and only what passes is scored: (a) in at least half of the seconds the highest peak of the generalised cross-correlation (within 20 ms) puts the direct sound within 1 ms of its place in the recording; (b) the quietest 2 % of the 50 ms frames
+        lie at least 15 dB below the mean power. In the trial (a) let all correct pairs pass and stopped 125 of 126 wrong ones. A room counts for a group if at least 6 of its recordings remain. How many fall out is reported.
+  - [x] Methods and settings: the four networks of 2.3, online WPE and DNN-WPE with the settings of 2.10 for 0 (standing), 0.1 (slow) and 0.3 m/s (brisk).
+  - [x] Decision, seconds 11 to 20, networks averaged, paired over the rooms, 95 % intervals with the t distribution, *confirmed*, *contradicted* and *open* as in 2.11 (0.2 dB). Lead = network minus filter, for online WPE and DNN-WPE each on its own; a question is
+        confirmed only if both are.
+        1. Walking shifts the balance towards the network: the lead is larger for brisk than for standing recordings (2.11: +1.7 and +1.4 dB).
+        2. The network is ahead in the brisk recordings (2.11 at 0.3 m/s: +0.4 dB for both).
+        3. The filters are ahead in the standing ones (2.11: 1.3 and 1.0 dB).
+        2.11 holds in real recordings if 1 and 2 are confirmed. Brisk against slow (8 rooms) and the slow group itself are reported with the same words but decide nothing.
+  - [x] Known weak points: it is a loudspeaker, not a person. The networks learned from English speech without noise. Noise alone moves the lead towards the network in the trial (at 0 m/s against online WPE from -1.2 to -0.7 dB), which works against question 3 and makes question 1
+        harder. The standing loudspeaker mostly faces the microphones, the moving one its way, so question 1 also contains the direction; brisk against slow does not, and the input SI-SDR of the groups is reported. With the spread of 2.11 the interval for question 2 is about
+        ±0.3 dB, so a lead of 0.4 dB may stay open. No rooms are added and no rule is changed after scoring.
+  - [ ] Not part of this step: speech recognition, other microphones, the noisy recordings, rooms with a decay time above 0.9 s, training on real recordings.
+  - [x] Found while fetching (26.12.2026): most of the recordings are compressed inside the archives, so the script unpacks them with the `tar` of Windows. All 1487 sentences are there and agree with their checksums (724 MB). The choice is the one
+        planned: 150 standing, 93 slow, 150 brisk.
+  - [x] The trial repeated with the script (`results/reference_check_2_12.json`): the same numbers as above, and with 0.5 s missing in every 4.5 s the lead at 0.1 and 0.3 m/s changes by at most 0.06 dB.
+  - [x] Check before scoring (`results/realman_checks_2_12.json`): 391 of 393 pass, 150 standing and 149 brisk in 13 rooms, 92 slow in 8 rooms. One slow recording is too noisy, one brisk one is out of place.
+  - [x] Result (27.12.2026, `results/realman_2_12.json`): all three confirmed. 1. The lead is larger by 2.13 ± 0.29 (online WPE) and 1.90 ± 0.32 dB (DNN-WPE) in the brisk recordings. 2. There the network is ahead by 1.37 ± 0.31 and 1.12 ± 0.36 dB, in each
+        of the 13 rooms. 3. In the standing ones the filters are ahead by 0.76 ± 0.46 and 0.78 ± 0.54 dB. So 2.11 holds in real recordings. Reported: the network is ahead in the slow ones too (0.92 ± 0.40, 0.82 ± 0.41 dB); brisk against slow is open
+        (+0.35 ± 0.54, +0.15 ± 0.56 dB).
+  - [x] Looked at after scoring: the brisk recordings are not noisier, farther away or more reverberant than the standing ones. The part of the direction of the loudspeaker stays unknown.
+  - [ ] Open: a walking person instead of a loudspeaker, walking pace, filters made for moving speakers.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.

@@ -9,7 +9,8 @@ cold start, is level once that filter has heard 1 s of speech, and loses from 2 
 make up for the first two seconds, but is the best method after them. Training the network on recordings of 21 s does not teach it to use
 what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again
 for two to three seconds (2.8), in six measured rooms for two (2.9). When the speaker walks, the filters lose two thirds of their gain and the network
-stays ahead (2.10, simulated). In seven measured rooms that holds from 0.3 m/s on, but the lead over online WPE is only half as large (2.11). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+stays ahead (2.10, simulated). In seven measured rooms that holds from 0.3 m/s on, but the lead over online WPE is only half as large (2.11). Real recordings of a loudspeaker that moves
+through 13 rooms confirm it, with a lead of more than 1 dB over both filters at 0.25 to 0.5 m/s (2.12). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -1022,7 +1023,7 @@ The three questions, by the rules of the plan:
 
 Limits of these numbers:
 
-- Everything here is simulated, in 2D and without furniture. Measured rooms follow in [2.11](#211-the-walking-speaker-in-measured-rooms). No recording of a walking person confirms it yet.
+- Everything here is simulated, in 2D and without furniture. Measured rooms follow in [2.11](#211-the-walking-speaker-in-measured-rooms). Real recordings of a moving loudspeaker follow in [2.12](#212-real-recordings-of-a-moving-loudspeaker), none of a walking person.
 - Above 1.1 kHz the reverberation is a model: noise from 32 directions, the same ones along the whole path. It has no early reflections that change with the position.
 - The speaker walks all the time, at constant speed on a straight line. Turning the head, stopping, steps and other noise are missing.
 - Nothing between 0 and 0.1 m/s was tested. Even a sitting person moves the head by some centimetres.
@@ -1107,9 +1108,101 @@ The three questions, by the rules of the plan:
 Limits of these numbers:
 
 - Seven rooms of one university. Rooms with more than 0.9 s of decay time are not covered.
-- The speech is convolved with measured impulse responses, not recorded. The rooms are real, the walk is not: constant speed, no turning of the head, no steps, no noise.
+- The speech is convolved with measured impulse responses, not recorded. The rooms are real, the walk is not: constant speed, no turning of the head, no steps, no noise. Recorded speech follows in [2.12](#212-real-recordings-of-a-moving-loudspeaker).
 - The measurement used a loudspeaker, which is directional, on a path around the microphone. A person walking across a room turns away from the microphone at times.
 - The responses end after 300 ms, so the late reverberation of the longer rooms is missing, for all methods.
 - The filters keep the settings that the simulation chose for each speed. Settings chosen in measured rooms could make them better.
 - The filters are those of 2.6, none is made for moving speakers. The same four test speakers as before, one microphone.
 - The database may be used for non-commercial purposes only. The repository contains scores, no audio and no impulse responses.
+
+## 2.12 Real recordings of a moving loudspeaker
+
+**Why.** Up to here dry speech was convolved with impulse responses, simulated or measured. [RealMAN](https://github.com/Audio-WestlakeU/RealMAN) (Yang et al. 2024, [paper](https://arxiv.org/abs/2406.19959), CC BY 4.0) has real recordings: Mandarin speech
+from a loudspeaker that stood in real rooms or was pushed through them, with its place every 0.1 s and the direct sound at the microphone.
+
+**Method.** Networks, filters and their settings are those of 2.10 and 2.11, nothing was trained or tuned. The rules were written into [PLAN.md](../PLAN.md) before any audio was downloaded. They entered the repository together with the results, so its history does not show
+this order.
+
+- 13 rooms with a decay time of 0.38 to 0.89 s: seven living rooms, two classrooms, two cafeterias and two offices. Microphone 0, the version without added noise, 16 kHz, high-pass at 100 Hz because the rooms rumble.
+- Recordings of 20 s in three groups: *standing*, *slow* (0.05 to 0.15 m/s on average, 8 rooms) and *brisk* (0.25 to 0.52 m/s). Up to 12 brisk ones per room were drawn, each with a standing and a slow partner at about the same distance (in Cafeteria3 the standing ones are 0.7 m nearer). The filters get the settings
+  that 2.10 chose for 0, 0.1 and 0.3 m/s. Walking pace (1 m/s) does not occur.
+- Between the sentences 0.3 to 0.7 s are missing. The sentences are joined without a gap. With silence in the gaps both filters would do nothing: they weigh every frame with one over its power, and silence then outweighs everything else.
+- The target is as before the direct sound with the first 50 ms after it, but only the direct sound is published. So the target is estimated: in every STFT band a filter that changes over time is fitted from the direct sound to the recording, and its first 48 ms make the target
+  (`src/awm/reference.py`).
+
+```bash
+python scripts/check_reference.py --grid --jobs 5 --out results/reference_check_2_12.json   # 1.4 h, needs the rooms of 2.11
+python scripts/fetch_realman.py --out data/measured --choice results/realman_choice_2_12.json   # 0.7 GB, single files from inside the archives
+python scripts/real_recordings.py --check --jobs 5 --out results/realman_checks_2_12.json
+python scripts/real_recordings.py --checks results/realman_checks_2_12.json --jobs 5 --out results/realman_2_12.json   # 2.1 h
+python scripts/real_recordings.py --look results/realman_2_12.json   # what else differs between the groups
+python scripts/real_recordings.py --replot results/walking_2_11.json results/realman_2_12.json --figure results/realman_2_12.svg
+```
+
+**Checks before the test.**
+
+- *Is the estimated target good enough?* In the seven rooms of 2.11 the true one is known (21 recordings at 0, 0.1 and 0.3 m/s, first network). The estimate reaches 17.5 to 20.5 dB SI-SDR against it, 14.8 to 16.4 dB with made-up noise. What counts is the comparison: the network's lead over each filter
+  is on average within 0.11 dB of the true one in all five cases tried. Scored against the direct sound alone it would be wrong by up to 1.1 dB.
+- *Do recording and direct sound belong together, and is the recording quiet enough?* 391 of 393 passed, one was out of place and one too noisy. All 13 rooms stay (8 in the slow group).
+
+![SI-SDR gain of the mask network, online WPE and DNN-WPE against the speed, with speech through measured impulse responses and in real recordings](../results/realman_2_12.svg)
+
+SI-SDR gain over the input in dB, seconds 11 to 20, means over rooms with 95 % intervals (t distribution):
+
+| | Standing | Slow | Brisk |
+|---|---|---|---|
+| Recordings, rooms | 150, 13 | 92, 8 | 149, 13 |
+| Input SI-SDR | +6.69 ± 1.31 | +7.08 ± 1.42 | +7.01 ± 1.03 |
+| Mask network | +1.96 ± 0.36 | +2.13 ± 0.46 | +1.92 ± 0.28 |
+| Online WPE | +2.72 ± 0.30 | +1.20 ± 0.29 | +0.55 ± 0.19 |
+| DNN-WPE | +2.74 ± 0.33 | +1.31 ± 0.33 | +0.81 ± 0.22 |
+| Network minus online WPE, paired | -0.76 ± 0.46 | +0.92 ± 0.40 | +1.37 ± 0.31 |
+| Network minus DNN-WPE, paired | -0.78 ± 0.54 | +0.82 ± 0.41 | +1.12 ± 0.36 |
+| *Measured impulse responses (2.11), 0, 0.1 and 0.3 m/s:* minus online WPE | -1.34 ± 0.69 | -0.29 ± 0.44 | +0.40 ± 0.34 |
+| minus DNN-WPE | -0.99 ± 0.72 | -0.19 ± 0.47 | +0.40 ± 0.37 |
+
+The questions, by the rules of the plan:
+
+| Question | Difference in dB | Answer |
+|---|---|---|
+| Does movement shift the balance towards the network (lead brisk minus standing)? | +2.13 ± 0.29 (online WPE), +1.90 ± 0.32 (DNN-WPE) | **confirmed** |
+| Is the network ahead in the brisk recordings? | +1.37 ± 0.31, +1.12 ± 0.36 | **confirmed** |
+| Are the filters ahead in the standing ones? | 0.76 ± 0.46, 0.78 ± 0.54 | **confirmed** |
+| *Reported only:* is the network ahead in the slow ones? | +0.92 ± 0.40, +0.82 ± 0.41 | confirmed |
+| *Reported only:* is its lead larger in the brisk than in the slow ones (8 rooms)? | +0.35 ± 0.54, +0.15 ± 0.56 | open |
+
+- **The finding of 2.10 and 2.11 holds in real recordings, and more clearly than in 2.11.** In the brisk recordings the network is ahead of both filters in each of the 13 rooms, in 93 % (online WPE) and 92 % (DNN-WPE) of the recordings. It does not rest on single seconds: in the median second the lead
+  is 1.40 ± 0.32 and 1.14 ± 0.34 dB, and no filter ever falls more than 5 dB below the input (the network does in one second of 3908).
+- **Movement costs the filters and not the network.** From standing to brisk online WPE loses 2.18 ± 0.23 dB and DNN-WPE 1.94 ± 0.25 dB, 70 to 80 % of their gain. The network changes by -0.04 ± 0.19 dB.
+- **Slow movement is enough here.** In 2.11 the filters were slightly ahead at 0.1 m/s, here the network is, in all 8 rooms. Noise can explain part of it: in the trial with made-up noise it moved the lead over online WPE at 0.1 m/s from +0.09 to +0.44 dB. Real movement is also uneven (the loudspeaker nearly
+  stands still during 13 % of the slow recordings). I did not separate these causes.
+- **Part of the larger lead is the network's.** It gains 0.6 to 0.8 dB more than in the rooms of 2.11, in all three groups. I do not know why. The filters gain as much as there or more when the loudspeaker stands (0.0 and +0.4 dB), and 0.1 to 0.4 dB less when it moves.
+- **With a standing loudspeaker the old order returns**, as in 2.5 and 2.6: the network is ahead by 1.9 dB (online WPE) and 1.1 dB (DNN-WPE) in the first two seconds, level with online WPE in the third and behind from the fourth on.
+- **The four trainings agree** (brisk: +1.25 to +1.50 dB against online WPE, +0.98 to +1.24 dB against DNN-WPE). So does a second estimate of the target with a longer window (+1.30 and +1.06 dB, the same answers).
+
+What else could explain the difference between the groups? This was looked at after scoring. Brisk minus standing, paired over the rooms: the recordings are not noisier (quietest frames -0.40 ± 1.32 dB), not farther away (+0.06 ± 0.12 m) and not more reverberant (input SI-SDR +0.32 ± 0.48 dB).
+
+| Room | Decay time | Standing: minus online WPE, DNN-WPE | Slow | Brisk |
+|---|---|---|---|---|
+| LivingRoom3 | 0.38 s | -1.90, -2.15 dB | +0.16, +0.16 dB | +0.33, +0.02 dB |
+| LivingRoom6 | 0.40 s | -0.61, -0.72 dB | +0.38, +0.25 dB | +1.66, +1.45 dB |
+| LivingRoom4 | 0.43 s | -1.61, -1.72 dB | +1.36, +1.09 dB | +0.79, +0.29 dB |
+| OfficeRoom2 | 0.49 s | -0.87, -0.98 dB | +0.76, +0.68 dB | +1.76, +1.42 dB |
+| LivingRoom5 | 0.56 s | -0.59, -0.68 dB | +0.99, +0.74 dB | +0.89, +0.52 dB |
+| LivingRoom1 | 0.60 s | -0.16, +0.09 dB | - | +1.48, +1.36 dB |
+| Classroom2 | 0.68 s | -2.15, -2.10 dB | - | +1.09, +0.76 dB |
+| LivingRoom7 | 0.68 s | -0.27, -0.50 dB | +1.07, +0.95 dB | +1.55, +1.30 dB |
+| Cafeteria1 | 0.76 s | -0.07, -0.06 dB | - | +2.01, +1.78 dB |
+| Classroom1 | 0.82 s | -0.14, +0.02 dB | +1.62, +1.69 dB | +1.40, +1.24 dB |
+| Cafeteria3 | 0.84 s | -1.38, -1.70 dB | - | +1.02, +0.85 dB |
+| LivingRoom2 | 0.84 s | +0.19, +0.58 dB | - | +2.04, +2.02 dB |
+| OfficeRoom4 | 0.89 s | -0.31, -0.23 dB | +1.06, +0.96 dB | +1.84, +1.50 dB |
+
+Limits of these numbers:
+
+- It is a loudspeaker that somebody pushes, not a person who walks and talks. It moves at 0.25 to 0.52 m/s, slower than normal walking.
+- The standing loudspeaker mostly faces the microphones, the moving one its way. So the first question also contains the direction. The input SI-SDR gives no sign of it, but that is not a proof. Brisk against slow would be free of it, and that question is open.
+- The target is estimated. The trial shows that the comparison survives this on seven other rooms, not on these.
+- Where sentences were joined, the moving loudspeaker jumps by the way of 0.3 to 0.7 s. In the trial such joins changed the lead at 0.1 and 0.3 m/s by at most 0.06 dB.
+- The network never saw Mandarin or noise in training. The recordings contain the noise of the empty room only. The parts of RealMAN with added noise were not used.
+- One microphone of 32. The filters are those of 2.6 with the settings of the simulation. Methods for moving speakers or several microphones were not tested.
