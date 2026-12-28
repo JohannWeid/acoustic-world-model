@@ -3,7 +3,8 @@ import pytest
 
 from awm.audio import band_limit, si_sdr
 from awm.crn_numpy import stft as network_stft
-from awm.dereverb import _network_estimate, dnn_wpe, late_reverb_subtraction, online_fcp, online_wpe, rls_filter, wpe
+from awm.dereverb import (VaryingForgetting, _network_estimate, dnn_wpe, late_reverb_subtraction, online_fcp, online_wpe, rls_filter,
+                          tracking_wpe, varying_filter, wpe)
 from awm.speech import ReverbSpeechDataset
 from synthetic import F_HI, FS, decaying_rir, rir_set, syllables
 
@@ -123,6 +124,115 @@ def test_rls_filter_stays_stable_when_it_forgets_fast():
         np.testing.assert_allclose(Z[t], z[:, 0], atol=1e-6)
 
 
+@pytest.mark.parametrize("follow", [0.0, 1.0])
+def test_kalman_filter_follows_the_textbook(follow):
+    # Equations 9 to 13 and 18 of arXiv 2204.02741 for one microphone, frame by frame.
+    rng = np.random.default_rng(7)
+    frames, taps, delay, drift = 70, 6, 2, 0.02
+    Y, power = complex_noise(rng, frames, 2), rng.uniform(0.5, 2.0, (frames, 2))
+    Z, G = rls_filter(Y, power, taps, delay, 1.0, 2.0, after=True, drift=drift, follow=follow)
+    for f in range(2):
+        P, g, q = np.eye(taps) / 2.0, np.zeros(taps, dtype=complex), drift
+        padded = np.concatenate([np.zeros(taps + delay), Y[:, f]])
+        for t in range(frames):
+            w = padded[t + taps : t : -1]  # Y[t - delay], ..., newest first
+            P = P + q * np.eye(taps)
+            K = P @ w / (power[t, f] + np.vdot(w, P @ w))
+            P = P - np.outer(K, w.conj()) @ P
+            step = K * np.conj(Y[t, f] - np.vdot(g, w))
+            g, q = g + step, drift + follow * np.vdot(step, step).real / taps
+            np.testing.assert_allclose(Z[t, f], Y[t, f] - np.vdot(g, w), atol=1e-9)
+        np.testing.assert_allclose(G[f], g, atol=1e-9)
+    with pytest.raises(ValueError):
+        rls_filter(Y, power, taps, delay, 0.99, 2.0, drift=drift)
+
+
+@pytest.mark.parametrize("alpha", [0.999, 0.97])
+def test_varying_forgetting_with_one_factor_is_rls(alpha):
+    # The threshold is never reached, and before and after the first 3 s the factor is the same.
+    rng = np.random.default_rng(8)
+    Y, power = complex_noise(rng, 500, 2), rng.uniform(0.5, 2.0, (500, 2))
+    forget = VaryingForgetting(steady=alpha, fast=alpha, scale=1e9, threshold=np.inf)
+    Z, _ = varying_filter(Y, power, 6, 2, 2.0, forget)
+    np.testing.assert_allclose(Z, rls_filter(Y, power, 6, 2, alpha, 2.0, after=True)[0], atol=1e-9)
+    assert forget.detected == [] and forget.alpha == alpha
+
+
+class Recorder:
+    """A forgetting factor that depends on the change of the filters in the frame before, and what it was told."""
+
+    def __init__(self):
+        self.alpha, self.changes = 0.95, []
+
+    def update(self, change):
+        self.changes.append(change)
+        self.alpha = 0.9 + 0.1 / (1 + change)
+
+
+def test_varying_filter_follows_the_textbook():
+    # Recursive least squares frame by frame, with the factor of each frame and the change of the filters that decides on the next one.
+    rng = np.random.default_rng(10)
+    frames, bins, taps, delay = 70, 10, 6, 2  # more bins than go together
+    Y, power = complex_noise(rng, frames, bins), rng.uniform(0.5, 2.0, (frames, bins))
+    forget, own = Recorder(), Recorder()
+    Z, G = varying_filter(Y, power, taps, delay, 2.0, forget)
+    P, g = np.tile(np.eye(taps, dtype=complex) / 2.0, (bins, 1, 1)), np.zeros((bins, taps), dtype=complex)
+    padded = np.vstack([np.zeros((taps + delay, bins)), Y])
+    for t in range(frames):
+        change, alpha = 0.0, own.alpha
+        for f in range(bins):
+            w = padded[t + taps : t : -1, f]
+            K = P[f] @ w / (alpha * power[t, f] + np.vdot(w, P[f] @ w))
+            P[f] = (P[f] - np.outer(K, w.conj()) @ P[f]) / alpha
+            step = K * np.conj(Y[t, f] - np.vdot(g[f], w))
+            g[f] += step
+            np.testing.assert_allclose(Z[t, f], Y[t, f] - np.vdot(g[f], w), atol=1e-9)
+            if t >= delay:
+                change += np.sqrt(power[t, f]) * np.vdot(step, step).real / np.vdot(g[f], g[f]).real
+        own.update(change)
+    np.testing.assert_allclose(G, g, atol=1e-9)
+    np.testing.assert_allclose(forget.changes, own.changes, atol=1e-9)
+
+
+def test_varying_forgetting_reacts_to_a_change():
+    forget, used = VaryingForgetting(hold=100, memory=20, smooth=0.5, scale=0.1), []
+    for change in np.r_[np.full(200, 0.01), 0.1, np.full(199, 0.01)]:
+        used.append(forget.alpha)
+        forget.update(change)
+    assert forget.detected == [200]
+    assert set(used[:100]) == set(used[201:301]) == {0.99}  # 100 frames of fast forgetting at the start and after the change
+    np.testing.assert_allclose(used[150], 2 - np.exp(0.1 * 0.01))
+    np.testing.assert_allclose(used[-1], 2 - np.exp(0.1 * 0.01))
+
+
+def test_filters_for_moving_speakers_adapt_faster_after_a_jump():
+    # Two rooms in the model of WPE: every frame is the wanted signal plus a filtered past of the recording. The filter changes after 1500 frames;
+    # earlier the measure of Xiang et al. still falls from its high start and hides the change. It takes half a second to rise above the threshold,
+    # and the old room is only forgotten after two more, so the last two seconds count.
+    rng = np.random.default_rng(9)
+    frames, bins, taps, delay = 2000, 40, 5, 2
+    power = np.exp(rng.standard_normal((frames, bins)))
+    D = complex_noise(rng, frames, bins) * np.sqrt(power / 2)
+    rooms = complex_noise(rng, 2, taps, bins)
+    rooms *= 0.8 / np.sum(np.abs(rooms), axis=1, keepdims=True)  # below 1, so nothing grows without bound
+    Y = np.zeros((frames + taps + delay, bins), dtype=complex)
+    for t in range(frames):
+        w = Y[t + taps : t : -1]
+        Y[t + taps + delay] = D[t] + np.sum(rooms[int(t >= 1500)].conj() * w, axis=0)
+    Y = Y[taps + delay :]
+    late = slice(1750, 2000)
+    left = lambda Z: 10 * np.log10(np.mean(np.abs(Z - D)[late] ** 2 / power[late]))
+    slow = left(rls_filter(Y, power, taps, delay, 0.9999, 1.0, after=True)[0])
+    assert left(rls_filter(Y, power, taps, delay, 1.0, 1.0, after=True, drift=1e-3)[0]) < slow - 3
+    forget = VaryingForgetting()
+    assert left(varying_filter(Y, power, taps, delay, 1.0, forget)[0]) < slow - 3
+    assert len(forget.detected) == 1 and 1500 <= forget.detected[0] < 1600
+
+
+def kalman_wpe(x, mask, **settings):
+    return tracking_wpe(x, mask, drift_db=-55.0, **settings)
+
+
 def causal_mask(x):
     """Stands in for the network: a mask in its layout that depends on the current frame only."""
     power = np.abs(network_stft(x)) ** 2
@@ -160,6 +270,14 @@ def test_dnn_wpe_without_a_mask_is_online_wpe(after):
     np.testing.assert_allclose(dnn_wpe(x, ones, **settings), online_wpe(x, **settings), atol=1e-12)
 
 
+def test_kalman_wpe_without_drift_is_wpe_without_forgetting():
+    x = syllables(seconds=1.5)
+    mask, own, net = causal_mask(x), {"taps": 10, "power_frames": 5, "regularisation": 100.0}, {"taps": 10, "power_frames": 3, "regularisation": 1000.0}
+    same = {"rtol": 0, "atol": 1e-6}  # digital silence between the bursts magnifies rounding
+    np.testing.assert_allclose(tracking_wpe(x, drift_db=-np.inf, **own), online_wpe(x, alpha=1.0, after=True, **own), **same)
+    np.testing.assert_allclose(tracking_wpe(x, mask, drift_db=-np.inf, **net), dnn_wpe(x, mask, alpha=1.0, after=True, **net), **same)
+
+
 def test_online_fcp_without_a_mask_does_nothing():
     # The network says there is no reverberation, so there is nothing to predict.
     x = syllables(seconds=1.5)
@@ -175,7 +293,7 @@ def test_online_fcp_needs_the_level_of_the_estimate():
     np.testing.assert_allclose(online_fcp(x, 0.6 * ones, taps=10), online_fcp(x, ones, taps=10, share=0.6), atol=1e-12)
 
 
-@pytest.mark.parametrize("method", [dnn_wpe, dnn_wpe_after, online_fcp])
+@pytest.mark.parametrize("method", [dnn_wpe, dnn_wpe_after, online_fcp, kalman_wpe, tracking_wpe])
 def test_assisted_filters_are_causal(method):
     # As for online WPE; the mask is recomputed, so a misplaced frame of the mask would show up here.
     x = syllables(seconds=2.0)
@@ -186,14 +304,14 @@ def test_assisted_filters_are_causal(method):
     assert np.abs(a[cut:] - b[cut:]).max() > 0.1
 
 
-@pytest.mark.parametrize("method", [dnn_wpe, dnn_wpe_after, online_fcp])
+@pytest.mark.parametrize("method", [dnn_wpe, dnn_wpe_after, online_fcp, kalman_wpe])
 def test_assisted_filters_do_not_depend_on_the_level(method):
     x, _ = reverberant_items(0.8, n=1)[0]
     mask = causal_mask(x)
     np.testing.assert_allclose(method(100 * x, mask, taps=10), 100 * method(x, mask, taps=10), rtol=0, atol=1e-6)
 
 
-@pytest.mark.parametrize("method", [dnn_wpe, online_fcp])
+@pytest.mark.parametrize("method", [dnn_wpe, online_fcp, kalman_wpe, tracking_wpe])
 def test_assisted_filters_reduce_reverberation_with_an_ideal_mask(method):
     gains = [si_sdr(method(x, ideal_mask(x, y)), y) - si_sdr(x, y) for x, y in reverberant_items(0.8)]
     assert np.mean(gains) > 0.5

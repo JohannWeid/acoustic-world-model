@@ -157,7 +157,7 @@ def _score(i):
         out.append(["input", k, 0, [None if np.isnan(v) else round(float(v), 4) for v in base]])
         for name, method, speed, settings in jobs:
             if speed == k:
-                for m, mask in enumerate([None] if method == WPE else masks):
+                for m, mask in enumerate([None] if method in tc.BLIND else masks):
                     out.append([name, k, m, gain(tc.FILTERS[method](x, mask, **settings))])
     return out
 

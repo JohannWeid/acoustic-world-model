@@ -36,17 +36,22 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from awm.audio import si_sdr_windows  # noqa: E402
 from awm.crn_numpy import apply_mask  # noqa: E402
-from awm.dereverb import dnn_wpe, online_fcp, online_wpe  # noqa: E402
+from awm.dereverb import dnn_wpe, online_fcp, online_wpe, tracking_wpe  # noqa: E402
 from awm.hybrid import hybrid_rirs  # noqa: E402
 from awm.measured import load_measured  # noqa: E402
 from awm.process import no_power_throttling  # noqa: E402
 from awm.speech import ReverbSpeechDataset, list_librispeech, load_rirs, split_by_speaker  # noqa: E402
 
 NETWORK, WPE, DNN_WPE, FCP, ORACLE = "mask network", "online WPE", "DNN-WPE", "online FCP", "oracle"
-FILTERS = {WPE: lambda x, mask, **s: online_wpe(x, **s), DNN_WPE: dnn_wpe, FCP: online_fcp}
+TRACKING_WPE, TRACKING_DNN_WPE = "tracking WPE", "tracking DNN-WPE"  # step 2.14
+FILTERS = {WPE: lambda x, mask, **s: online_wpe(x, **s), DNN_WPE: dnn_wpe, FCP: online_fcp,
+           TRACKING_WPE: lambda x, mask, **s: tracking_wpe(x, **s), TRACKING_DNN_WPE: tracking_wpe}
+BLIND = (WPE, TRACKING_WPE)  # filters that do not use the network
 SETTINGS = {  # chosen on the validation rooms, scripts/tune_assisted_filter.py
     WPE: {"taps": 40, "power_frames": 5, "regularisation": 100.0},
     DNN_WPE: {"taps": 40, "power_frames": 3, "regularisation": 1000.0, "floor": 0.01},
+    TRACKING_WPE: {"power_frames": 5, "regularisation": 100.0},  # those of the filters with constant forgetting
+    TRACKING_DNN_WPE: {"power_frames": 3, "regularisation": 1000.0, "floor": 0.01},
     FCP: {"taps": 40, "delay": 6, "power_frames": 8, "regularisation": 3.0, "share": 0.3},
 }
 MARGIN = 0.2  # dB, what a lead has to reach in the rules of PLAN.md
