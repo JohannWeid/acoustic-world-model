@@ -87,10 +87,50 @@ def test_rls_filter_with_an_estimate_is_forward_convolutive_prediction():
     np.testing.assert_allclose(Z[-1], [Y[-1, f] - np.vdot(before[f], D[-1 - delay :: -1, f][:taps]) for f in range(bins)])
 
 
+@pytest.mark.parametrize("alpha", [0.9999, 0.95])
+@pytest.mark.parametrize("with_estimate", [False, True])
+def test_rls_filter_puts_out_the_frame_after_the_update(alpha, with_estimate):
+    # With `after`, frame t is the input minus the prediction of the filter fitted to all frames up to t itself. The frames here lie
+    # at the start, inside and at the edges of the blocks that `rls_filter` updates at once.
+    rng = np.random.default_rng(4)
+    frames, bins, taps, delay, regularisation = 60, 3, 8, 2, 2.0
+    Y, power = complex_noise(rng, frames, bins), rng.uniform(0.5, 2.0, (frames, bins))
+    D = complex_noise(rng, frames, bins) if with_estimate else None
+    source = D if with_estimate else Y
+    before, last = rls_filter(Y, power, taps, delay, alpha, regularisation, estimate=D)
+    Z, G = rls_filter(Y, power, taps, delay, alpha, regularisation, estimate=D, after=True)
+    np.testing.assert_array_equal(G, last)  # the filter is the same, only the output differs
+    for t in (0, 5, 15, 16, 17, 31, 40, 59):
+        _, g = rls_filter(Y[: t + 1], power[: t + 1], taps, delay, alpha, regularisation, estimate=None if D is None else D[: t + 1])
+        w = np.vstack([np.zeros((taps + delay, bins)), source[: t + 1]])[::-1][delay : delay + taps]
+        np.testing.assert_allclose(Z[t], [Y[t, f] - np.vdot(g[f], w[:, f]) for f in range(bins)], atol=1e-10)
+    assert np.abs(Z[delay + 1 :] - before[delay + 1 :]).max() > 0.1
+
+
+def test_rls_filter_stays_stable_when_it_forgets_fast():
+    # A memory of 20 frames for 20 taps, over 1500 frames. A version that let the two halves of P drift apart blew up after 500.
+    from nara_wpe.wpe import online_wpe_step
+
+    rng = np.random.default_rng(5)
+    frames, taps, delay, alpha = 1500, 20, 6, 0.95
+    Y, power = complex_noise(rng, frames, 1), rng.uniform(0.5, 2.0, (frames, 1))
+    Z, _ = rls_filter(Y, power, taps, delay, alpha, regularisation=1.0)
+    padded = np.vstack([np.zeros((taps + delay - 1, 1)), Y])[:, :, None]
+    P, g = np.eye(taps, dtype=complex)[None], np.zeros((1, taps, 1), dtype=complex)
+    for t in range(frames):
+        z, P, g = online_wpe_step(padded[t : t + taps + delay], power[t], P, g, alpha, taps, delay - 1)
+        P = 0.5 * (P + P.conj().transpose(0, 2, 1))  # the library drifts too
+        np.testing.assert_allclose(Z[t], z[:, 0], atol=1e-6)
+
+
 def causal_mask(x):
     """Stands in for the network: a mask in its layout that depends on the current frame only."""
     power = np.abs(network_stft(x)) ** 2
     return power / (power + 1.0)
+
+
+def dnn_wpe_after(x, mask, **settings):
+    return dnn_wpe(x, mask, after=True, **settings)
 
 
 def ideal_mask(x, y):
@@ -112,10 +152,11 @@ def test_mask_and_filter_frames_line_up(position):
     assert list(kept) == [np.argmax(np.sum(np.abs(Y) ** 2, axis=1))]
 
 
-def test_dnn_wpe_without_a_mask_is_online_wpe():
+@pytest.mark.parametrize("after", [False, True])
+def test_dnn_wpe_without_a_mask_is_online_wpe(after):
     x = syllables(seconds=1.5)
     ones = np.ones((257, 1 + len(x) // 128))
-    settings = {"taps": 10, "power_frames": 3, "regularisation": 100.0}
+    settings = {"taps": 10, "power_frames": 3, "regularisation": 100.0, "after": after}
     np.testing.assert_allclose(dnn_wpe(x, ones, **settings), online_wpe(x, **settings), atol=1e-12)
 
 
@@ -134,7 +175,7 @@ def test_online_fcp_needs_the_level_of_the_estimate():
     np.testing.assert_allclose(online_fcp(x, 0.6 * ones, taps=10), online_fcp(x, ones, taps=10, share=0.6), atol=1e-12)
 
 
-@pytest.mark.parametrize("method", [dnn_wpe, online_fcp])
+@pytest.mark.parametrize("method", [dnn_wpe, dnn_wpe_after, online_fcp])
 def test_assisted_filters_are_causal(method):
     # As for online WPE; the mask is recomputed, so a misplaced frame of the mask would show up here.
     x = syllables(seconds=2.0)
@@ -145,7 +186,7 @@ def test_assisted_filters_are_causal(method):
     assert np.abs(a[cut:] - b[cut:]).max() > 0.1
 
 
-@pytest.mark.parametrize("method", [dnn_wpe, online_fcp])
+@pytest.mark.parametrize("method", [dnn_wpe, dnn_wpe_after, online_fcp])
 def test_assisted_filters_do_not_depend_on_the_level(method):
     x, _ = reverberant_items(0.8, n=1)[0]
     mask = causal_mask(x)
@@ -158,21 +199,23 @@ def test_assisted_filters_reduce_reverberation_with_an_ideal_mask(method):
     assert np.mean(gains) > 0.5
 
 
-def test_online_wpe_is_causal():
+@pytest.mark.parametrize("after", [False, True])
+def test_online_wpe_is_causal(after):
     # Changing the input from sample `cut` on may only change the output within one STFT window before it.
     x = syllables(seconds=2.0)
     cut, changed = 16000, x.copy()
     changed[cut:] = syllables(seconds=2.0, seed=9)[cut:]
-    a, b = online_wpe(x, taps=10), online_wpe(changed, taps=10)
+    a, b = online_wpe(x, taps=10, after=after), online_wpe(changed, taps=10, after=after)
     np.testing.assert_allclose(a[: cut - 512], b[: cut - 512], atol=1e-9)
     assert np.abs(a[cut:] - b[cut:]).max() > 0.1
 
 
 def test_online_wpe_does_not_depend_on_the_level():
-    x = syllables(seconds=2.0)
-    np.testing.assert_allclose(online_wpe(100 * x, taps=10), 100 * online_wpe(x, taps=10), rtol=0, atol=1e-6)
+    x = syllables(seconds=2.0)  # between its bursts there is digital silence, which magnifies the rounding to 1e-8 of the peak
+    np.testing.assert_allclose(online_wpe(100 * x, taps=10), 100 * online_wpe(x, taps=10), rtol=0, atol=1e-5)
 
 
-def test_online_wpe_reduces_reverberation():
-    gains = [si_sdr(online_wpe(x), y) - si_sdr(x, y) for x, y in reverberant_items(0.8)]
+@pytest.mark.parametrize("after", [False, True])
+def test_online_wpe_reduces_reverberation(after):
+    gains = [si_sdr(online_wpe(x, after=after), y) - si_sdr(x, y) for x, y in reverberant_items(0.8)]
     assert np.mean(gains) > 0.2

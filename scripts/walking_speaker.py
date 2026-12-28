@@ -4,6 +4,7 @@
     python scripts/walking_speaker.py --settings results/walking_2_10_settings.json --split val --n-items 40 --jobs 5 --out results/walking_2_10_val.json
     python scripts/walking_speaker.py --settings results/walking_2_10_settings.json --seed 3 --n-rooms 400 --jobs 5 --out results/walking_2_10_test.json
     python scripts/walking_speaker.py --settings results/walking_2_10_settings.json --measured data/measured/tau.npz --seed 4 --jobs 5 --out results/walking_2_11.json
+    python scripts/walking_speaker.py --tune --after 1 --add-to results/walking_2_10_settings.json --split val --jobs 5 --out results/walking_2_13_settings.json   # step 2.13, then as above
     python scripts/walking_speaker.py --summarise results/walking_2_10_test.json   # tables and decision again, from the stored scores
     python scripts/walking_speaker.py --replot results/walking_2_10_test.json --figure results/walking_2_10.svg
     python scripts/walking_speaker.py --replot results/walking_2_10_test.json results/walking_2_11.json --figure results/walking_2_11.svg
@@ -201,7 +202,8 @@ def score_all(args, jobs):
 def tune(args):
     """Every setting at every speed with the first network; the best mean over the seconds 11 to 20 wins. --add-to keeps the scores of an
     earlier, smaller grid."""
-    options = [(method, {**tc.SETTINGS[method], "taps": taps, "alpha": alpha}) for method in (WPE, DNN_WPE) for taps in args.taps for alpha in args.forgetting]
+    options = [(method, {**tc.SETTINGS[method], "taps": taps, "alpha": alpha, **({"after": True} if after else {})})
+               for method in (WPE, DNN_WPE) for taps in args.taps for alpha in args.forgetting for after in args.after]
     before = json.loads(args.add_to.read_text(encoding="utf-8")) if args.add_to else {"scores": []}
     known = {json.dumps([r["method"], r["speed"], r["settings"]], sort_keys=True) for r in before["scores"]}
     jobs = [(json.dumps(s), method, k, s) for method, s in options for k, v in enumerate(SPEEDS)
@@ -216,7 +218,8 @@ def tune(args):
         for v in SPEEDS:
             mine = sorted((r for r in rows if r["method"] == method and r["speed"] == v), key=lambda r: -r["late"][0])
             chosen[method].append(mine[0]["settings"])
-            print(f"{method} at {v} m/s, seconds 11 to 20: " + "; ".join("{} taps {}: {:+.2f}".format(r["settings"]["taps"], r["settings"]["alpha"], r["late"][0]) for r in mine))
+            print(f"{method} at {v} m/s, seconds 11 to 20: " + "; ".join("{} taps {}{}: {:+.2f}".format(
+                r["settings"]["taps"], r["settings"]["alpha"], " after" if r["settings"].get("after") else "", r["late"][0]) for r in mine))
     network = [late(gains[NETWORK, k, 0]) for k in range(len(SPEEDS))]
     print("network 1 at the same speeds: " + " ".join("{:+.2f} +- {:.2f}".format(*v) for v in network))
     return {"args": tc.to_json(args), "speeds": SPEEDS, "chosen": chosen, "network": network, "scores": rows}
@@ -390,6 +393,7 @@ def main():
     ap.add_argument("--tune", action="store_true", help="choose the settings of the filters, validation rooms and first network only")
     ap.add_argument("--forgetting", type=float, nargs="+", default=list(FORGETTING))
     ap.add_argument("--taps", type=int, nargs="+", default=list(TAPS))
+    ap.add_argument("--after", type=int, nargs="+", choices=[0, 1], default=[0], help="--tune: output of the filters before (0) or after (1) their update")
     ap.add_argument("--add-to", type=Path, default=None, help="--tune: result of a smaller grid that goes on being used")
     ap.add_argument("--settings", type=Path, default=None, help="result of --tune")
     ap.add_argument("--out", type=Path, default=None)

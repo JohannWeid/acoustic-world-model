@@ -7,6 +7,7 @@
     python scripts/position_change.py --settings ... --after-switch restarted --rooms data/rirs_move.npz --seed 2 --out results/position_change_2_8_test.json
     python scripts/position_change.py --settings ... --after-switch restarted --measured data/measured/air.npz --n-items 100 --out results/position_change_2_8_air.json
     python scripts/position_change.py --settings ... --after-switch restarted --measured data/measured/ace.npz --n-items 150 --out results/position_change_2_9_ace.json
+    python scripts/position_change.py --tune --after 0 1 --dnn-taps 40 20 --rooms ... --out results/position_change_2_13_settings.json   # step 2.13, then as above
     python scripts/position_change.py --pool results/position_change_2_8_air.json results/position_change_2_9_ace.json --out results/position_change_2_9_pooled.json
     python scripts/position_change.py --summarise results/position_change_2_8_test.json   # tables and decision again, from the stored scores
     python scripts/position_change.py --replot results/position_change_2_8_test.json results/position_change_2_8_air.json --figure results/position_change_2_8.svg
@@ -291,14 +292,19 @@ def plot(results, path):
 
 
 def tune(args):
-    """The settings with the best mean gain over the 20 s of the moved recordings."""
+    """The settings with the best mean gain over the 20 s of the moved recordings. --add-to keeps the scores of an earlier, smaller grid."""
     grid = lambda **v: [dict(zip(v, c)) for c in itertools.product(*v.values())]
-    settings = {WPE: grid(taps=[20, 40], alpha=ALPHAS, power_frames=[5], regularisation=[30.0, 100.0]),
-                DNN_WPE: grid(taps=[40], alpha=ALPHAS, power_frames=[3], regularisation=[100.0, 1000.0], floor=[0.01])}
+    after = [bool(v) for v in args.after]
+    settings = {WPE: grid(taps=[20, 40], alpha=args.forgetting, power_frames=[5], regularisation=[30.0, 100.0], after=after),
+                DNN_WPE: grid(taps=args.dnn_taps, alpha=args.forgetting, power_frames=[3], regularisation=[100.0, 1000.0], floor=[0.01], after=after)}
+    earlier = json.loads(args.add_to.read_text(encoding="utf-8"))["scores"] if args.add_to else {}
+    for method in settings:
+        settings[method] = [s for s in settings[method] if s not in [r["settings"] for r in earlier.get(method, [])]]
     gains, rooms = score_all(args, [(json.dumps(s), method, MOVED, s) for method, options in settings.items() for s in options])
     out = {"args": tc.to_json(args), "chosen": {}, "scores": {}}
     for method, options in settings.items():
-        rows = sorted(({"settings": s, **tc.curve(gains[json.dumps(s), MOVED, 0], rooms)} for s in options), key=lambda r: -r["all"][0])
+        rows = earlier.get(method, []) + [{"settings": s, **tc.curve(gains[json.dumps(s), MOVED, 0], rooms)} for s in options]
+        rows.sort(key=lambda r: -r["all"][0])
         out["chosen"][method], out["scores"][method] = rows[0]["settings"], rows
         print(method + ": mean over 20 s; seconds 1, 2, 10; seconds 1, 2, 10 after the change")
         for r in rows:
@@ -311,6 +317,10 @@ def main():
     ap = tc.arguments(__doc__, n_items=300, split="test")
     ap.add_argument("--rooms", type=Path, default=None, help="simulated rooms with known positions; --rirs only gives the output level")
     ap.add_argument("--tune", action="store_true", help="choose the settings of the filters, validation rooms and first network only")
+    ap.add_argument("--after", type=int, nargs="+", choices=[0, 1], default=[0], help="--tune: output of the filters before (0) or after (1) their update")
+    ap.add_argument("--dnn-taps", type=int, nargs="+", default=[40], help="--tune")
+    ap.add_argument("--forgetting", type=float, nargs="+", default=ALPHAS, help="--tune")
+    ap.add_argument("--add-to", type=Path, default=None, help="--tune: result of a smaller grid that goes on being used")
     ap.add_argument("--settings", type=Path, default=None, help="result of --tune")
     ap.add_argument("--after-switch", choices=["kept", "restarted"], default=None, help="DNN-WPE after the network, from the validation rooms")
     ap.add_argument("--summarise", type=Path, default=None, help="summarise the stored scores of a finished result file again")

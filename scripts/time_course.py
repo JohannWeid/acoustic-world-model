@@ -4,12 +4,14 @@
     python scripts/time_course.py --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt --out results/time_course_2_6_test.json
     python scripts/time_course.py --measured data/measured/mit.npz --out results/time_course_2_6_mit.json
     python scripts/time_course.py --new-rooms data/rirs_new.npz --seed 1 --without-fcp --n-items 600 --switch 2 --out results/time_course_2_7_handover.json
+    python scripts/time_course.py --settings results/time_course_2_13_settings.json --new-rooms data/rirs_new.npz --seed 1 --without-fcp --n-items 600 --switch 2 --out results/time_course_2_13_new.json
     python scripts/time_course.py --replot results/time_course_2_6_test.json results/time_course_2_6_mit.json --figure results/time_course_2_6.svg
 
 Each item is --seconds of running speech of one speaker in one room, and every method starts from nothing at its
 beginning. Scored is the SI-SDR gain over the input in windows of 1 s; pauses are left out (`audio.si_sdr_windows`).
 Methods, all causal with a latency of one STFT window (32 ms): the mask network, online WPE, DNN-WPE and online FCP
-(`awm.dereverb`), with the settings chosen on the validation rooms (scripts/tune_assisted_filter.py). Two ways to combine
+(`awm.dereverb`), with the settings chosen on the validation rooms (scripts/tune_assisted_filter.py): those of step 2.6, or with
+--settings those of step 2.13, where the two WPE filters put out each frame after its update. Two ways to combine
 the outputs of network and online WPE are computed from the scores: "oracle" takes the better one in every window, which no real
 system can know, "switch at T s" takes the network before T and the filter from then on.
 
@@ -47,6 +49,7 @@ SETTINGS = {  # chosen on the validation rooms, scripts/tune_assisted_filter.py
     DNN_WPE: {"taps": 40, "power_frames": 3, "regularisation": 1000.0, "floor": 0.01},
     FCP: {"taps": 40, "delay": 6, "power_frames": 8, "regularisation": 3.0, "share": 0.3},
 }
+MARGIN = 0.2  # dB, what a lead has to reach in the rules of PLAN.md
 _state = None
 
 
@@ -151,6 +154,15 @@ def curve(gain, rooms, student=False):
     return {"mean": m.tolist(), "half": h.tolist(), "all": [float(total[0]), float(total_h[0])]}
 
 
+def leads(gain, rooms):
+    """The question of step 2.13: is the network ahead of both filters in the first second, and in the second one?"""
+    few = len(np.unique(rooms)) < 20  # then 1.96 standard errors are too narrow
+    out = {name: {second: [float(v[0]) for v in interval(by_room(gain[NETWORK] - gain[name], rooms)[:, [k]], few)]
+                  for k, second in enumerate(("first second", "second second"))} for name in (WPE, DNN_WPE)}
+    ahead = {second: all(d[second][0] >= MARGIN and d[second][0] - d[second][1] > 0 for d in out.values()) for second in out[WPE]}
+    return {"network minus": out, "network ahead": ahead}
+
+
 def switched(network, wpe, t):
     return np.where(np.arange(network.shape[1]) < t, network, wpe)
 
@@ -180,6 +192,8 @@ def summarise(gains, rooms, n_models, switch=None):
         "minus_better_of_two": {name: curve(mean[name] - better, rooms) for name in (DNN_WPE, FCP) if name in mean},
         "oracle_minus_switch": curve(mean[ORACLE] - mean[f"switch at {t} s"], rooms),
         "helped_switch_minus_switch": curve(mean[f"switch to {DNN_WPE} at {t} s"] - mean[f"switch at {t} s"], rooms),
+        "start": leads(mean, rooms),
+        "network_minus": {name: curve(mean[NETWORK] - mean[name], rooms) for name in (WPE, DNN_WPE)},
         "scored_windows": float(np.mean(~np.isnan(mean[WPE]))),
     }
 
@@ -189,12 +203,14 @@ def print_summary(s):
     print("|---" * (s["windows"] + 2) + "|")
     rows = [(name, c) for name, c in s["gain"].items()]
     rows += [(f"{name} minus the better of network and online WPE", c) for name, c in s["minus_better_of_two"].items()]
+    rows += [(f"network minus {name}", c) for name, c in s["network_minus"].items()]
     rows.append(("oracle minus switch", s["oracle_minus_switch"]))
     rows.append((f"switch to {DNN_WPE} minus switch to {WPE}", s["helped_switch_minus_switch"]))
     for name, c in rows:
         cells = [f"{m:+.2f} +- {h:.2f}" for m, h in zip(c["mean"], c["half"])] + ["{:+.2f} +- {:.2f}".format(*c["all"])]
         print(f"| {name} | " + " | ".join(cells) + " |")
-    print(f"windows scored: {100 * s['scored_windows']:.1f} %")
+    print(f"windows scored: {100 * s['scored_windows']:.1f} %; best switching time on these data: {int(np.argmax(s['switch_scores']))} s; used: {s['switch']} s")
+    print("network ahead of both filters: " + ", ".join(f"{second} {'yes' if yes else 'no'}" for second, yes in s["start"]["network ahead"].items()))
 
 
 def plot(results, path):
@@ -265,6 +281,7 @@ def main():
     ap = arguments(__doc__, n_items=300, split="test")
     ap.add_argument("--switch", type=int, default=None, help="switching time in s, from the validation rooms")
     ap.add_argument("--without-fcp", action="store_true", help=f"leave out {FCP}, half of the filter runs")
+    ap.add_argument("--settings", type=Path, default=None, help="result of tune_assisted_filter.py instead of the settings of step 2.6")
     ap.add_argument("--figure", type=Path, default=None)
     ap.add_argument("--replot", type=Path, nargs="+", default=None, help="only draw a figure, one panel per result file")
     args = ap.parse_args()
@@ -275,14 +292,17 @@ def main():
     if args.new_rooms and args.seed == 0:
         ap.error("--new-rooms needs its own --seed")
 
-    gains, rooms = score_all(args, [(m, "", s) for m, s in SETTINGS.items() if not (args.without_fcp and m == FCP)])
+    settings = {**SETTINGS, **(json.loads(args.settings.read_text())["chosen"] if args.settings else {})}
+    if args.without_fcp:
+        del settings[FCP]
+    gains, rooms = score_all(args, [(m, "", s) for m, s in settings.items()])
     summary = summarise(gains, rooms, len(args.model), args.switch)
     print_summary(summary)
     if args.out:
         rows = [{"method": k[0], "model": k[2], "gain": [[None if np.isnan(v) else round(float(v), 4) for v in r] for r in g]}
                 for k, g in gains.items()]
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps({"args": to_json(args), "settings": SETTINGS, "summary": summary,
+        args.out.write_text(json.dumps({"args": to_json(args), "settings": settings, "summary": summary,
                                         "rooms": rooms.tolist(), "items": rows}, indent=1))
         print(f"wrote {args.out}")
     if args.figure:

@@ -10,7 +10,10 @@
   It models the late part as an exponentially decaying copy of the past power spectrum and needs
   the RT60. Here it gets the true RT60 of the simulated room (an oracle), which flatters it.
 
-Both should remove only what comes later than the `early_ms` kept in the target (`audio.early_target`).
+With `after=True` online WPE and DNN-WPE put out each frame with the filter that this frame has already updated, which is as
+causal and has the same latency (step 2.13). Up to step 2.12 they used the filter from the frames before.
+
+All of them should remove only what comes later than the `early_ms` kept in the target (`audio.early_target`).
 For WPE that is the `delay` in frames: with 128-sample hops at 16 kHz, delay 6 = 48 ms. The library's
 default of 3 frames (24 ms) also removes reflections the target keeps, which costs about 1.3 dB SI-SDR
 on the validation rooms (docs/2-dereverberation.md).
@@ -18,8 +21,9 @@ on the validation rooms (docs/2-dereverberation.md).
 from __future__ import annotations
 
 import numpy as np
-from scipy.linalg.blas import zhemv, zher
 from scipy.signal import istft, stft
+
+BLOCK, BINS = 16, 8  # `rls_filter`: frames updated at once, and bins that go together so that their matrices stay in the cache of every process
 
 
 def _fit_length(y: np.ndarray, n: int) -> np.ndarray:
@@ -53,7 +57,7 @@ def wpe(
 
 def rls_filter(
     Y: np.ndarray, power: np.ndarray, taps: int, delay: int, alpha: float, regularisation: float,
-    estimate: np.ndarray | None = None,
+    estimate: np.ndarray | None = None, after: bool = False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Recursive least squares behind `online_wpe`, one channel. Y and power: (frames, bins).
 
@@ -62,32 +66,65 @@ def rls_filter(
     with w[t] = (Y[t - delay], ..., Y[t - delay - taps + 1]). Returns the prediction errors
     Y[t] - g[t-1]^H w[t], each with the filter from the frames before t, and the last filter (bins, taps).
 
+    With `after` the outputs are Y[t] - g[t]^H w[t] instead: a frame first updates the filter and is then dereverberated by it.
+    No later frame is needed for that.
+
     With `estimate`, a guess D of the wanted signal (frames, bins), this becomes forward convolutive prediction:
     w[t] holds past frames of D instead of Y, and g is fitted to Y - D, the reverberation according to that guess.
     The output is still Y[t] - g[t-1]^H w[t].
 
-    Same recursion as `nara_wpe.wpe.online_wpe_step`, which starts one frame further back for the same
-    `delay`. The inverse covariance is kept without its factor alpha^-(t+1), so forgetting costs nothing."""
-    frames, bins = Y.shape
-    source = Y if estimate is None else estimate
-    newest_first = np.vstack([np.zeros((taps + delay - 1, bins)), source])[::-1]
-    forget = alpha ** np.arange(1.0, frames + 1)
-    Z, G = np.empty_like(Y), np.zeros((bins, taps), dtype=complex)
-    for f in range(bins):
-        y, g = np.ascontiguousarray(newest_first[:, f]), G[f]
-        weight = (forget * np.maximum(power[:, f], 1e-20)).tolist()
-        P = np.asfortranarray(np.eye(taps, dtype=complex) / regularisation)  # zhemv and zher use the upper half
-        for t in range(frames):
-            now = frames - 1 - t
-            w = y[now + delay : now + delay + taps]
-            z = Y[t, f] - np.vdot(g, w)
-            Pw = zhemv(1.0, P, w)
-            denominator = weight[t] + np.vdot(w, Pw).real
-            P = zher(-1.0 / denominator, Pw, a=P, overwrite_a=1)
-            error = z if estimate is None else z - estimate[t, f]
-            g += Pw * (error.conjugate() / denominator)
-            Z[t, f] = z
-    return Z, G
+    Same recursion as `nara_wpe.wpe.online_wpe_step`, which starts one frame further back for the same `delay`. The inverse
+    covariance is kept without its factor alpha^-(t+1), so forgetting costs nothing. `BLOCK` frames are updated at once, for
+    speed only: the Cholesky factor of the covariance of their errors gives the errors, gains and outputs that the updates
+    frame by frame would give (tests/test_dereverb.py), and so no output depends on a later frame of its block."""
+    source, wanted = (Y, Y) if estimate is None else (estimate, Y - estimate)
+    weight = alpha ** np.arange(1.0, len(Y) + 1)[:, None] * np.maximum(power, 1e-20)
+    Z, G = np.empty(Y.shape, dtype=complex), np.empty((Y.shape[1], taps), dtype=complex)
+    for b in range(0, Y.shape[1], BINS):
+        s = slice(b, b + BINS)
+        Z[:, s], G[s] = _recursion(source[:, s], wanted[:, s], weight[:, s], taps, delay, regularisation, after)
+    return Z if estimate is None else Z + estimate, G
+
+
+def _recursion(source, wanted, weight, taps, delay, regularisation, after):
+    """Errors of the prediction of `wanted` from the past of `source`, (frames, bins), and the last filters (bins, taps)."""
+    frames, bins = source.shape
+    past = np.vstack([np.zeros((taps + delay - 1, bins)), source])[::-1].T.copy()  # newest first
+    P = np.tile(np.eye(taps, dtype=complex) / regularisation, (bins, 1, 1))  # inverse covariance
+    g, change, errors = np.zeros((bins, taps, 1), dtype=complex), np.empty_like(P), np.empty(source.shape, dtype=complex)
+    adjoint = lambda a: a.conj().transpose(0, 2, 1).copy()
+    todo = [(t, min(t + BLOCK, frames)) for t in range(0, frames, BLOCK)][::-1]
+    while todo:
+        t, end = todo.pop()
+        now, k = frames - 1 - t + delay, np.arange(end - t)
+        W = np.empty((bins, taps, end - t), dtype=complex)  # one column per frame
+        for i in k:
+            W[:, :, i] = past[:, now - i : now - i + taps]
+        Wh, PW = adjoint(W), P @ W
+        S = Wh @ PW  # covariance of the errors of the block, given the frames before it
+        S[:, k, k] += weight[t:end].T
+        if len(k) == 1:  # rounding can turn D slightly negative after digital silence; cutting it off at 0 would make that worse
+            D, back = S.real[:, :, 0], np.ones(S.shape)
+        else:  # S = L D L^H; `back` is the inverse of L
+            try:
+                root = np.linalg.cholesky(S)
+            except np.linalg.LinAlgError:
+                root = None
+            if root is None or np.any(root[:, k, k].real ** 2 < 1e-6 * S[:, k, k].real):  # almost silent frames: too much would cancel
+                middle = (t + end) // 2
+                todo += [(middle, end), (t, middle)]
+                continue
+            scale = root[:, k, k].real
+            D, back = scale**2, np.linalg.inv(root) * scale[:, :, None]
+        e = back @ (wanted[t:end].T.conj()[:, :, None] - Wh @ g)  # error of each frame after the update by those before it
+        V = PW @ adjoint(back)
+        gain = V / D[:, None, :]
+        g += gain @ e
+        P -= np.matmul(gain, adjoint(V), out=change)
+        P += np.conjugate(P.transpose(0, 2, 1), out=change)  # keep it Hermitian: a rounding error in that grows like alpha^-t
+        P *= 0.5
+        errors[t:end] = e[:, :, 0].conj().T * (weight[t:end] / D.T if after else 1.0)
+    return errors, g[:, :, 0]
 
 
 def causal_power(Y: np.ndarray, frames: int) -> np.ndarray:
@@ -109,9 +146,10 @@ def online_wpe(
     alpha: float = 0.9999,
     power_frames: int = 3,
     regularisation: float = 100.0,
+    after: bool = False,
 ) -> np.ndarray:
     """Causal single-channel WPE: each frame is dereverberated with the filter estimated from the frames
-    before it, then the filter is updated (recursive least squares).
+    before it, then the filter is updated (recursive least squares). With `after` the update comes first.
 
     `alpha` is the forgetting factor per frame, `power_frames` the number of frames, up to the current
     one, whose mean power weights the update, `regularisation` keeps the filter small until there is
@@ -123,7 +161,7 @@ def online_wpe(
 
     x = np.asarray(x, dtype=np.float64)
     Y = wpe_stft(x, size=n_fft, shift=hop)  # (frames, bins)
-    Z, _ = rls_filter(Y, causal_power(Y, power_frames), taps, delay, alpha, regularisation)
+    Z, _ = rls_filter(Y, causal_power(Y, power_frames), taps, delay, alpha, regularisation, after=after)
     return _fit_length(wpe_istft(Z, size=n_fft, shift=hop), len(x))
 
 
@@ -148,20 +186,21 @@ def dnn_wpe(
     power_frames: int = 3,
     regularisation: float = 1000.0,
     floor: float = 0.01,
+    after: bool = False,
 ) -> np.ndarray:
     """Online WPE weighted with the power of the network's output (Kinoshita et al. 2017) instead of the
     power of the reverberant input. `mask` is the network's mask for x (`models.mask_numpy`).
 
     The weight is at least `floor` times the input's power: where the mask is close to 0 the frame would
     otherwise get an almost unlimited weight. Defaults: chosen on the validation rooms for 10 s recordings from a cold
-    start (scripts/tune_assisted_filter.py)."""
+    start (scripts/tune_assisted_filter.py). `after` as in `online_wpe`."""
     from nara_wpe.utils import istft as wpe_istft
     from nara_wpe.utils import stft as wpe_stft
 
     x = np.asarray(x, dtype=np.float64)
     Y = wpe_stft(x, size=512, shift=128)
     power = np.maximum(causal_power(_network_estimate(Y, mask), power_frames), floor * causal_power(Y, power_frames))
-    Z, _ = rls_filter(Y, power, taps, delay, alpha, regularisation)
+    Z, _ = rls_filter(Y, power, taps, delay, alpha, regularisation, after=after)
     return _fit_length(wpe_istft(Z, size=512, shift=128), len(x))
 
 
