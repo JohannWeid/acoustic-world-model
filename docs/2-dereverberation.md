@@ -4,13 +4,14 @@
 
 A causal mask network of about 1 M parameters, trained on simulated rooms, against two classical methods: in the
 solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on measured rooms (2.4). It does not beat
-WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
-cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
+WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins the first second of a
+recording and is behind from the third on. A filter guided by the network (2.6) does not
 make up for the first second, but is the best method from the third on. Training the network on recordings of 21 s does not teach it to use
-what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again
-for one to two seconds (2.8, 2.9). When the speaker moves all the time, the filters lose about half of their gain or more. **The lead of the network is then one over filters with constant forgetting only**: in the simulation from 0.3 m/s on (2.10) and in real
+what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again (2.8, 2.9).
+**Both leads last one second**: there the network stays ahead even of filters whose settings were chosen for the first seconds, by 0.4 to 0.9 dB. In the second one
+such a filter is level or ahead (2.15). When the speaker moves all the time, the filters lose about half of their gain or more. **The lead of the network is then one over filters with constant forgetting only**: in the simulation from 0.3 m/s on (2.10) and in real
 recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but not in seven measured rooms (2.11). Over a guided filter made for moving speakers it is 0.25 ± 0.29 dB in the real recordings, which is open (2.14).
-These are the numbers of 2.13 and 2.14: up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+These are the numbers of 2.13 to 2.15: up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -596,7 +597,7 @@ belong to seed 1. Section 2.6 follows all four over 10 s.
 ## 2.6 The network helps the filter
 
 > The two WPE filters put out each frame before their update here, which is weaker than they could be. [2.13](#213-were-the-filters-at-their-best) measures the 40 new rooms and MIT again with stronger filters: the answers stay, the lead of the network in the first second shrinks
-> from 2.28 to 2.05 dB (online WPE) and from 1.26 to 0.90 dB (DNN-WPE) on the new rooms.
+> from 2.28 to 2.05 dB (online WPE) and from 1.26 to 0.90 dB (DNN-WPE) on the new rooms. Over the best guided filter set for the first seconds it is 0.45 dB, and in the second second such a filter is ahead ([2.15](#215-the-first-seconds-against-filters-set-for-them)).
 
 **Why.** 2.5 suggests starting with the network and handing over to the filter. The published way out of the filter's slow start is
 another one: let the network help the filter. If that closes the gap, a hand-over has no point.
@@ -829,7 +830,7 @@ Limits of these numbers:
 
 ## 2.8 The speaker changes position
 
-> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay. The lead over online WPE is 1.63 instead of 1.87 dB, and going back to the network is worth 0.33 instead of 0.58 dB.
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay. The lead over online WPE is 1.63 instead of 1.87 dB, and going back to the network is worth 0.33 instead of 0.58 dB. Over a guided filter set for the first seconds the lead lasts one second ([2.15](#215-the-first-seconds-against-filters-set-for-them)).
 
 **Why.** The network is ahead only as long as the filter does not know the room. After a change of position the filter holds the reverberation of the old position. If the network
 leads again then, it is of use during a whole conversation and not only at its start. That filters lose quality when the speaker moves is known
@@ -908,7 +909,7 @@ Limits of these numbers:
 
 ## 2.9 The change of position in measured rooms
 
-> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay. The lead over online WPE is 1.17 instead of 1.64 dB, and going back to the network is worth 0.20 instead of 0.68 dB, nearly all of it through the restart.
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay. The lead over online WPE is 1.17 instead of 1.64 dB, and going back to the network is worth 0.20 instead of 0.68 dB, nearly all of it through the restart. Over a guided filter set for the first seconds the lead lasts one second ([2.15](#215-the-first-seconds-against-filters-set-for-them)).
 
 **Why.** The decision of 2.8 holds for simulated rooms, and the four rooms of AIR were too few to check it. The single-microphone part of the
 [ACE Challenge corpus](https://zenodo.org/records/6257551) (Eaton et al. 2016) has seven more: offices, meeting rooms, lecture rooms and a lobby.
@@ -1226,6 +1227,7 @@ Limits of these numbers:
 ## 2.13 Were the filters at their best?
 
 > The filters of this section have a constant forgetting factor, and the leads over a moving speaker below are leads over such filters. [2.14](#214-filters-made-for-moving-speakers) adds filters made for moving speakers: over the better one the lead in real recordings is open.
+> [2.15](#215-the-first-seconds-against-filters-set-for-them) sets filters for the first seconds: the network keeps the first second after the start and after a change of position, not the second one.
 
 **Why.** They were not. Up to here online WPE and DNN-WPE put out each frame with the filter from before that frame and updated the filter afterwards, like `nara_wpe`. While planning the next step I saw that papers on Kalman filters for dereverberation
 ([Lemercier et al. 2022](https://arxiv.org/abs/2204.02741)) do it the other way round: update first, then put out the frame. That is just as causal and has the same latency of 32 ms. A trial on three validation recordings gained 0.2 to 0.6 dB. So the filters
@@ -1479,6 +1481,135 @@ Limits of these numbers:
 - **The filters were told the speed, the network was not.** Each group has its own settings. One setting for all speeds was not tested and should be worse for the filters.
 - The settings come from simulated rooms, where the network's lead is larger than in measured ones. Settings chosen in measured rooms could help the filters: on TAU-SRIR at 0.1 and 0.3 m/s the order of the two guided filters is the reverse of that on the validation rooms.
 - The test recordings are not new: the scores of the networks and of the older filters on them were known, those of the new filters were not, and nothing was chosen on them.
-- **The start and the change of position were not scored with these filters.** After a jump a Kalman filter could adapt faster than constant forgetting, so the leads of the network there (2.6, 2.8, 2.9, in the version of 2.13) are leads over filters with constant forgetting too.
+- **The start and the change of position are not in this section.** After a jump a Kalman filter could adapt faster than constant forgetting. [2.15](#215-the-first-seconds-against-filters-set-for-them) scores them with these filters too.
 - Both ideas were published for several microphones, and both are my own implementations from the papers. They agree with the textbook equations, but were not compared with code of the authors.
 - One microphone, no noise added, SI-SDR only, a loudspeaker instead of a person and an estimated target in RealMAN, as in 2.12.
+
+## 2.15 The first seconds against filters set for them
+
+**Why.** The first second of a recording and the time after a change of position are what is left of the network's lead, and there it had only met filters with constant forgetting, set for the mean over a whole recording. A filter can also be set for exactly these seconds.
+In a trial on eight validation recordings, filters with 10 instead of 40 taps gained more than 1 dB in the first second.
+
+**Method.** The rules were in [PLAN.md](../PLAN.md), and in the repository, before anything was tuned or scored, apart from that trial. No new training. The network meets four filters. The weights use the power of the input (as in online WPE) or of the network's output (as in DNN-WPE), and for each weight there are two filters:
+
+- **Set for the whole recording**: the setting with the best mean over all its seconds. This is what a device would use.
+- **Set for the first seconds**: the setting with the best mean over the seconds 1 and 2 after the start, or after the change of position. This is an upper limit on purpose. Such a filter is worse later, and a device would have to know when to use it.
+
+Both are chosen among constant forgetting, the Kalman filter and, after a change, varying forgetting (all of 2.14), on the 40 validation recordings of 2.13 with the first network. Every filter puts out a frame after its update. The test recordings are those of 2.13, so every difference is paired: 600 in 40 new simulated rooms and
+300 on MIT for the start (10 s), 300 in 40 simulated rooms and 150 on ACE for the change of position (20 s, the speaker jumps after 10 s). After a change every filter is also scored emptied at the change.
+
+The tests check the choice by both criteria, the step beyond the grid and the rules on made-up scores. As a check of the script, the filters of 2.13 were scored again on five recordings of each test set: they agree with the stored scores to 0.0001 dB.
+
+**Settings.** 168 settings for the start and 72 for the change of position, and one step further wherever the best lay at an end of the grid (8 and 6 more). Gain on the validation rooms in dB, first network:
+
+| | Chosen | Second 1 | Second 2 | 1 and 2 | Whole recording |
+|---|---|---|---|---|---|
+| **Start:** mask network | | +2.08 | +2.90 | +2.49 | +2.65 |
+| Input's power, set for the whole recording | constant 0.999, 40 taps (that of 2.13) | +0.51 | +2.30 | +1.40 | **+3.16** |
+| Input's power, set for the first seconds | constant 0.999, 10 taps | +1.07 | +2.49 | **+1.78** | +2.66 |
+| Network's power, set for the whole recording | Kalman filter -65 dB, 40 taps, regularisation 300 | +1.17 | +2.48 | +1.82 | **+3.30** |
+| Network's power, set for the first seconds | constant 0.99, 20 taps | +1.51 | +2.75 | **+2.13** | +2.83 |
+| DNN-WPE of 2.13, for comparison | constant 0.999, 60 taps | +1.33 | +2.12 | +1.72 | +3.23 |
+| **After the change:** mask network | | +2.68 | +3.05 | +2.86 | +2.75 |
+| Input's power, set for the whole recording | constant 0.995, 40 taps (that of 2.13) | +1.17 | +2.00 | +1.59 | **+2.64** |
+| Input's power, set for the first seconds | Kalman filter -45 dB, 10 taps | +1.39 | +2.22 | **+1.81** | +2.16 |
+| Network's power, set for the whole recording | constant 0.99, 60 taps | +1.80 | +2.63 | +2.21 | **+2.98** |
+| Network's power, set for the first seconds | Kalman filter -55 dB, 20 taps | +2.06 | +3.08 | **+2.57** | +2.85 |
+| DNN-WPE of 2.13, for comparison | constant 0.99, 40 taps | +1.79 | +2.70 | +2.25 | +2.94 |
+
+For the first seconds the best filters are short, 10 or 20 taps instead of 40 or 60. Compared with those set for the whole recording they gain 0.2 to 0.4 dB in the first two seconds and lose 0.1 to 0.5 dB over the recording. The Kalman filter itself is worth little: less than 0.1 dB over constant forgetting for either criterion, except for
+the guided filter set for the first seconds after a change (0.25 dB). Varying forgetting is behind everywhere, it notices the change too late.
+After the network's 2 s the guided filter is better restarted than kept (+0.12 against +0.10 dB over ten seconds), so the test uses that. The margin is tiny.
+
+```bash
+python scripts/first_seconds.py --tune start --jobs 5 --out results/first_seconds_2_15_settings_start.json   # 30 min
+python scripts/first_seconds.py --tune change --jobs 5 --out results/first_seconds_2_15_settings_change.json   # 42 min
+python scripts/first_seconds.py --check --jobs 5   # 4 min; the filters of 2.13 on five recordings of each test set against the stored scores
+python scripts/first_seconds.py --test new --jobs 5 --out results/first_seconds_2_15_new.json   # 60 min
+python scripts/first_seconds.py --test mit --jobs 5 --out results/first_seconds_2_15_mit.json   # 31 min
+python scripts/first_seconds.py --test move --jobs 5 --out results/first_seconds_2_15_move.json   # 87 min
+python scripts/first_seconds.py --test ace --jobs 5 --out results/first_seconds_2_15_ace.json   # 44 min
+python scripts/first_seconds.py --summarise --out results/first_seconds_2_15.json --figure results/first_seconds_2_15.svg
+python scripts/first_seconds.py --alone --jobs 5 --out results/first_seconds_2_15_alone.json   # 137 min; added after the results, see below
+```
+
+The networks were scored again as a check: their scores are those of 2.13 in every second (largest difference 0.0002 dB, from rounding), so every difference comes from the filters. For the weight from the input, the filter set for the whole recording is online WPE of 2.13 in both cases.
+
+### Result
+
+SI-SDR gain in dB, means over rooms with 95 % intervals (t distribution on ACE), four trainings averaged. "Input" and "network" name the power that weights the filter:
+
+| | Start, 40 simulated rooms: second 1 | Second 2 | Seconds 3 to 10, network minus filter | Start, MIT (139 places): second 1 | Second 2 | Seconds 3 to 10, network minus filter |
+|---|---|---|---|---|---|---|
+| Mask network | **+2.03 ± 0.24** | +2.28 ± 0.27 | | **+0.81 ± 0.22** | +0.99 ± 0.21 | |
+| Input, set for the whole recording | -0.02 ± 0.56 | +1.53 ± 0.51 | -1.00 ± 0.21 | -1.60 ± 0.52 | +0.23 ± 0.50 | -1.64 ± 0.22 |
+| Input, set for the first seconds | +0.94 ± 0.33 | +2.09 ± 0.30 | -0.52 ± 0.22 | -0.12 ± 0.36 | +1.01 ± 0.30 | -0.78 ± 0.17 |
+| Network, set for the whole recording | +0.79 ± 0.46 | +2.31 ± 0.45 | -1.29 ± 0.19 | -0.80 ± 0.45 | +0.81 ± 0.44 | -1.90 ± 0.22 |
+| Network, set for the first seconds | +1.44 ± 0.30 | **+2.67 ± 0.33** | -0.65 ± 0.20 | +0.40 ± 0.32 | **+1.57 ± 0.33** | -1.18 ± 0.18 |
+
+| | Change of position, 40 simulated rooms: second 1 after it | Second 2 | Seconds 3 to 10, network minus filter | ACE (6 measured rooms): second 1 after it | Second 2 | Seconds 3 to 10, network minus filter |
+|---|---|---|---|---|---|---|
+| Mask network | **+1.98 ± 0.30** | **+2.15 ± 0.29** | | **+2.20 ± 0.37** | +2.07 ± 0.39 | |
+| Input, set for the whole recording | +0.06 ± 0.67 | +0.82 ± 0.69 | +0.37 ± 0.71 | +0.57 ± 0.25 | +1.36 ± 0.19 | -0.72 ± 0.49 |
+| Input, set for the first seconds | +0.31 ± 0.67 | +0.98 ± 0.71 | +0.89 ± 0.65 | +0.82 ± 0.13 | +1.52 ± 0.27 | +0.11 ± 0.31 |
+| Network, set for the whole recording | +0.41 ± 0.65 | +1.16 ± 0.68 | +0.16 ± 0.63 | +1.01 ± 0.38 | +1.91 ± 0.46 | -1.25 ± 0.68 |
+| Network, set for the first seconds | +1.12 ± 0.54 | +1.90 ± 0.59 | -0.24 ± 0.45 | +1.14 ± 0.31 | +2.08 ± 0.52 | -0.70 ± 0.41 |
+
+![SI-SDR gain of the mask network and of the four filters in each second after the start of a recording and around a change of position, in simulated and in measured rooms](../results/first_seconds_2_15.svg)
+
+The lead of the network in dB, paired over rooms:
+
+| Network minus | New rooms, second 1 | Second 2 | MIT, second 1 | Second 2 | Change, simulated, second 1 | Second 2 | ACE, second 1 | Second 2 |
+|---|---|---|---|---|---|---|---|---|
+| Input, set for the whole recording | +2.05 ± 0.35 | +0.75 ± 0.30 | +2.42 ± 0.41 | +0.76 ± 0.38 | +1.92 ± 0.59 | +1.33 ± 0.55 | +1.62 ± 0.46 | +0.71 ± 0.36 |
+| Input, set for the first seconds | +1.08 ± 0.17 | +0.19 ± 0.19 | +0.94 ± 0.27 | -0.02 ± 0.20 | +1.67 ± 0.58 | +1.17 ± 0.56 | +1.38 ± 0.38 | +0.55 ± 0.32 |
+| Network, set for the whole recording | +1.24 ± 0.25 | -0.03 ± 0.23 | +1.62 ± 0.33 | +0.18 ± 0.31 | +1.57 ± 0.54 | +0.99 ± 0.52 | +1.19 ± 0.51 | +0.16 ± 0.39 |
+| **Network, set for the first seconds** | **+0.59 ± 0.13** | **-0.39 ± 0.15** | **+0.41 ± 0.21** | **-0.58 ± 0.20** | **+0.86 ± 0.43** | **+0.24 ± 0.44** | **+1.05 ± 0.34** | **-0.01 ± 0.30** |
+| DNN-WPE of 2.13, for comparison | +0.90 ± 0.13 | +0.23 ± 0.18 | +0.78 ± 0.24 | +0.24 ± 0.28 | +1.41 ± 0.52 | +0.82 ± 0.52 | +1.16 ± 0.50 | +0.14 ± 0.38 |
+
+By the rules of the plan:
+
+| Question | Over all four filters | Over the two set for the whole recording |
+|---|---|---|
+| 1. Does the first second of a recording stay with the network? | **confirmed**, on the new rooms and on MIT | confirmed |
+| 1. And the second one? | **contradicted**: the guided filter set for the first seconds is ahead, by 0.39 and 0.58 dB | open: over the guided one it is -0.03 and +0.18 dB |
+| 2. Does the first second after a change of position stay with the network? | **confirmed**, simulated and on ACE | confirmed |
+| 2. The seconds 1 and 2 together (rule of 2.8)? | confirmed: at least +0.55 ± 0.41 (simulated) and +0.52 ± 0.29 dB (ACE) | confirmed |
+| 2. The second one alone? | **open**: +0.24 ± 0.44 and -0.01 ± 0.30 dB over the guided filter set for these seconds | open: on ACE +0.16 ± 0.39 dB over the guided one |
+| 3. Is going back to the network after a change worth building? | confirmed: +0.34 ± 0.18 (simulated) and +0.22 ± 0.12 dB (ACE) over ten seconds, on ACE just above the threshold of 0.2 dB | |
+
+**So one second is what stays with the network**, after the start and after a change of position. The second one does not: at the start a filter set for these seconds is ahead there, after a change of position it is level. By the rules of the plan, the README and the other texts now say one second where they said one to two.
+
+**Added after the results: a filter for the first second alone.** This check was not in the plan. The filters for the first seconds were chosen by the mean of the seconds 1 and 2, and what is left for the network is the first one only. On the validation rooms a guided Kalman filter that follows fast (-45 dB, 10 taps, both cases)
+has the best first second: +1.68 against +1.51 dB of the filter above at the start, +2.37 against +2.06 dB after the change. So it was scored on all four test sets too:
+
+| | Start, 40 simulated rooms | Start, MIT | Change, 40 simulated rooms | Change, ACE |
+|---|---|---|---|---|
+| Gain of this filter in second 1 | +1.57 ± 0.29 | +0.41 ± 0.30 | +0.88 ± 0.62 | +1.54 ± 0.21 |
+| **Network minus this filter, second 1** | **+0.45 ± 0.12** | **+0.40 ± 0.19** | **+1.10 ± 0.49** | **+0.66 ± 0.31** |
+| Second 2 | +0.07 ± 0.18 | +0.37 ± 0.24 | +0.74 ± 0.49 | +0.14 ± 0.28 |
+| Seconds 3 to 10 | +0.09 ± 0.19 | +0.33 ± 0.24 | +0.73 ± 0.51 | +0.02 ± 0.30 |
+| Rooms with the network ahead in second 1 | 34 of 40 | 89 of 139 | 35 of 40 | 6 of 6 |
+
+By the same rule the first second is confirmed over this filter as well, with each of the four trainings ahead (at least +0.26 dB on MIT, +0.37 dB elsewhere). **So the answers stay, but the lead gets smaller**: over the best filter tried it is 0.45 (new rooms), 0.40 (MIT), 0.86 (change, simulated) and 0.66 dB (ACE). The README quotes these.
+
+What the numbers show:
+
+- **The lead in the first second is smaller than in 2.13, but clear.** Over the best of the four filters it is 0.59 and 0.41 dB at the start (over DNN-WPE of 2.13: 0.90 and 0.78 dB) and 0.86 and 1.05 dB after the change (1.41 and 1.16 dB). It is there with each of the four trainings (at least +0.28 dB on MIT, +0.52 dB elsewhere). On MIT it is
+  the narrowest: the network is ahead in 83 of 139 places and 60 % of the recordings. On the new rooms it is ahead in 38 of 40 rooms, after a change in 32 of 40 simulated rooms and in all six of ACE.
+- **Emptying the filter at the change does not save it.** Over the four filters emptied at the change the network leads by at least 0.83 ± 0.28 dB (simulated) and 0.76 ± 0.22 dB (ACE) in the first second. In the second one the guided filter set for these seconds is level (+0.05 ± 0.35 dB) and on ACE nominally ahead (-0.29 ± 0.33 dB).
+- **The filter that catches up needs the network.** Without any network, the filter set for the first seconds is 1.08 and 0.94 dB behind at the start, 1.67 and 1.38 dB after the change.
+- **What the filters for the first seconds lose later:** 0.48 to 0.86 dB in the seconds 3 to 10 at the start, and 0.52 to 0.83 dB after a change. There is one exception. After a change in the simulated rooms the guided one is better for good, by 0.40 ± 0.20 dB in the seconds 3 to 10. The validation rooms had said the opposite
+  (+2.85 against +2.98 dB over the recording).
+- **Settings do not always carry over, as in 2.14.** The guided filter set for the whole recording was chosen on simulated rooms. On MIT it is 0.84 ± 0.14 dB worse in the first second and 0.30 ± 0.07 dB worse over the ten seconds than DNN-WPE of 2.13. So its distance to the network there (1.62 dB) says more about this choice than about guided
+  filters. The fair number is the smallest one in the table.
+- **Going back to the network after a change pays, but little.** On ACE 0.14 ± 0.08 of the 0.22 dB come from restarting the filter. In the simulated rooms the guided filter set for the first seconds, running through without any switch, is 0.12 ± 0.09 dB better than this hand-over, on ACE it is 0.63 ± 0.19 dB worse. These two comparisons
+  were not questions of the plan.
+
+Limits of these numbers:
+
+- **The filters for the first seconds are an upper limit in one way only.** They were chosen for the very seconds that are asked about, on other rooms. A device would have to switch its settings, which was not tested. The filter for the first second alone was added after the results were known, and it was not scored emptied at the change.
+- The settings come from 40 recordings in 20 simulated rooms. Settings chosen in measured rooms could help the filters on MIT and ACE.
+- The test recordings are not new: the scores of the networks and of the filters of 2.13 on them were known, those of the new filters were not, and nothing was chosen on them.
+- The change of position is a jump at a known time. A person needs time to walk, and in 2.14 the network has no clear lead over a guided filter while somebody moves.
+- One microphone, no noise added, SI-SDR only, a target with the first 50 ms of the room, four test speakers, as in 2.6 to 2.9. Whether 0.4 to 1 dB in one second can be heard was not tested.
