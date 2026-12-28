@@ -266,9 +266,9 @@ def plot(measured, real, path):
     speeds = [ws.SPEEDS.index(v) for v in SPEED.values()]
     of = lambda g: [r["speed"] for r in real["recordings"] if r["group"] == g]
     span = {g: "0 m/s" if g == "standing" else f"{min(of(g)):.2f} to {max(of(g)):.2f} m/s" for g in groups}
-    panels = ((f"Speech through measured impulse responses,\nstep 2.11, {len(set(measured['rooms']))} rooms", [f"{ws.SPEEDS[k]:g} m/s" for k in speeds],
+    panels = ((f"Speech through measured\nimpulse responses, {len(set(measured['rooms']))} rooms", [f"{ws.SPEEDS[k]:g} m/s" for k in speeds],
                {n: [measured["summary"]["gain"][n][k]["late"] for k in speeds] for n in (NETWORK, *FILTERS)}),
-              ("Real recordings,\nstep 2.12", [f"{g}\n{span[g]}\n{len(q['rooms'])} rooms" for g, q in groups.items()],
+              ("Real recordings of a\nmoving loudspeaker", [f"{g}\n{span[g]}\n{len(q['rooms'])} rooms" for g, q in groups.items()],
                {n: [q["gain"][n]["late"] for q in groups.values()] for n in (NETWORK, *FILTERS)}))
     for ax, (title, labels, values) in zip(axes, panels):
         ax.axhline(0, color=ink2, lw=0.8)

@@ -6,11 +6,11 @@ A causal mask network of about 1 M parameters, trained on simulated rooms, again
 solver's band (2.1, 2.2), in the full band through a hybrid RIR (2.3) and on measured rooms (2.4). It does not beat
 WPE anywhere except for a tie on four measured rooms. Against a WPE that is causal like the network (2.5), it wins from a
 cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
-make up for the first two seconds, but is the best method after them. Training the network on recordings of 21 s does not teach it to use
+make up for the first second, but is the best method from the third on. Training the network on recordings of 21 s does not teach it to use
 what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again
-for two to three seconds (2.8), in six measured rooms for two (2.9). When the speaker walks, the filters lose two thirds of their gain and the network
-stays ahead (2.10, simulated). In seven measured rooms that holds from 0.3 m/s on, but the lead over online WPE is only half as large (2.11). Real recordings of a loudspeaker that moves
-through 13 rooms confirm it, with a lead of more than 1 dB over both filters at 0.25 to 0.5 m/s (2.12). The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+for one to two seconds (2.8, 2.9). When the speaker moves all the time, the filters lose about half of their gain or more. The network is then ahead in the simulation from 0.3 m/s on (2.10) and in real
+recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but **not in seven measured rooms** (2.11). These are the numbers of 2.13:
+up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -426,6 +426,8 @@ Limits of these numbers:
 
 ## 2.5 The causal opponent: online WPE
 
+> Online WPE puts out each frame before its update here, which is weaker than it could be ([2.13](#213-were-the-filters-at-their-best)). This section was not measured again.
+
 **Why.** In 2.2 to 2.4 the network is causal, but WPE estimates its filter from the whole recording. For use in
 real time, the fair opponent is a WPE that knows only the past.
 
@@ -592,6 +594,9 @@ of these 160 rooms is not covered. The tables by frequency band, RT60 and item i
 belong to seed 1. Section 2.6 follows all four over 10 s.
 
 ## 2.6 The network helps the filter
+
+> The two WPE filters put out each frame before their update here, which is weaker than they could be. [2.13](#213-were-the-filters-at-their-best) measures the 40 new rooms and MIT again with stronger filters: the answers stay, the lead of the network in the first second shrinks
+> from 2.28 to 2.05 dB (online WPE) and from 1.26 to 0.90 dB (DNN-WPE) on the new rooms.
 
 **Why.** 2.5 suggests starting with the network and handing over to the filter. The published way out of the filter's slow start is
 another one: let the network help the filter. If that closes the gap, a hand-over has no point.
@@ -824,6 +829,8 @@ Limits of these numbers:
 
 ## 2.8 The speaker changes position
 
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay. The lead over online WPE is 1.63 instead of 1.87 dB, and going back to the network is worth 0.33 instead of 0.58 dB.
+
 **Why.** The network is ahead only as long as the filter does not know the room. After a change of position the filter holds the reverberation of the old position. If the network
 leads again then, it is of use during a whole conversation and not only at its start. That filters lose quality when the speaker moves is known
 ([Dietzen et al.](https://arxiv.org/abs/1906.07512), [Xiang et al.](https://arxiv.org/abs/1802.08997), both with several microphones). I found no comparison with a network.
@@ -901,6 +908,8 @@ Limits of these numbers:
 
 ## 2.9 The change of position in measured rooms
 
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay. The lead over online WPE is 1.17 instead of 1.64 dB, and going back to the network is worth 0.20 instead of 0.68 dB, nearly all of it through the restart.
+
 **Why.** The decision of 2.8 holds for simulated rooms, and the four rooms of AIR were too few to check it. The single-microphone part of the
 [ACE Challenge corpus](https://zenodo.org/records/6257551) (Eaton et al. 2016) has seven more: offices, meeting rooms, lecture rooms and a lobby.
 
@@ -962,6 +971,8 @@ Limits of these numbers:
 - The change is a jump at a known moment, as in 2.8, with the same four speakers.
 
 ## 2.10 The speaker walks
+
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): at 0.3 and 1.0 m/s the network stays ahead, **at 0.1 m/s it no longer is** over DNN-WPE.
 
 **Why.** After a jump the filter needs two to six seconds to learn the new position (2.8, 2.9). Someone who walks gives it no such time, so it could stay behind for good. That adaptive filters struggle with
 moving speakers is known ([Xiang et al. 2018](https://arxiv.org/abs/1802.08997), [Li et al. 2018](https://arxiv.org/abs/1812.08471), both with several microphones). I found no comparison with a network in two short searches,
@@ -1031,6 +1042,8 @@ Limits of these numbers:
 - The same four test speakers as before, one microphone.
 
 ## 2.11 The walking speaker in measured rooms
+
+> **The main result of this section does not hold.** With stronger filters ([2.13](#213-were-the-filters-at-their-best)) the network is not clearly ahead at 1.0 m/s, and at 0.3 m/s DNN-WPE is ahead of it.
 
 **Why.** 2.10 is simulated throughout, and above 1.1 kHz its reverberation is only a model. The [TAU-SRIR DB](https://zenodo.org/records/6408611) (Politis, Adavanne and Virtanen, Tampere University) has impulse responses
 of nine rooms, measured every degree along circles and straight lines around a fixed microphone array. Speech can walk along them.
@@ -1116,6 +1129,8 @@ Limits of these numbers:
 - The database may be used for non-commercial purposes only. The repository contains scores, no audio and no impulse responses.
 
 ## 2.12 Real recordings of a moving loudspeaker
+
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay, but the lead in the brisk recordings is 0.83 instead of 1.37 dB (online WPE) and 0.42 instead of 1.12 dB (DNN-WPE). In the slow ones it is gone over DNN-WPE.
 
 **Why.** Up to here dry speech was convolved with impulse responses, simulated or measured. [RealMAN](https://github.com/Audio-WestlakeU/RealMAN) (Yang et al. 2024, [paper](https://arxiv.org/abs/2406.19959), CC BY 4.0) has real recordings: Mandarin speech
 from a loudspeaker that stood in real rooms or was pushed through them, with its place every 0.1 s and the direct sound at the microphone.
@@ -1206,3 +1221,143 @@ Limits of these numbers:
 - Where sentences were joined, the moving loudspeaker jumps by the way of 0.3 to 0.7 s. In the trial such joins changed the lead at 0.1 and 0.3 m/s by at most 0.06 dB.
 - The network never saw Mandarin or noise in training. The recordings contain the noise of the empty room only. The parts of RealMAN with added noise were not used.
 - One microphone of 32. The filters are those of 2.6 with the settings of the simulation. Methods for moving speakers or several microphones were not tested.
+
+## 2.13 Were the filters at their best?
+
+**Why.** They were not. Up to here online WPE and DNN-WPE put out each frame with the filter from before that frame and updated the filter afterwards, like `nara_wpe`. While planning the next step I saw that papers on Kalman filters for dereverberation
+([Lemercier et al. 2022](https://arxiv.org/abs/2204.02741)) do it the other way round: update first, then put out the frame. That is just as causal and has the same latency of 32 ms. A trial on three validation recordings gained 0.2 to 0.6 dB. So the filters
+in 2.5 to 2.12 were weaker than they could have been, and the leads of the network over them too large.
+
+**Method.** The rules were in [PLAN.md](../PLAN.md), and in the repository, before anything was tuned or scored. No new training, no new question about old data except one:
+
+- `online_wpe(after=True)` and `dnn_wpe(after=True)` put out each frame after the update. The tests check that this is the input minus the prediction of the updated filter and that no output depends on a later frame. The output after the update is
+  the one before it times a factor between 0 and 1, so it costs no computing time.
+- The settings, and the place of the output with them, were chosen again on the validation rooms with the grids, recordings and criteria of 2.6, 2.8 and 2.10. Where the best forgetting lay at the end of a grid, the grid was extended once
+  (0.999 for the start, 0.98 for the change of position).
+- Then the test recordings of 2.6 to 2.12 were scored again and every question was answered again, word for word. One was added: *the network is ahead in the first second* (and in the second one) if it is at least 0.2 dB above both filters with the interval above 0, on the 40 new rooms and on MIT.
+- The networks did not change. Their scores came out the same as before in every one of the seven sets, so every difference comes from the filters. The recursion now updates 16 frames at once, for speed. With the output before the update it
+  gives the stored scores of 2.8 again (36 settings, largest difference 6e-13 dB).
+
+What the output after the update is worth on the validation rooms, first network, mean gain in dB by the criterion of each step:
+
+| | Best with the output before | The same setting, output after | Best with the output after | Chosen: taps, forgetting |
+|---|---|---|---|---|
+| Start, online WPE | +3.04 | +3.16 | +3.16 | 40, 0.999 |
+| Start, DNN-WPE | +3.01 | +3.18 | +3.23 | 60, 0.999 |
+| Change of position, online WPE | +2.42 | +2.64 | +2.64 | 40, 0.995 |
+| Change of position, DNN-WPE | +2.60 | +2.85 | +2.94 | 40, 0.99 |
+| 0 m/s, online WPE and DNN-WPE | +3.34, +3.32 | +3.36, +3.36 | +3.38, +3.36 | 40, 0.999 for both |
+| 0.1 m/s | +1.46, +1.68 | +1.66, +2.06 | +1.66, +2.09 | 20, 0.995 and 40, 0.99 |
+| 0.3 m/s | +1.15, +1.23 | +1.21, +1.45 | +1.30, +1.64 | 20, 0.995 and 20, 0.98 |
+| 1.0 m/s | +1.09, +1.08 | +1.14, +1.15 | +1.14, +1.22 | 40, 0.999 and 20, 0.99 |
+
+The output after the update won in every case. The other settings stay those of 2.6 (power over 5 and 3 frames, regularisation 100 and 1000, floor 0.01). The best switching time from the network to the filter is still 2 s, and after a change of position
+the guided filter is again better restarted.
+
+```bash
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 5 --without-fcp --after 0 1 --out results/time_course_2_13_grid1.json   # 14 min; the grid files are not in the repository, the last file holds all scores
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 5 --without-fcp --after 0 1 --taps 40 60 --wpe-power-frames 5 8 --wpe-regularisation 30 100 --dnn-power-frames 3 5 --dnn-regularisation 1000 3000 --dnn-floor 0.01 0.1 --add-to results/time_course_2_13_grid1.json --out results/time_course_2_13_grid2.json   # 13 min
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 5 --without-fcp --after 0 1 --taps 40 --alpha 0.9999 0.999 --wpe-power-frames 5 --wpe-regularisation 100 --dnn-power-frames 3 --dnn-regularisation 300 500 1000 2000 --add-to results/time_course_2_13_grid2.json --out results/time_course_2_13_grid3.json   # 4 min
+python scripts/tune_assisted_filter.py --n-items 40 --jobs 5 --without-fcp --after 1 --taps 40 60 --alpha 0.999 --wpe-power-frames 5 --wpe-regularisation 30 100 --dnn-power-frames 3 --dnn-regularisation 500 1000 --dnn-floor 0.01 --add-to results/time_course_2_13_grid3.json --out results/time_course_2_13_settings.json   # 2 min
+python scripts/position_change.py --tune --after 0 1 --dnn-taps 40 20 --rooms data/rirs_val_positions.npz --split val --seed 1 --n-items 40 --jobs 5 --out results/position_change_2_13_grid.json   # 34 min
+python scripts/position_change.py --tune --after 1 --dnn-taps 40 20 --forgetting 0.98 --add-to results/position_change_2_13_grid.json --rooms data/rirs_val_positions.npz --split val --seed 1 --n-items 40 --jobs 5 --out results/position_change_2_13_settings.json   # 4 min
+python scripts/walking_speaker.py --tune --after 1 --add-to results/walking_2_10_settings.json --split val --jobs 5 --out results/walking_2_13_settings.json   # 50 min
+```
+
+The validation runs with four networks (`results/{time_course,position_change}_2_13_val.json`) and the seven test runs use the commands of 2.6 to 2.12 with the new settings:
+
+```bash
+python scripts/time_course.py --settings results/time_course_2_13_settings.json --new-rooms data/rirs_new.npz --seed 1 --without-fcp --n-items 600 --switch 2 --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt runs/crn_2_3_seed3.pt runs/crn_2_3_seed4.pt --jobs 5 --out results/time_course_2_13_new.json   # 35 min
+python scripts/time_course.py --settings results/time_course_2_13_settings.json --measured data/measured/mit.npz --without-fcp --n-items 300 --switch 2 --model runs/crn_2_3.pt runs/crn_2_3_seed2.pt runs/crn_2_3_seed3.pt runs/crn_2_3_seed4.pt --jobs 5 --out results/time_course_2_13_mit.json   # 19 min
+python scripts/position_change.py --settings results/position_change_2_13_settings.json --after-switch restarted --rooms data/rirs_move.npz --seed 2 --jobs 5 --out results/position_change_2_13_test.json   # 58 min
+python scripts/position_change.py --settings results/position_change_2_13_settings.json --after-switch restarted --measured data/measured/ace.npz --n-items 150 --jobs 5 --out results/position_change_2_13_ace.json   # 30 min
+python scripts/walking_speaker.py --settings results/walking_2_13_settings.json --seed 3 --n-rooms 400 --jobs 5 --out results/walking_2_13_test.json   # 2.6 h
+python scripts/walking_speaker.py --settings results/walking_2_13_settings.json --measured data/measured/tau.npz --seed 4 --jobs 5 --out results/walking_2_13_tau.json   # 1.6 h
+python scripts/real_recordings.py --settings results/walking_2_13_settings.json --checks results/realman_checks_2_12.json --jobs 5 --out results/realman_2_13.json   # 2.0 h
+python scripts/compare_filters.py --out results/stronger_filters_2_13.json   # everything before and now, and the check of the networks' scores
+```
+
+### Before and now
+
+The lead of the network in dB, means over rooms and over the four trainings. A negative number is a lead of the filter.
+
+| | Over online WPE, before | Now | Over DNN-WPE, before | Now |
+|---|---|---|---|---|
+| Start, 40 new simulated rooms, second 1 | +2.28 ± 0.34 | **+2.05 ± 0.35** | +1.26 ± 0.11 | **+0.90 ± 0.13** |
+| second 2 | +1.04 ± 0.31 | **+0.75 ± 0.30** | +0.29 ± 0.16 | **+0.23 ± 0.18** |
+| seconds 3 to 10 | -0.94 ± 0.20 | **-1.00 ± 0.21** | -1.17 ± 0.22 | **-1.31 ± 0.21** |
+| Start, MIT (139 places), second 1 | +2.88 ± 0.39 | **+2.42 ± 0.41** | +1.11 ± 0.24 | **+0.78 ± 0.24** |
+| second 2 | +1.38 ± 0.39 | **+0.76 ± 0.38** | +0.27 ± 0.24 | **+0.24 ± 0.28** |
+| seconds 3 to 10 | -1.58 ± 0.22 | **-1.64 ± 0.22** | -1.95 ± 0.20 | **-2.18 ± 0.21** |
+| Change of position, 40 simulated rooms, seconds 1 and 2 after it | +1.87 ± 0.53 | **+1.63 ± 0.54** | +1.38 ± 0.41 | **+1.12 ± 0.50** |
+| Change of position, ACE (6 measured rooms) | +1.64 ± 0.38 | **+1.17 ± 0.38** | +1.77 ± 0.37 | **+0.65 ± 0.42** |
+| Walking, 40 simulated rooms, seconds 11 to 20, 0 m/s | -1.38 ± 0.40 | **-1.34 ± 0.41** | -1.52 ± 0.32 | **-1.55 ± 0.32** |
+| 0.1 m/s | +0.64 ± 0.34 | **+0.49 ± 0.34** | +0.39 ± 0.29 | **+0.23 ± 0.32** |
+| 0.3 m/s | +0.76 ± 0.31 | **+0.81 ± 0.30** | +0.66 ± 0.27 | **+0.95 ± 0.33** |
+| 1.0 m/s | +0.82 ± 0.31 | **+0.78 ± 0.31** | +0.63 ± 0.24 | **+0.92 ± 0.26** |
+| Walking, TAU-SRIR (7 measured rooms), 0 m/s | -1.34 ± 0.69 | **-1.44 ± 0.69** | -0.99 ± 0.72 | **-1.04 ± 0.73** |
+| 0.1 m/s | -0.29 ± 0.44 | **-0.52 ± 0.45** | -0.19 ± 0.47 | **-0.90 ± 0.44** |
+| 0.3 m/s | +0.40 ± 0.34 | **-0.04 ± 0.35** | +0.40 ± 0.37 | **-0.42 ± 0.27** |
+| 1.0 m/s | +0.39 ± 0.34 | **+0.32 ± 0.34** | +0.61 ± 0.32 | **+0.16 ± 0.33** |
+| Real recordings, RealMAN (13 rooms), standing | -0.76 ± 0.46 | **-0.85 ± 0.46** | -0.78 ± 0.54 | **-0.86 ± 0.54** |
+| slow, 0.05 to 0.15 m/s (8 rooms) | +0.92 ± 0.40 | **+0.66 ± 0.39** | +0.82 ± 0.41 | **+0.09 ± 0.35** |
+| brisk, 0.25 to 0.52 m/s | +1.37 ± 0.31 | **+0.83 ± 0.32** | +1.12 ± 0.36 | **+0.42 ± 0.25** |
+
+![SI-SDR gain of the mask network, online WPE and DNN-WPE in each of the first ten seconds, on 40 simulated rooms and on MIT](../results/time_course_2_13.svg)
+
+![SI-SDR gain of the mask network and of online WPE before and after a change of position, on 40 simulated rooms and on ACE](../results/position_change_2_13.svg)
+
+![SI-SDR gain of the mask network, online WPE and DNN-WPE against the speed of the speaker, in 40 simulated and in seven measured rooms](../results/walking_2_13.svg)
+
+![SI-SDR gain of the three methods with a standing, a slow and a brisk loudspeaker, with speech through measured impulse responses and in real recordings](../results/realman_2_13.svg)
+
+### The questions again
+
+| Question | Before | Now |
+|---|---|---|
+| 2.6: does a filter guided by the network close the gap at the start? | no | **no**: 0.90 ± 0.13 and 0.78 ± 0.24 dB behind the network in the first second, 0.23 and 0.24 dB in the second (allowed: 0.2 dB) |
+| 2.6: would a cleverer hand-over be worth building (oracle minus fixed switch, at least 0.3 dB)? | yes in the simulation, no on MIT | the same: +0.45 ± 0.08 and +0.26 ± 0.05 dB |
+| 2.7: is DNN-WPE the better filter after the switch? | yes, +0.18 ± 0.10 dB | **yes**, +0.25 ± 0.09 dB (MIT +0.43 ± 0.09 dB) |
+| New: is the network ahead of both filters in the first second? | | **yes**, on the new rooms and on MIT |
+| New: and in the second one? | | on the new rooms yes, by a hair, **on MIT no** |
+| 2.8, 2.9: does the network lead again after a change of position (against online WPE)? | yes | **yes**, simulated and on ACE |
+| 2.8, 2.9: is the old state of online WPE better than an empty one? | simulated better, on ACE worse | the same: +0.69 ± 0.28 and -0.37 ± 0.20 dB |
+| 2.8, 2.9: is it worth going back to the network and restarting DNN-WPE? | yes: +0.58 and +0.68 dB over ten seconds | yes, but for less: +0.33 ± 0.18 and +0.20 ± 0.11 dB, on ACE just above the threshold of 0.2 dB |
+| 2.10: is the network the better choice at walking pace, in the simulation? | yes | **yes** |
+| 2.10: from which speed on? | 0.1 m/s | **0.3 m/s** |
+| 2.10: does walking harm the network? | no | no (the same scores) |
+| 2.11: is the network ahead at 1.0 m/s in measured rooms? | confirmed | **open** against both filters |
+| 2.11: and at 0.3 m/s? | confirmed | **contradicted**: DNN-WPE is ahead by 0.42 ± 0.27 dB, online WPE is level |
+| 2.11: does walking harm the filters? the network? | confirmed; open | the same: -1.89 ± 0.38 and -1.33 ± 0.45 dB; -0.13 ± 0.07 dB |
+| 2.12: does movement shift the balance towards the network in real recordings? | confirmed | **confirmed**: +1.68 ± 0.27 and +1.28 ± 0.37 dB |
+| 2.12: is the network ahead in the brisk recordings? | confirmed | **confirmed**, with 61 % (online WPE) and 38 % (DNN-WPE) of the old lead |
+| 2.12: are the filters ahead in the standing ones? | confirmed | **confirmed** |
+| 2.12, reported only: is the network ahead in the slow ones? | confirmed | online WPE confirmed, **DNN-WPE open** |
+| 2.12, reported only: is its lead larger in the brisk than in the slow ones? | open | open: +0.07 ± 0.55 and +0.27 ± 0.43 dB |
+
+**Four answers change:** 2.10 from which speed on (against DNN-WPE I had counted 0.1 m/s as open already), 2.11 at 1.0 and at 0.3 m/s, and 2.12 for the slow recordings against DNN-WPE. The rule for "2.11 holds in real recordings" still says yes, because it only looks at RealMAN. But the lead that it
+refers to is no longer there in the rooms of 2.11, so I do not use that sentence any more.
+
+What the numbers show:
+
+- **The start and the time after a jump stay with the network.** In the first second it is ahead of both filters, in the simulation and on MIT, by 0.78 to 2.42 dB, and with each of the four trainings (at least +0.63 dB). After a change of position it leads for two seconds, on ACE only for one over DNN-WPE.
+- **In the second second I count the lead over DNN-WPE as open**, although the rule says yes on the new rooms. The settings were chosen for the whole ten seconds, and there DNN-WPE with 60 taps is 0.05 dB better than with 40. In the second second alone it is 0.4 dB worse on the validation rooms. A filter
+  chosen for the start would probably be level.
+- **In measured rooms there is no lead over a walking speaker's filters any more.** At 0.1 m/s both filters are ahead, at 0.3 m/s DNN-WPE is, at 1.0 m/s nobody is clearly ahead.
+- **In real recordings the lead holds, but over the better filter it is little more than a third of what it was**: 0.42 ± 0.25 dB over DNN-WPE in the brisk recordings, in 10 of 13 rooms and 75 % of the recordings (median second +0.41 ± 0.23 dB), with each training (+0.30 to +0.53 dB). Over online WPE it is 0.83 ± 0.32 dB, in 12 rooms. That the lead is there and not on TAU-SRIR at
+  the same speed comes mostly from the network, which gains 1.92 dB here and 1.28 dB there. DNN-WPE gains 1.50 and 1.69 dB. Why the network does better on RealMAN is as unknown as in 2.12.
+- **In measured rooms the filters do follow a slow speaker.** In 2.10 and 2.11 I wrote that from 0.3 m/s on they do not, because the setting for a standing speaker was as good. With the output after the update that holds only in the simulation (+1.10 against +1.21 dB at 0.3 m/s). On TAU-SRIR the setting for 0.3 m/s is better
+  by 0.35 dB (online WPE, +1.31 against +0.96 dB), and DNN-WPE with a memory of about 0.4 s gets +1.69 dB.
+- **The simulation is harder on the filters than measured rooms.** At 0.3 m/s it puts the network 0.81 and 0.95 dB ahead, the seven measured rooms put it 0.04 and 0.42 dB behind. For moving speakers its leads should not be taken as a forecast.
+- **DNN-WPE got worse on the simulated test rooms** at 0.3 and 1.0 m/s, by 0.29 ± 0.27 and 0.29 ± 0.15 dB. The faster forgetting that won on the 20 validation rooms does not carry over to the 40 test rooms. Against the older and better DNN-WPE of 2.10 the network's lead at 1.0 m/s is 0.63 dB, so the answer to the first question of 2.10
+  does not depend on it.
+- **Going back to the network after a jump hardly pays any more in measured rooms.** On ACE 0.17 ± 0.06 dB of the 0.20 dB come from restarting the filter and 0.04 ± 0.06 dB from the two seconds with the network. In the second of these the restarted DNN-WPE has caught up. In the simulation it is 0.14 ± 0.13 and 0.20 ± 0.06 dB. From a cold start the network adds
+  0.11 dB over ten seconds to DNN-WPE alone (+3.30 against +3.19 dB on the new rooms).
+- **Most of the change comes from the place of the output**, not from the new search: on the validation rooms the old settings with the output after the update already have about half of the gain or more in every case but one (online WPE at 0.3 m/s).
+
+Limits of these numbers:
+
+- The test recordings are not new. The scores of the networks on them were known when the filters were changed, those of the new filters were not, and nothing was chosen on them.
+- Not repeated: 2.5, online FCP, the 20 old rooms and AIR, and the seconds 11 to 20 of 2.7, where the filter was ahead already. The leads of the network in 2.5 and in the tables of 2.6 are probably too large by a similar amount.
+- One mistake of this kind was found late, by reading other papers. There may be more. The filters still have a constant forgetting factor; filters made for moving speakers are step 2.14 in [PLAN.md](../PLAN.md). With a lead of 0.42 dB that step can still turn the result for moving speakers around.
+- All limits of 2.6 to 2.12 stay: four test speakers in the simulated and convolved sets, one microphone, a loudspeaker instead of a person, an estimated target in RealMAN.

@@ -1,0 +1,1839 @@
+{
+ "start, 40 new rooms": {
+  "files": [
+   "time_course_2_7_handover",
+   "time_course_2_13_new"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": {
+    "taps": 40,
+    "power_frames": 5,
+    "regularisation": 100.0
+   },
+   "DNN-WPE": {
+    "taps": 40,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01
+   },
+   "online FCP": {
+    "taps": 40,
+    "delay": 6,
+    "power_frames": 8,
+    "regularisation": 3.0,
+    "share": 0.3
+   }
+  },
+  "settings now": {
+   "online WPE": {
+    "taps": 40,
+    "alpha": 0.999,
+    "power_frames": 5,
+    "regularisation": 100.0,
+    "after": true
+   },
+   "DNN-WPE": {
+    "taps": 60,
+    "alpha": 0.999,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01,
+    "after": true
+   }
+  },
+  "seconds": {
+   "second 1": {
+    "network": [
+     2.027440024664646,
+     0.2390744433840932
+    ],
+    "online WPE": {
+     "gain before": [
+      -0.25683927188066746,
+      0.5443422261016914
+     ],
+     "gain now": [
+      -0.017822001194389304,
+      0.5597715953633249
+     ],
+     "change": [
+      0.23901727068627804,
+      0.02813666134895885
+     ],
+     "lead of the network before": [
+      2.2842792965453134,
+      0.34116863574976003
+     ],
+     "lead of the network now": [
+      2.045262025859035,
+      0.35469449285265087
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.7684685014317003,
+      0.26785111634552006
+     ],
+     "gain now": [
+      1.125245567586953,
+      0.3148950617758594
+     ],
+     "change": [
+      0.35677706615525284,
+      0.06786483231817522
+     ],
+     "lead of the network before": [
+      1.2589715232329453,
+      0.11357059788195087
+     ],
+     "lead of the network now": [
+      0.9021944570776927,
+      0.12527650548998512
+     ]
+    }
+   },
+   "second 2": {
+    "network": [
+     2.275726970527388,
+     0.26919554501717424
+    ],
+    "online WPE": {
+     "gain before": [
+      1.2331857520408263,
+      0.5176213556477087
+     ],
+     "gain now": [
+      1.5305994055972814,
+      0.5096725142283598
+     ],
+     "change": [
+      0.29741365355645477,
+      0.03488932027522528
+     ],
+     "lead of the network before": [
+      1.0425412184865614,
+      0.3062166143992734
+     ],
+     "lead of the network now": [
+      0.7451275649301066,
+      0.29653549427285714
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.9897422602749042,
+      0.3387064185792185
+     ],
+     "gain now": [
+      2.050409562469921,
+      0.40083482450959884
+     ],
+     "change": [
+      0.0606673021950168,
+      0.0940713760329889
+     ],
+     "lead of the network before": [
+      0.2859847102524838,
+      0.15783370681354647
+     ],
+     "lead of the network now": [
+      0.22531740805746697,
+      0.18437416071995866
+     ]
+    }
+   },
+   "seconds 3 to 10": {
+    "network": [
+     2.280715108093249,
+     0.22480246205274154
+    ],
+    "online WPE": {
+     "gain before": [
+      3.2231192540942657,
+      0.31216591364255547
+     ],
+     "gain now": [
+      3.2797192417838827,
+      0.33096521549273306
+     ],
+     "change": [
+      0.056599987689616806,
+      0.02347759776058021
+     ],
+     "lead of the network before": [
+      -0.9424041460010173,
+      0.20010200059587926
+     ],
+     "lead of the network now": [
+      -0.9990041336906342,
+      0.20674481398922795
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      3.450087828511947,
+      0.251633237663479
+     ],
+     "gain now": [
+      3.589835798071699,
+      0.270068745949982
+     ],
+     "change": [
+      0.1397479695597515,
+      0.04014092913374515
+     ],
+     "lead of the network before": [
+      -1.1693727204186986,
+      0.21839895084074337
+     ],
+     "lead of the network now": [
+      -1.30912068997845,
+      0.20619690379722067
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": null,
+   "now": {
+    "network minus": {
+     "online WPE": {
+      "first second": [
+       2.045262454640303,
+       0.35469414239700703
+      ],
+      "second second": [
+       0.7451297860101725,
+       0.29653560084599834
+      ]
+     },
+     "DNN-WPE": {
+      "first second": [
+       0.9021935514979109,
+       0.12527651785224708
+      ],
+      "second second": [
+       0.2253180425386827,
+       0.1843739538368505
+      ]
+     }
+    },
+    "network ahead": {
+     "first second": true,
+     "second second": true
+    }
+   }
+  }
+ },
+ "start, MIT": {
+  "files": [
+   "time_course_2_6_mit",
+   "time_course_2_13_mit"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": {
+    "taps": 40,
+    "power_frames": 5,
+    "regularisation": 100.0
+   },
+   "DNN-WPE": {
+    "taps": 40,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01
+   },
+   "online FCP": {
+    "taps": 40,
+    "delay": 6,
+    "power_frames": 8,
+    "regularisation": 3.0,
+    "share": 0.3
+   }
+  },
+  "settings now": {
+   "online WPE": {
+    "taps": 40,
+    "alpha": 0.999,
+    "power_frames": 5,
+    "regularisation": 100.0,
+    "after": true
+   },
+   "DNN-WPE": {
+    "taps": 60,
+    "alpha": 0.999,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01,
+    "after": true
+   }
+  },
+  "seconds": {
+   "second 1": {
+    "network": [
+     0.8137574999999999,
+     0.22216905872326073
+    ],
+    "online WPE": {
+     "gain before": [
+      -2.067344340527578,
+      0.48984684923223726
+     ],
+     "gain now": [
+      -1.6045401798561152,
+      0.5209353116042764
+     ],
+     "change": [
+      0.46280416067146285,
+      0.0716079568919522
+     ],
+     "lead of the network before": [
+      2.8811018405275783,
+      0.38580050533966925
+     ],
+     "lead of the network now": [
+      2.4182976798561153,
+      0.40686973714538677
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      -0.2973597901678657,
+      0.312216759300796
+     ],
+     "gain now": [
+      0.03859512889688247,
+      0.3432539864936518
+     ],
+     "change": [
+      0.3359549190647482,
+      0.07822616532337057
+     ],
+     "lead of the network before": [
+      1.1111172901678656,
+      0.23503209149791565
+     ],
+     "lead of the network now": [
+      0.7751623711031175,
+      0.23516940257526278
+     ]
+    }
+   },
+   "second 2": {
+    "network": [
+     0.9914990206812652,
+     0.2064979099026107
+    ],
+    "online WPE": {
+     "gain before": [
+      -0.3905815450121654,
+      0.5055609105661376
+     ],
+     "gain now": [
+      0.22752914841849153,
+      0.5021109825186546
+     ],
+     "change": [
+      0.6181106934306568,
+      0.06012031316189784
+     ],
+     "lead of the network before": [
+      1.3820805656934305,
+      0.38595379998694823
+     ],
+     "lead of the network now": [
+      0.7639698722627737,
+      0.38003446109718403
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.7215365237226278,
+      0.3639339930255548
+     ],
+     "gain now": [
+      0.7484010523114355,
+      0.41521184978666653
+     ],
+     "change": [
+      0.02686452858880777,
+      0.09396344484917107
+     ],
+     "lead of the network before": [
+      0.2699624969586374,
+      0.2436004730265494
+     ],
+     "lead of the network now": [
+      0.24309796836982972,
+      0.28192814618964196
+     ]
+    }
+   },
+   "seconds 3 to 10": {
+    "network": [
+     1.0612863150907843,
+     0.1633296347665305
+    ],
+    "online WPE": {
+     "gain before": [
+      2.6402808245546416,
+      0.2897202569777056
+     ],
+     "gain now": [
+      2.7044541405447076,
+      0.2987375353233778
+     ],
+     "change": [
+      0.0641733159900651,
+      0.019654052083108386
+     ],
+     "lead of the network before": [
+      -1.5789945094638576,
+      0.2150347197442071
+     ],
+     "lead of the network now": [
+      -1.6431678254539228,
+      0.22087651540765849
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      3.0076929835238952,
+      0.25613110133999295
+     ],
+     "gain now": [
+      3.2418532457070057,
+      0.28093843087087855
+     ],
+     "change": [
+      0.23416026218311065,
+      0.05423166286462335
+     ],
+     "lead of the network before": [
+      -1.9464066684331105,
+      0.20331693407915832
+     ],
+     "lead of the network now": [
+      -2.180566930616221,
+      0.21196394014862932
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": null,
+   "now": {
+    "network minus": {
+     "online WPE": {
+      "first second": [
+       2.418296672056288,
+       0.4068699381565468
+      ],
+      "second second": [
+       0.7639723201557361,
+       0.3800345428773882
+      ]
+     },
+     "DNN-WPE": {
+      "first second": [
+       0.7751628532890522,
+       0.2351695937431276
+      ],
+      "second second": [
+       0.24309785147612706,
+       0.2819278729226977
+      ]
+     }
+    },
+    "network ahead": {
+     "first second": true,
+     "second second": false
+    }
+   }
+  }
+ },
+ "change of position, 40 simulated rooms": {
+  "files": [
+   "position_change_2_8_test",
+   "position_change_2_13_test"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": {
+    "taps": 40,
+    "alpha": 0.995,
+    "power_frames": 5,
+    "regularisation": 100.0
+   },
+   "DNN-WPE": {
+    "taps": 40,
+    "alpha": 0.995,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01
+   },
+   "online WPE, setting of 2.6": {
+    "taps": 40,
+    "power_frames": 5,
+    "regularisation": 100.0
+   }
+  },
+  "settings now": {
+   "online WPE": {
+    "taps": 40,
+    "alpha": 0.995,
+    "power_frames": 5,
+    "regularisation": 100.0,
+    "after": true
+   },
+   "DNN-WPE": {
+    "taps": 40,
+    "alpha": 0.99,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01,
+    "after": true
+   },
+   "online WPE, setting of 2.6": {
+    "taps": 40,
+    "power_frames": 5,
+    "regularisation": 100.0
+   }
+  },
+  "seconds": {
+   "seconds 1 and 2 after the change": {
+    "network": [
+     2.0646296936717796,
+     0.2682309714100244
+    ],
+    "online WPE": {
+     "gain before": [
+      0.19140306240634358,
+      0.6493113780129315
+     ],
+     "gain now": [
+      0.43928711596736597,
+      0.6528137889961754
+     ],
+     "change": [
+      0.24788405356102233,
+      0.02425071552763703
+     ],
+     "lead of the network before": [
+      1.873226631265436,
+      0.534215143539606
+     ],
+     "lead of the network now": [
+      1.6253425777044135,
+      0.5364444791437744
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.6840755084728639,
+      0.5217154535636643
+     ],
+     "gain now": [
+      0.9453408658472604,
+      0.624156365925493
+     ],
+     "change": [
+      0.26126535737439643,
+      0.13683950316874455
+     ],
+     "lead of the network before": [
+      1.3805541851989156,
+      0.4086864029548184
+     ],
+     "lead of the network now": [
+      1.1192888278245192,
+      0.4980184398594446
+     ]
+    }
+   },
+   "seconds 1 to 10 after the change": {
+    "network": [
+     2.1014988388343427,
+     0.27980198259955974
+    ],
+    "online WPE": {
+     "gain before": [
+      1.322503485309829,
+      0.8247861340003553
+     ],
+     "gain now": [
+      1.4818147812791373,
+      0.8188185194757803
+     ],
+     "change": [
+      0.15931129596930846,
+      0.020234263089195438
+     ],
+     "lead of the network before": [
+      0.7789953535245138,
+      0.681626008260655
+     ],
+     "lead of the network now": [
+      0.6196840575552052,
+      0.671593373123214
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.9068799344408194,
+      0.6358308206355475
+     ],
+     "gain now": [
+      1.840828816450043,
+      0.7328358120277051
+     ],
+     "change": [
+      -0.0660511179907766,
+      0.14205916745171995
+     ],
+     "lead of the network before": [
+      0.19461890439352314,
+      0.5125140736035141
+     ],
+     "lead of the network now": [
+      0.2606700223842997,
+      0.5817476723835993
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": {
+    "the network leads again": true,
+    "a wrong state against an empty one": "better",
+    "going back to the network is worth building": true
+   },
+   "now": {
+    "the network leads again": true,
+    "a wrong state against an empty one": "better",
+    "going back to the network is worth building": true
+   }
+  }
+ },
+ "change of position, ACE": {
+  "files": [
+   "position_change_2_9_ace",
+   "position_change_2_13_ace"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": {
+    "taps": 40,
+    "alpha": 0.995,
+    "power_frames": 5,
+    "regularisation": 100.0
+   },
+   "DNN-WPE": {
+    "taps": 40,
+    "alpha": 0.995,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01
+   },
+   "online WPE, setting of 2.6": {
+    "taps": 40,
+    "power_frames": 5,
+    "regularisation": 100.0
+   }
+  },
+  "settings now": {
+   "online WPE": {
+    "taps": 40,
+    "alpha": 0.995,
+    "power_frames": 5,
+    "regularisation": 100.0,
+    "after": true
+   },
+   "DNN-WPE": {
+    "taps": 40,
+    "alpha": 0.99,
+    "power_frames": 3,
+    "regularisation": 1000.0,
+    "floor": 0.01,
+    "after": true
+   },
+   "online WPE, setting of 2.6": {
+    "taps": 40,
+    "power_frames": 5,
+    "regularisation": 100.0
+   }
+  },
+  "seconds": {
+   "seconds 1 and 2 after the change": {
+    "network": [
+     2.1326692186473726,
+     0.36153733800176824
+    ],
+    "online WPE": {
+     "gain before": [
+      0.4885830808018609,
+      0.1704535811979196
+     ],
+     "gain now": [
+      0.9642288981937605,
+      0.22166584525689526
+     ],
+     "change": [
+      0.4756458173918993,
+      0.15509504879307137
+     ],
+     "lead of the network before": [
+      1.6440861378455118,
+      0.38162168104133165
+     ],
+     "lead of the network now": [
+      1.1684403204536127,
+      0.37818982147504526
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.3659500492610837,
+      0.18173718816806145
+     ],
+     "gain now": [
+      1.4834164008278599,
+      0.3931286394734431
+     ],
+     "change": [
+      1.1174663515667762,
+      0.32346961095379484
+     ],
+     "lead of the network before": [
+      1.766719169386289,
+      0.3696954208632965
+     ],
+     "lead of the network now": [
+      0.6492528178195128,
+      0.4189794752427378
+     ]
+    }
+   },
+   "seconds 1 to 10 after the change": {
+    "network": [
+     2.12772211837391,
+     0.3245224762940839
+    ],
+    "online WPE": {
+     "gain before": [
+      2.1356769522626116,
+      0.36871167349969464
+     ],
+     "gain now": [
+      2.467632331174618,
+      0.45249445175265623
+     ],
+     "change": [
+      0.33195537891200627,
+      0.11354079862074008
+     ],
+     "lead of the network before": [
+      -0.007954833888701614,
+      0.37922452094964904
+     ],
+     "lead of the network now": [
+      -0.3399102128007079,
+      0.4485926734801788
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      2.103040090493614,
+      0.46717297006920405
+     ],
+     "gain now": [
+      2.8517638864682446,
+      0.6277553043379824
+     ],
+     "change": [
+      0.7487237959746299,
+      0.17761662577993012
+     ],
+     "lead of the network before": [
+      0.02468202788029585,
+      0.49010900509989574
+     ],
+     "lead of the network now": [
+      -0.7240417680943342,
+      0.5951353174771362
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": {
+    "the network leads again": true,
+    "a wrong state against an empty one": "worse",
+    "going back to the network is worth building": true
+   },
+   "now": {
+    "the network leads again": true,
+    "a wrong state against an empty one": "worse",
+    "going back to the network is worth building": true
+   }
+  }
+ },
+ "walking, 40 simulated rooms": {
+  "files": [
+   "walking_2_10_test",
+   "walking_2_13_test"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": [
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.9999
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999
+    }
+   ],
+   "DNN-WPE": [
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.995
+    },
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999
+    }
+   ]
+  },
+  "settings now": {
+   "online WPE": [
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995,
+     "after": true
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999,
+     "after": true
+    }
+   ],
+   "DNN-WPE": [
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999,
+     "after": true
+    },
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.98,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99,
+     "after": true
+    }
+   ]
+  },
+  "seconds": {
+   "0.0 m/s, seconds 11 to 20": {
+    "network": [
+     1.91053760625,
+     0.2538857832111483
+    ],
+    "online WPE": {
+     "gain before": [
+      3.2924375125,
+      0.48037305850335926
+     ],
+     "gain now": [
+      3.252676975,
+      0.498856803440874
+     ],
+     "change": [
+      -0.039760537500000005,
+      0.03263423362841296
+     ],
+     "lead of the network before": [
+      -1.38189990625,
+      0.40002716259594484
+     ],
+     "lead of the network now": [
+      -1.34213936875,
+      0.41235251380207927
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      3.432101190625,
+      0.357814181312164
+     ],
+     "gain now": [
+      3.4632603093750007,
+      0.35920803436503623
+     ],
+     "change": [
+      0.03115911875000001,
+      0.008669222423379717
+     ],
+     "lead of the network before": [
+      -1.521563584375,
+      0.3199476084442245
+     ],
+     "lead of the network now": [
+      -1.552722703125,
+      0.31996075547710506
+     ]
+    }
+   },
+   "0.1 m/s, seconds 11 to 20": {
+    "network": [
+     1.9319947437499998,
+     0.24744088318958626
+    ],
+    "online WPE": {
+     "gain before": [
+      1.294494225,
+      0.4489644238553744
+     ],
+     "gain now": [
+      1.442642625,
+      0.44876628009279274
+     ],
+     "change": [
+      0.1481484,
+      0.010283682141953084
+     ],
+     "lead of the network before": [
+      0.6375005187499999,
+      0.3404365906676397
+     ],
+     "lead of the network now": [
+      0.48935211875,
+      0.3392426115480026
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.5408986218749998,
+      0.3927921027834932
+     ],
+     "gain now": [
+      1.7024872281249999,
+      0.4542781575866869
+     ],
+     "change": [
+      0.16158860625000002,
+      0.08424242051295178
+     ],
+     "lead of the network before": [
+      0.391096121875,
+      0.29415848969711594
+     ],
+     "lead of the network now": [
+      0.22950751562500002,
+      0.31735422012139813
+     ]
+    }
+   },
+   "0.3 m/s, seconds 11 to 20": {
+    "network": [
+     1.916303778125,
+     0.24910254282435723
+    ],
+    "online WPE": {
+     "gain before": [
+      1.16057215,
+      0.3790889772697427
+     ],
+     "gain now": [
+      1.1030772875000001,
+      0.4096203322667213
+     ],
+     "change": [
+      -0.05749486249999999,
+      0.09180331029011325
+     ],
+     "lead of the network before": [
+      0.755731628125,
+      0.31386050633336243
+     ],
+     "lead of the network now": [
+      0.8132264906250001,
+      0.3033836009911858
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.2555167624999999,
+      0.331560360923462
+     ],
+     "gain now": [
+      0.9673867125,
+      0.502068554610183
+     ],
+     "change": [
+      -0.28813005,
+      0.2719507474673551
+     ],
+     "lead of the network before": [
+      0.660787015625,
+      0.27235690349359004
+     ],
+     "lead of the network now": [
+      0.948917065625,
+      0.32696157535287584
+     ]
+    }
+   },
+   "1.0 m/s, seconds 11 to 20": {
+    "network": [
+     1.9381890906249999,
+     0.25592591907829737
+    ],
+    "online WPE": {
+     "gain before": [
+      1.1137344125,
+      0.38116292542450797
+     ],
+     "gain now": [
+      1.154826125,
+      0.38536587486638235
+     ],
+     "change": [
+      0.0410917125,
+      0.013829247504343467
+     ],
+     "lead of the network before": [
+      0.8244546781250002,
+      0.3069214006385311
+     ],
+     "lead of the network now": [
+      0.7833629656250001,
+      0.31108239200391713
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.304429828125,
+      0.28512368192675674
+     ],
+     "gain now": [
+      1.0185843875,
+      0.3740353111674879
+     ],
+     "change": [
+      -0.285845440625,
+      0.14619685235701532
+     ],
+     "lead of the network before": [
+      0.6337592625,
+      0.2435318049427021
+     ],
+     "lead of the network now": [
+      0.919604703125,
+      0.25814659919161026
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": {
+    "at walking pace the network is the better choice": true,
+    "from which speed on": 0.1,
+    "a filter is ahead at": [
+     0.0
+    ],
+    "walking harms the network": false
+   },
+   "now": {
+    "at walking pace the network is the better choice": true,
+    "from which speed on": 0.3,
+    "a filter is ahead at": [
+     0.0
+    ],
+    "walking harms the network": false
+   }
+  }
+ },
+ "walking, TAU-SRIR": {
+  "files": [
+   "walking_2_11",
+   "walking_2_13_tau"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": [
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.9999
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999
+    }
+   ],
+   "DNN-WPE": [
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.995
+    },
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999
+    }
+   ]
+  },
+  "settings now": {
+   "online WPE": [
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995,
+     "after": true
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999,
+     "after": true
+    }
+   ],
+   "DNN-WPE": [
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999,
+     "after": true
+    },
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.98,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99,
+     "after": true
+    }
+   ]
+  },
+  "seconds": {
+   "0.0 m/s, seconds 11 to 20": {
+    "network": [
+     1.3770171861946532,
+     0.24593328343890483
+    ],
+    "online WPE": {
+     "gain before": [
+      2.7192514076858814,
+      0.5584005962358438
+     ],
+     "gain now": [
+      2.81716065037594,
+      0.5559083349310593
+     ],
+     "change": [
+      0.09790924269005849,
+      0.01912022988368913
+     ],
+     "lead of the network before": [
+      -1.3422342214912282,
+      0.6944562003052953
+     ],
+     "lead of the network now": [
+      -1.4401434641812865,
+      0.6941805851539379
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      2.363481358082707,
+      0.5834994553448477
+     ],
+     "gain now": [
+      2.4185662317251455,
+      0.5859104462597043
+     ],
+     "change": [
+      0.05508487364243942,
+      0.006682461013814559
+     ],
+     "lead of the network before": [
+      -0.9864641718880536,
+      0.7249059160652312
+     ],
+     "lead of the network now": [
+      -1.0415490455304928,
+      0.7265064656157227
+     ]
+    }
+   },
+   "0.1 m/s, seconds 11 to 20": {
+    "network": [
+     1.3338951130952381,
+     0.248922012254012
+    ],
+    "online WPE": {
+     "gain before": [
+      1.622195850877193,
+      0.25022631930021566
+     ],
+     "gain now": [
+      1.8538059068504595,
+      0.2592091938965031
+     ],
+     "change": [
+      0.23161005597326648,
+      0.033986380482380535
+     ],
+     "lead of the network before": [
+      -0.2883007377819549,
+      0.4380563648742546
+     ],
+     "lead of the network now": [
+      -0.5199107937552213,
+      0.4484661220523153
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.5224140815580618,
+      0.27551074931071806
+     ],
+     "gain now": [
+      2.228947395989975,
+      0.25619737106559043
+     ],
+     "change": [
+      0.7065333144319131,
+      0.0582371136887199
+     ],
+     "lead of the network before": [
+      -0.18851896846282373,
+      0.46748598830505156
+     ],
+     "lead of the network now": [
+      -0.8950522828947368,
+      0.44386414696822557
+     ]
+    }
+   },
+   "0.3 m/s, seconds 11 to 20": {
+    "network": [
+     1.2760899654344193,
+     0.2167466909853883
+    ],
+    "online WPE": {
+     "gain before": [
+      0.8810684490392647,
+      0.2113678364942942
+     ],
+     "gain now": [
+      1.3145334908103592,
+      0.22118354083662345
+     ],
+     "change": [
+      0.4334650417710944,
+      0.054451605823887146
+     ],
+     "lead of the network before": [
+      0.3950215163951545,
+      0.3433636832599174
+     ],
+     "lead of the network now": [
+      -0.038443525375939834,
+      0.3536701408996705
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.8759026068295739,
+      0.2250106725837822
+     ],
+     "gain now": [
+      1.6919464861111113,
+      0.19954549399421373
+     ],
+     "change": [
+      0.8160438792815372,
+      0.17063147382985075
+     ],
+     "lead of the network before": [
+      0.4001873586048454,
+      0.37147767072058596
+     ],
+     "lead of the network now": [
+      -0.41585652067669177,
+      0.26861551609305373
+     ]
+    }
+   },
+   "1.0 m/s, seconds 11 to 20": {
+    "network": [
+     1.2449041814954052,
+     0.2245579323456056
+    ],
+    "online WPE": {
+     "gain before": [
+      0.8504786867167918,
+      0.20798391593520885
+     ],
+     "gain now": [
+      0.9255271182121972,
+      0.21055849596544812
+     ],
+     "change": [
+      0.07504843149540519,
+      0.012157489184373201
+     ],
+     "lead of the network before": [
+      0.39442549477861316,
+      0.33725189473568945
+     ],
+     "lead of the network now": [
+      0.319377063283208,
+      0.34019583971452916
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.6389423445071011,
+      0.19124935209484992
+     ],
+     "gain now": [
+      1.0855754590643276,
+      0.19024330902154307
+     ],
+     "change": [
+      0.4466331145572263,
+      0.05675194708644648
+     ],
+     "lead of the network before": [
+      0.6059618369883041,
+      0.3201750861901633
+     ],
+     "lead of the network now": [
+      0.15932872243107774,
+      0.3252245670970572
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": {
+    "network ahead at 1.0 m/s": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "network ahead at 0.3 m/s": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "walking harms the filters": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed"
+    },
+    "walking does not harm the network by 0.2 dB": "open"
+   },
+   "now": {
+    "network ahead at 1.0 m/s": {
+     "online WPE": "open",
+     "DNN-WPE": "open",
+     "both": "open"
+    },
+    "network ahead at 0.3 m/s": {
+     "online WPE": "open",
+     "DNN-WPE": "contradicted",
+     "both": "contradicted"
+    },
+    "walking harms the filters": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed"
+    },
+    "walking does not harm the network by 0.2 dB": "open"
+   }
+  }
+ },
+ "real recordings, RealMAN": {
+  "files": [
+   "realman_2_12",
+   "realman_2_13"
+  ],
+  "largest difference between the scores of the networks (dB)": 0.0,
+  "settings before": {
+   "online WPE": [
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.9999
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999
+    }
+   ],
+   "DNN-WPE": [
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.995
+    },
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999
+    }
+   ]
+  },
+  "settings now": {
+   "online WPE": [
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.995,
+     "after": true
+    },
+    {
+     "taps": 40,
+     "power_frames": 5,
+     "regularisation": 100.0,
+     "alpha": 0.999,
+     "after": true
+    }
+   ],
+   "DNN-WPE": [
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.999,
+     "after": true
+    },
+    {
+     "taps": 40,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.98,
+     "after": true
+    },
+    {
+     "taps": 20,
+     "power_frames": 3,
+     "regularisation": 1000.0,
+     "floor": 0.01,
+     "alpha": 0.99,
+     "after": true
+    }
+   ]
+  },
+  "seconds": {
+   "standing, seconds 11 to 20": {
+    "network": [
+     1.964606748251748,
+     0.36339212698270823
+    ],
+    "online WPE": {
+     "gain before": [
+      2.72383912004662,
+      0.2982950546539978
+     ],
+     "gain now": [
+      2.810440998445998,
+      0.3046966015189429
+     ],
+     "change": [
+      0.0866018783993784,
+      0.03788508257165237
+     ],
+     "lead of the network before": [
+      -0.7592323717948717,
+      0.46021560447716614
+     ],
+     "lead of the network now": [
+      -0.8458342501942504,
+      0.4580201596371026
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      2.744407704933955,
+      0.32774273016278105
+     ],
+     "gain now": [
+      2.8274560290404036,
+      0.3288206580764178
+     ],
+     "change": [
+      0.08304832410644912,
+      0.019845661352786353
+     ],
+     "lead of the network before": [
+      -0.7798009566822068,
+      0.5397181290726235
+     ],
+     "lead of the network now": [
+      -0.8628492807886557,
+      0.5429632918197543
+     ]
+    }
+   },
+   "brisk, seconds 11 to 20": {
+    "network": [
+     1.920501164529915,
+     0.27906601498017786
+    ],
+    "online WPE": {
+     "gain before": [
+      0.5481136383061382,
+      0.19210137911694808
+     ],
+     "gain now": [
+      1.0873664471639473,
+      0.19175052400165363
+     ],
+     "change": [
+      0.5392528088578088,
+      0.06349337093973462
+     ],
+     "lead of the network before": [
+      1.3723875262237766,
+      0.31310285473981775
+     ],
+     "lead of the network now": [
+      0.8331347173659673,
+      0.31911879402595283
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      0.8052566666666667,
+      0.21823050363063418
+     ],
+     "gain now": [
+      1.5026842026029523,
+      0.20698675350216197
+     ],
+     "change": [
+      0.6974275359362859,
+      0.17257544694622198
+     ],
+     "lead of the network before": [
+      1.1152444978632479,
+      0.35592510462530524
+     ],
+     "lead of the network now": [
+      0.41781696192696194,
+      0.2547393537108828
+     ]
+    }
+   },
+   "slow, seconds 11 to 20": {
+    "network": [
+     2.128443690814394,
+     0.4558709750666126
+    ],
+    "online WPE": {
+     "gain before": [
+      1.2040905271464646,
+      0.28860256177142524
+     ],
+     "gain now": [
+      1.4634467045454547,
+      0.28880980171220727
+     ],
+     "change": [
+      0.2593561773989899,
+      0.0777306435542321
+     ],
+     "lead of the network before": [
+      0.9243531636679292,
+      0.4021956302640821
+     ],
+     "lead of the network now": [
+      0.6649969862689393,
+      0.3927441402775248
+     ]
+    },
+    "DNN-WPE": {
+     "gain before": [
+      1.311668475378788,
+      0.3291086500616455
+     ],
+     "gain now": [
+      2.035339407354798,
+      0.42245292924989253
+     ],
+     "change": [
+      0.7236709319760102,
+      0.2013707178397258
+     ],
+     "lead of the network before": [
+      0.816775215435606,
+      0.40557034276332915
+     ],
+     "lead of the network now": [
+      0.09310428345959595,
+      0.34598375350338834
+     ]
+    }
+   }
+  },
+  "decision": {
+   "before": {
+    "1. walking shifts the balance towards the network": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "2. network ahead in the brisk recordings": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "3. filters ahead in the standing ones": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "step 2.11 holds in real recordings": true,
+    "decides nothing: brisk against slow": {
+     "online WPE": "open",
+     "DNN-WPE": "open"
+    },
+    "decides nothing: network ahead in the slow ones": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed"
+    }
+   },
+   "now": {
+    "1. walking shifts the balance towards the network": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "2. network ahead in the brisk recordings": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "3. filters ahead in the standing ones": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "confirmed",
+     "both": "confirmed"
+    },
+    "step 2.11 holds in real recordings": true,
+    "decides nothing: brisk against slow": {
+     "online WPE": "open",
+     "DNN-WPE": "open"
+    },
+    "decides nothing: network ahead in the slow ones": {
+     "online WPE": "confirmed",
+     "DNN-WPE": "open"
+    }
+   }
+  }
+ }
+}
