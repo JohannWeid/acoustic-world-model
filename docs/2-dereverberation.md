@@ -8,9 +8,9 @@ WPE anywhere except for a tie on four measured rooms. Against a WPE that is caus
 cold start, is level once that filter has heard 1 s of speech, and loses from 2 s on. A filter guided by the network (2.6) does not
 make up for the first second, but is the best method from the third on. Training the network on recordings of 21 s does not teach it to use
 what it heard before (2.7). When the speaker changes position, the filter has to start over and the network leads again
-for one to two seconds (2.8, 2.9). When the speaker moves all the time, the filters lose about half of their gain or more. The network is then ahead in the simulation from 0.3 m/s on (2.10) and in real
-recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but **not in seven measured rooms** (2.11). These are the numbers of 2.13:
-up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
+for one to two seconds (2.8, 2.9). When the speaker moves all the time, the filters lose about half of their gain or more. **The lead of the network is then one over filters with constant forgetting only**: in the simulation from 0.3 m/s on (2.10) and in real
+recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but not in seven measured rooms (2.11). Over a guided filter made for moving speakers it is 0.25 ± 0.29 dB in the real recordings, which is open (2.14).
+These are the numbers of 2.13 and 2.14: up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
 ## 2.1 Band-limited dereverberation, classical baselines
@@ -972,7 +972,7 @@ Limits of these numbers:
 
 ## 2.10 The speaker walks
 
-> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): at 0.3 and 1.0 m/s the network stays ahead, **at 0.1 m/s it no longer is** over DNN-WPE.
+> Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): at 0.3 and 1.0 m/s the network stays ahead, **at 0.1 m/s it no longer is** over DNN-WPE. Filters made for moving speakers were only tested in measured rooms and real recordings ([2.14](#214-filters-made-for-moving-speakers)).
 
 **Why.** After a jump the filter needs two to six seconds to learn the new position (2.8, 2.9). Someone who walks gives it no such time, so it could stay behind for good. That adaptive filters struggle with
 moving speakers is known ([Xiang et al. 2018](https://arxiv.org/abs/1802.08997), [Li et al. 2018](https://arxiv.org/abs/1812.08471), both with several microphones). I found no comparison with a network in two short searches,
@@ -1043,7 +1043,7 @@ Limits of these numbers:
 
 ## 2.11 The walking speaker in measured rooms
 
-> **The main result of this section does not hold.** With stronger filters ([2.13](#213-were-the-filters-at-their-best)) the network is not clearly ahead at 1.0 m/s, and at 0.3 m/s DNN-WPE is ahead of it.
+> **The main result of this section does not hold.** With stronger filters ([2.13](#213-were-the-filters-at-their-best)) the network is not clearly ahead at 1.0 m/s, and at 0.3 m/s DNN-WPE is ahead of it. Over filters made for moving speakers ([2.14](#214-filters-made-for-moving-speakers)) its lead is open at both speeds.
 
 **Why.** 2.10 is simulated throughout, and above 1.1 kHz its reverberation is only a model. The [TAU-SRIR DB](https://zenodo.org/records/6408611) (Politis, Adavanne and Virtanen, Tampere University) has impulse responses
 of nine rooms, measured every degree along circles and straight lines around a fixed microphone array. Speech can walk along them.
@@ -1131,6 +1131,7 @@ Limits of these numbers:
 ## 2.12 Real recordings of a moving loudspeaker
 
 > Measured again with stronger filters in [2.13](#213-were-the-filters-at-their-best): the three answers stay, but the lead in the brisk recordings is 0.83 instead of 1.37 dB (online WPE) and 0.42 instead of 1.12 dB (DNN-WPE). In the slow ones it is gone over DNN-WPE.
+> **Over a filter made for moving speakers ([2.14](#214-filters-made-for-moving-speakers)) the lead in the brisk recordings is open** (0.25 ± 0.29 dB).
 
 **Why.** Up to here dry speech was convolved with impulse responses, simulated or measured. [RealMAN](https://github.com/Audio-WestlakeU/RealMAN) (Yang et al. 2024, [paper](https://arxiv.org/abs/2406.19959), CC BY 4.0) has real recordings: Mandarin speech
 from a loudspeaker that stood in real rooms or was pushed through them, with its place every 0.1 s and the direct sound at the microphone.
@@ -1223,6 +1224,8 @@ Limits of these numbers:
 - One microphone of 32. The filters are those of 2.6 with the settings of the simulation. Methods for moving speakers or several microphones were not tested.
 
 ## 2.13 Were the filters at their best?
+
+> The filters of this section have a constant forgetting factor, and the leads over a moving speaker below are leads over such filters. [2.14](#214-filters-made-for-moving-speakers) adds filters made for moving speakers: over the better one the lead in real recordings is open.
 
 **Why.** They were not. Up to here online WPE and DNN-WPE put out each frame with the filter from before that frame and updated the filter afterwards, like `nara_wpe`. While planning the next step I saw that papers on Kalman filters for dereverberation
 ([Lemercier et al. 2022](https://arxiv.org/abs/2204.02741)) do it the other way round: update first, then put out the frame. That is just as causal and has the same latency of 32 ms. A trial on three validation recordings gained 0.2 to 0.6 dB. So the filters
@@ -1359,5 +1362,123 @@ Limits of these numbers:
 
 - The test recordings are not new. The scores of the networks on them were known when the filters were changed, those of the new filters were not, and nothing was chosen on them.
 - Not repeated: 2.5, online FCP, the 20 old rooms and AIR, and the seconds 11 to 20 of 2.7, where the filter was ahead already. The leads of the network in 2.5 and in the tables of 2.6 are probably too large by a similar amount.
-- One mistake of this kind was found late, by reading other papers. There may be more. The filters still have a constant forgetting factor; filters made for moving speakers are step 2.14 in [PLAN.md](../PLAN.md). With a lead of 0.42 dB that step can still turn the result for moving speakers around.
+- One mistake of this kind was found late, by reading other papers. There may be more. The filters still have a constant forgetting factor; filters made for moving speakers follow in [2.14](#214-filters-made-for-moving-speakers). They take the lead of 0.42 dB down to 0.25 ± 0.29 dB.
 - All limits of 2.6 to 2.12 stay: four test speakers in the simulated and convolved sets, one microphone, a loudspeaker instead of a person, an estimated target in RealMAN.
+
+## 2.14 Filters made for moving speakers
+
+**Why.** In 2.10 to 2.13 the network met filters with a constant forgetting factor. Such a filter can follow a moving speaker or estimate well, not both, and there are filters made for this case. A lead of 0.42 dB in real recordings says little as long as they are missing.
+
+**Method.** The rules were in [PLAN.md](../PLAN.md), and in the repository, before anything was tuned or scored. No new training. Two published ideas, each weighted with the power of the input ("tracking WPE", the counterpart of online WPE) and with that of the network's
+output ("tracking DNN-WPE", the counterpart of DNN-WPE), one microphone, delay of 48 ms, each frame put out after the update:
+
+- **Kalman filter** ([Braun and Habets 2016](https://doi.org/10.1109/LSP.2016.2616888), in the form of [Lemercier et al. 2022](https://arxiv.org/abs/2204.02741)). The filter is taken for a random walk: in every frame its uncertainty grows by a constant, where constant forgetting multiplies it. In bands and
+  at times without speech the uncertainty then does not run away.
+- **Varying forgetting** ([Xiang et al. 2018](https://arxiv.org/abs/1802.08997)). One forgetting factor for all bands: 0.99 for 3 s after the start and after every detected change, close to 1 otherwise. A change is detected when the smoothed relative change of the filters exceeds a threshold times its
+  lowest value of the last 35 frames.
+
+The tests check the Kalman filter and varying forgetting against slow textbook versions of the equations, that they turn into the filters of 2.13 when nothing grows and nothing varies, that no output depends on a later frame, and that both adapt faster than a filter with a long memory after a jump in a
+synthetic room.
+
+**Settings.** Chosen for each speed on the 40 validation recordings of 2.10, seconds 11 to 20, first network. Kalman filter: constant of -45, -55, -65 or -75 dB, 40, 20 or 10 taps, extended once where the best lay at an end (to -85 dB or 60 taps, for 0 m/s and, with the input's power,
+1.0 m/s). Varying forgetting: 40 or 20 taps, lowest steady factor 0.998 or 0.99, threshold 1.5 or 3. For each weight the idea with the better mean over 0.1, 0.3 and 1.0 m/s goes to the test. Gain in dB:
+
+| | 0 m/s | 0.1 m/s | 0.3 m/s | 1.0 m/s | Mean while moving |
+|---|---|---|---|---|---|
+| Online WPE (2.13) | +3.38 | +1.66 | +1.30 | +1.14 | +1.37 |
+| Weight from the input, **Kalman filter** | +3.46 | +1.58 | +1.26 | +1.12 | **+1.32** |
+| Weight from the input, varying forgetting | +3.35 | +1.46 | +1.15 | +1.13 | +1.25 |
+| Weight from the input, Kalman filter as published | +0.09 | +0.04 | -0.11 | -0.40 | -0.15 |
+| DNN-WPE (2.13) | +3.36 | +2.09 | +1.64 | +1.22 | +1.65 |
+| Weight from the network, **Kalman filter** | +3.67 | +2.45 | +1.98 | +1.49 | **+1.97** |
+| Weight from the network, varying forgetting | +3.32 | +1.72 | +1.38 | +1.19 | +1.43 |
+| Weight from the network, Kalman filter as published | -0.70 | -0.67 | -0.57 | -0.93 | -0.72 |
+| Mask network, first training | +2.82 | +2.83 | +2.90 | +2.78 | +2.84 |
+
+The Kalman filter wins for both weights. Its settings: -55 dB and 20 taps while moving (with the input's power at 1.0 m/s -65 dB and 40 taps), -75 dB and 60 taps at 0 m/s. With the network's power it is 0.3 to 0.4 dB better than DNN-WPE at every speed. **With the input's own power neither idea is better than
+constant forgetting** once somebody moves. The published form of the Kalman filter (-35 dB, 10 taps, the last change of the filter added to the constant) was made for two microphones and follows far too fast with one.
+
+```bash
+python scripts/tracking_filters.py --tune --jobs 5 --out results/tracking_2_14_settings.json   # 1.9 h
+python scripts/tracking_filters.py --test realman --settings results/tracking_2_14_settings.json --jobs 5 --out results/tracking_2_14_realman.json   # 2.2 h
+python scripts/tracking_filters.py --test tau --settings results/tracking_2_14_settings.json --jobs 5 --out results/tracking_2_14_tau.json   # 1.7 h
+python scripts/tracking_filters.py --best-of --jobs 5 --out results/tracking_2_14_best_of.json   # 0.9 h
+python scripts/tracking_filters.py --summarise --out results/tracking_2_14.json --figure results/tracking_2_14.svg
+```
+
+The test recordings, targets and groups are those of 2.12 (RealMAN) and 2.11 (TAU-SRIR). Each group gets the settings of the matching speed, as before (standing 0, slow 0.1, brisk 0.3 m/s). No device knows the speed, so this is an upper limit for the filters. The networks were scored again as a check:
+their scores are those of 2.13 in every second, so every difference comes from the filters.
+
+### Result
+
+SI-SDR gain in dB in the seconds 11 to 20, means over rooms with 95 % intervals (t distribution), four trainings averaged:
+
+| RealMAN, real recordings | Standing, 150 in 13 rooms | Slow, 92 in 8 rooms | Brisk, 149 in 13 rooms |
+|---|---|---|---|
+| Mask network | +1.96 ± 0.36 | **+2.13 ± 0.46** | **+1.92 ± 0.28** |
+| Online WPE (2.13) | +2.81 ± 0.30 | +1.46 ± 0.29 | +1.09 ± 0.19 |
+| Tracking WPE | +2.99 ± 0.31 | +1.39 ± 0.28 | +1.03 ± 0.19 |
+| DNN-WPE (2.13) | +2.83 ± 0.33 | +2.04 ± 0.42 | +1.50 ± 0.21 |
+| Tracking DNN-WPE | **+3.23 ± 0.31** | +2.03 ± 0.34 | +1.67 ± 0.23 |
+| Network minus tracking WPE, paired | -1.03 ± 0.44 | +0.74 ± 0.43 | +0.89 ± 0.32 |
+| **Network minus tracking DNN-WPE, paired** | -1.27 ± 0.43 | +0.10 ± 0.34 | **+0.25 ± 0.29** |
+| Tracking WPE minus online WPE, paired | +0.18 ± 0.05 | -0.07 ± 0.05 | -0.05 ± 0.03 |
+| Tracking DNN-WPE minus DNN-WPE, paired | +0.40 ± 0.15 | 0.00 ± 0.11 | +0.17 ± 0.11 |
+
+| TAU-SRIR, 140 recordings in 7 measured rooms | 0 m/s | 0.1 m/s | 0.3 m/s | 1.0 m/s |
+|---|---|---|---|---|
+| Mask network | +1.38 ± 0.25 | +1.33 ± 0.25 | +1.28 ± 0.22 | **+1.24 ± 0.22** |
+| Online WPE (2.13) | +2.82 ± 0.56 | +1.85 ± 0.26 | +1.31 ± 0.22 | +0.93 ± 0.21 |
+| Tracking WPE | **+3.10 ± 0.60** | +1.71 ± 0.25 | +1.21 ± 0.21 | +0.97 ± 0.21 |
+| DNN-WPE (2.13) | +2.42 ± 0.59 | **+2.23 ± 0.26** | **+1.69 ± 0.20** | +1.09 ± 0.19 |
+| Tracking DNN-WPE | +2.88 ± 0.56 | +2.02 ± 0.28 | +1.50 ± 0.22 | +1.15 ± 0.18 |
+| Network minus tracking WPE, paired | -1.72 ± 0.74 | -0.37 ± 0.45 | +0.06 ± 0.35 | +0.28 ± 0.34 |
+| Network minus tracking DNN-WPE, paired | -1.51 ± 0.69 | -0.68 ± 0.45 | -0.23 ± 0.33 | +0.10 ± 0.29 |
+| Tracking WPE minus online WPE, paired | +0.28 ± 0.06 | -0.15 ± 0.03 | -0.10 ± 0.02 | +0.04 ± 0.01 |
+| Tracking DNN-WPE minus DNN-WPE, paired | +0.47 ± 0.07 | -0.21 ± 0.08 | -0.19 ± 0.13 | +0.06 ± 0.05 |
+
+![SI-SDR gain of the mask network and of the filters with constant forgetting and with a Kalman filter, in real recordings with a standing, a slow and a brisk loudspeaker, and in seven measured rooms against the speed of the speaker](../results/tracking_2_14.svg)
+
+By the rules of the plan:
+
+| Question | Over tracking WPE | Over tracking DNN-WPE | Answer |
+|---|---|---|---|
+| 1. Is the network ahead in the brisk recordings of RealMAN? | confirmed | open | **open: the main result does not hold against filters made for moving speakers** |
+| 2. Is it ahead on TAU-SRIR at 1.0 m/s? | open | open | open |
+| 2. And at 0.3 m/s? | open | open | open (DNN-WPE of 2.13 is ahead there by 0.42 ± 0.27 dB) |
+| 3. Does following the speaker help in the brisk recordings (new filter minus the one of 2.13)? | contradicted (-0.05 ± 0.03 dB) | open (+0.17 ± 0.11 dB, less than 0.2) | no filter gains what the validation rooms promised |
+| Decides nothing: slow recordings of RealMAN | confirmed | open | open |
+| Decides nothing: TAU-SRIR at 0.1 m/s | open | contradicted | **the guided filter is ahead**, by 0.68 ± 0.45 dB |
+
+**So the lead of the network over a speaker who keeps moving is one over filters with constant forgetting.** Against the better of the two new filters it is 0.25 ± 0.29 dB in the brisk recordings, and no lead can be claimed.
+
+What the numbers show:
+
+- **Open does not mean gone.** The network is ahead of tracking DNN-WPE in 9 of 13 rooms and 66 % of the recordings, with each of the four trainings (+0.17 to +0.35 dB), median second +0.28 ± 0.26 dB. A lead of this size cannot be told from none with 13 rooms, whose interval is ± 0.29 dB wide.
+- **Over filters that run without any network the lead stays**: +0.83 ± 0.32 dB over online WPE and +0.89 ± 0.32 dB over tracking WPE in the brisk recordings, each in 12 of 13 rooms. The filter that catches up needs the output of the same network for its weights. For a speaker who keeps moving, the filter
+  behind the network adds nothing that could be shown in the real recordings. In the seven measured rooms it does, up to 0.3 m/s (DNN-WPE).
+- **Following the speaker with a Kalman filter is worth little.** On the simulated validation rooms it was worth 0.3 to 0.4 dB over DNN-WPE at every speed. Of that 0.17 dB is left in the brisk recordings and nothing in the slow ones, and on TAU-SRIR at 0.1 and 0.3 m/s constant forgetting is better by 0.2 dB. As in 2.13,
+  what wins in the simulation does not have to win in measured rooms.
+- **It pays when nobody moves.** There tracking DNN-WPE gains 0.40 ± 0.15 dB (RealMAN) and 0.47 ± 0.07 dB (TAU-SRIR) over DNN-WPE, and the lead of the filters over the network grows to 1.0 to 1.7 dB. That was not a question of the plan. The new filters also have 60 taps there instead of 40.
+  On the validation rooms the guided Kalman filter keeps about half of its gain with 40 taps (+3.51 instead of +3.67 dB, DNN-WPE +3.36 dB).
+- **The published varying forgetting did not get to the test.** On the validation rooms it was behind the Kalman filter for both weights.
+
+**The upper limit.** In every second of the moving recordings the best of twelve filters was taken, chosen with the target known (both weights; constant forgetting of 0.999, 0.995, 0.99 and 0.98, Kalman filter with -55 and -65 dB; 20 taps, first network):
+
+| First network, seconds 11 to 20 | Slow | Brisk |
+|---|---|---|
+| Mask network | +2.23 ± 0.46 | +2.05 ± 0.27 |
+| Best single filter of the twelve (tracking DNN-WPE, -55 dB) | +2.02 ± 0.34 | +1.69 ± 0.22 |
+| Best of twelve in every second | +2.35 ± 0.31 | +2.01 ± 0.23 |
+| Network minus best of twelve, paired | -0.12 ± 0.35 | +0.03 ± 0.32 |
+
+The network is not ahead of this limit, so a switch between such filters could in principle close the gap. But it would have to pick the best filter in nearly every second, without the target, only to draw level. The best single filter is the best one in 37 % of the seconds.
+
+Limits of these numbers:
+
+- **The filters were told the speed, the network was not.** Each group has its own settings. One setting for all speeds was not tested and should be worse for the filters.
+- The settings come from simulated rooms, where the network's lead is larger than in measured ones. Settings chosen in measured rooms could help the filters: on TAU-SRIR at 0.1 and 0.3 m/s the order of the two guided filters is the reverse of that on the validation rooms.
+- The test recordings are not new: the scores of the networks and of the older filters on them were known, those of the new filters were not, and nothing was chosen on them.
+- **The start and the change of position were not scored with these filters.** After a jump a Kalman filter could adapt faster than constant forgetting, so the leads of the network there (2.6, 2.8, 2.9, in the version of 2.13) are leads over filters with constant forgetting too.
+- Both ideas were published for several microphones, and both are my own implementations from the papers. They agree with the textbook equations, but were not compared with code of the authors.
+- One microphone, no noise added, SI-SDR only, a loudspeaker instead of a person and an estimated target in RealMAN, as in 2.12.
