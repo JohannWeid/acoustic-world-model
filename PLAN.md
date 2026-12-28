@@ -333,7 +333,30 @@ carries information up to 8 kHz. Two steps, in this order:
         (+0.17 ± 0.11 dB). Reported: slow recordings +0.74 ± 0.43 (confirmed) and +0.10 ± 0.34 dB (open); TAU-SRIR at 0.1 m/s: the guided Kalman filter is ahead by 0.68 ± 0.45 dB.
   - [x] Upper limit: the best of 12 filters in every second is level with the network (network minus that -0.12 ± 0.35 dB slow, +0.03 ± 0.32 dB brisk). So switching could close the gap only with a choice that is nearly always right.
   - [x] Computing time: 6.7 h on 28.12.2026 (settings 1.9 h, RealMAN 2.2 h, TAU-SRIR 1.7 h, best of twelve 0.9 h).
-  - [ ] Open: the start (2.6) and the change of position (2.8, 2.9) were not scored with the Kalman filters. After a jump they could adapt faster than constant forgetting, and the lead over DNN-WPE on ACE is only 0.65 ± 0.42 dB.
+  - [ ] Open: the start (2.6) and the change of position (2.8, 2.9) were not scored with the Kalman filters: step 2.15.
+- [ ] 2.15 **Do the first second and the time after a jump stay with the network?** They are what is left of its lead, and so far it only met filters with constant forgetting there, with settings chosen for the whole recording. Fixed on 28.12.2026, before anything was tuned or
+      scored, apart from the trial named here:
+  - [x] Tried beforehand on eight validation recordings each, first network, mean over the recordings, seconds 1 and 2. *Start:* network +2.6 and +2.9 dB; online WPE with the setting of 2.13 (40 taps) -0.2 and +2.1 dB, with 10 taps +1.2 and +2.5 dB; best DNN-WPE +1.7 and +2.6 dB;
+        Kalman filter guided by the network (-55 dB, 10 taps) +1.6 and +3.1 dB. *After the jump:* network +2.7 and +3.0 dB; DNN-WPE with the setting of 2.13 +1.0 and +2.6 dB; guided Kalman filter (-55 dB, 10 taps) +1.6 and +3.1 dB; varying forgetting, guided, only +0.6 and +0.8 dB,
+        it notices the jump too late. So short filters matter more than the Kalman filter does, the lead in the first second may shrink to about 1 dB, and **in the second one it may well be gone**.
+  - [ ] Opponents: for each weight (power of the input, power of the network's output) two filters. *For the whole recording:* the setting with the best mean over all seconds, what a device would use. *For the first seconds:* the setting with the best mean over the seconds 1 and 2
+        (after the start, or after the change). That one is an upper limit, because it is worse later and a device would have to know when to use it. Both are chosen among constant forgetting and the Kalman filter, after the change also varying forgetting. Output after the update.
+  - [ ] Settings on the 40 validation recordings of 2.13, first network. *Start* (10 s): Kalman -45, -55, -65, -75 dB; constant 0.9999, 0.999, 0.99; 40, 20, 10, 5 taps; regularisation 30, 100, 300 (input) or 300, 1000, 3000 (network).
+        *Change of position* (20 s, moved): Kalman -35, -45, -55, -65 dB; constant 0.998, 0.995, 0.99, 0.98; 40, 20, 10, 5 taps; varying forgetting with threshold 1.5 or 3 and 40 or 20 taps, steady factor 0.998; regularisation 100 and 1000. If the best value of a parameter lies at an end,
+        one step further is tried once, with the other parameters at their best values (constant by 10 dB, forgetting 0.99995, 0.98, 0.9995 or 0.97, taps 60 or 3, regularisation by a factor of 3).
+  - [ ] Test: the recordings of 2.13, so that every difference is paired. Start: 600 recordings in the 40 new rooms and 300 on MIT. Change of position: 300 in 40 simulated rooms and 150 on ACE (six rooms, t distribution). Four networks. Their scores must be those of 2.13.
+  - [ ] Decision, networks averaged, paired over rooms, 95 % intervals; ahead means at least 0.2 dB with the interval above 0, *confirmed*, *contradicted*, *open* as in 2.11:
+        1. *The first second of a recording stays with the network* if it is ahead of all four filters, on the new rooms and on MIT. The same for the second one, as a question of its own.
+        2. *The first second after a change of position stays with the network* if it is ahead of all four filters that run on, in the simulation and on ACE. The rule of 2.8, the seconds 1 and 2 together, is answered as well, as a question of its own.
+        3. *Going back to the network after a change is worth building*: the rule of 2.8 word for word, with the guided filter for the whole recording in place of DNN-WPE. Whether it restarts after the network is chosen on the validation rooms.
+  - [ ] What follows: if 1 or 2 is confirmed only against the two filters for the whole recording, every text says that a filter set for the first seconds catches up. If it is not confirmed against those either, the lead goes from the README, the top of docs/2 and the texts about the paper as
+        an answer and is reported as open or lost. The two seconds after a jump become one second wherever the second one is not confirmed.
+  - [ ] Reported, decides nothing: the four filters emptied at the change (on ACE the restarted DNN-WPE of 2.13 is already level, the network leads by 0.18 ± 0.32 dB in the two seconds), what the filters for the first seconds lose later, each training alone.
+  - [ ] Tests: the choice by both criteria and the step beyond the grid on made-up scores; with the settings of 2.13 the new script gives the stored scores of 2.13 on some recordings.
+  - [ ] Known weak points: the test recordings are not new, only the scores of the new filters on them are unknown. The settings come from simulated rooms, and in 2.14 those did not always carry over. The filters for the first seconds are chosen for the very seconds that are asked about, on purpose, on
+        other rooms and speakers.
+  - [ ] Computing time on the laptop, from 2.13 and the trial: settings 1.5 h, start 1.5 h, change of position 1.5 h, five processes, interrupted runs go on.
+  - [ ] Not part of this step: detecting the change, a filter that switches its settings, a second network, noise, other measures than SI-SDR.
 
 Acceptance: a table of SI-SDR, STOI and ViSQOL for unprocessed, classical and learned, on held-out
 simulated rooms and on measured rooms, with the model's failure cases listed.
