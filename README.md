@@ -15,6 +15,7 @@ time, in the first second of a recording and again in the first second after the
 the causal version of the classical method, even when that is set for this one second. After that the classical filter is ahead, and it gets better still when the
 network guides it. If the speaker keeps moving, the filters lose about half of their gain or more, but the network has no clear lead: in real recordings of a moving
 loudspeaker it is ahead of filters with constant forgetting, not clearly ahead of a guided filter made for moving speakers (0.25 ± 0.29 dB).
+All of this is shown for one design of network, trained on simulated rooms for this task.
 
 ## Results
 
@@ -29,6 +30,7 @@ loudspeaker it is ahead of filters with constant forgetting, not clearly ahead o
 | Does the network learn the room if it is trained on long recordings? | **No.** Trained on 21 s with its memory kept, it is 0.01 dB better in the seconds 11 to 20 than the same network whose memory was reset every 3 s, and 0.05 dB on MIT. Online WPE stays 1.33 and 2.06 dB ahead. | [2.7](docs/2-dereverberation.md#27-training-on-long-recordings) |
 | Does the network lead again when the speaker changes position? | **Yes, for one second.** In the first second after a jump to another position it is 1.92 dB ahead of online WPE in 40 simulated rooms and 1.62 dB in six measured ones (ACE), and at least 0.86 and 0.66 dB ahead of guided filters set for these seconds. In the second one the better of them is level. Going back to the network for 2 s and restarting the guided filter gains only 0.34 and 0.22 dB over ten seconds, in the measured rooms more than half of it through the restart. | [2.8](docs/2-dereverberation.md#28-the-speaker-changes-position), [2.9](docs/2-dereverberation.md#29-the-change-of-position-in-measured-rooms), [2.13](docs/2-dereverberation.md#213-were-the-filters-at-their-best), [2.15](docs/2-dereverberation.md#215-the-first-seconds-against-filters-set-for-them) |
 | And when the speaker walks? | **Only over filters with constant forgetting, and not in all data.** Movement costs the filters about half of their gain or more and the network hardly anything. In recordings of a loudspeaker that moves through 13 rooms at 0.25 to 0.5 m/s (RealMAN) the network is 0.83 dB ahead of online WPE and 0.42 dB of the guided filter. Over a guided filter made for moving speakers (Kalman) the lead is 0.25 ± 0.29 dB, which is open. In 40 simulated rooms it is 0.8 to 1 dB ahead of both from 0.3 m/s on. In seven measured rooms (TAU-SRIR) it is not: at 0.3 m/s the guided filter leads by 0.42 dB, at 1 m/s nobody is clearly ahead. If nobody moves, the filters are ahead by 0.8 to 1.7 dB. | [2.10](docs/2-dereverberation.md#210-the-speaker-walks), [2.11](docs/2-dereverberation.md#211-the-walking-speaker-in-measured-rooms), [2.12](docs/2-dereverberation.md#212-real-recordings-of-a-moving-loudspeaker), [2.13](docs/2-dereverberation.md#213-were-the-filters-at-their-best), [2.14](docs/2-dereverberation.md#214-filters-made-for-moving-speakers) |
+| Is that true of other networks as well? | **Not known.** Three published real-time networks (DPDFNet-8, UL-UNAS, GTCRN), made against noise first, gain at most 0.62 dB in simulated validation rooms, where the network trained here gains 2.65 dB. By the rule set before the download that is too little to put them against the filters. | [2.16](docs/2-dereverberation.md#216-networks-that-others-trained-and-published) |
 | Does a solver with three times the bandwidth change the first answer? | **No.** With rooms simulated at 48 kHz, valid up to 3.4 kHz instead of 1.1 kHz, WPE stays ahead by about the same margin. | [5.4](docs/5-kernels.md#54-the-solver-at-48-khz-valid-up-to-34-khz) |
 
 ### Speech dereverberation
@@ -113,7 +115,7 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
   ([details](docs/1-solver.md#corrections)). A first accuracy table for the C++ kernel rested on single runs, and
   the tests on Linux contradicted it ([details](docs/5-kernels.md)). The C++ speed-up was first summarised as 29 to
   590 times; at 128 x 128 it is only 17.
-- **Not done:** ViSQOL, training on measured rooms, recordings of a walking person (only of a moving loudspeaker), noise, and a surrogate on a coarser grid.
+- **Not done:** ViSQOL, training on measured rooms, recordings of a walking person (only of a moving loudspeaker), noise, a stronger network trained on the same rooms, and a surrogate on a coarser grid.
 
 ## Limits
 
@@ -132,7 +134,7 @@ on 160 simulated rooms and LibriSpeech. The rooms and speakers of the test are n
 ## Run it
 
 ```bash
-pip install -e ".[dev]"       # extras: ml (PyTorch), plot (figures), rl (milestone 4), kernels (C++), measured (step 2.11)
+pip install -e ".[dev]"       # extras: ml (PyTorch), plot (figures), rl (milestone 4), kernels (C++), measured (step 2.11), published (step 2.16)
 pytest                        # tests that need PyTorch, a GPU or the compiled kernel are skipped without them
 python scripts/rt60_demo.py   # the solver against a target reverberation time
 ```
@@ -140,7 +142,7 @@ python scripts/rt60_demo.py   # the solver against a target reverberation time
 The reports in `docs/` list the commands behind every number. Per-item results are in `results/`. Trained weights
 are not in the repository.
 
-About 250 tests check physics and mathematics rather than only that the code runs: arrival times against the speed of sound,
+About 260 tests check physics and mathematics rather than only that the code runs: arrival times against the speed of sound,
 stability, reciprocity, constant energy without damping and the right decay with it, mirror sources at walls, the
 hybrid impulse responses against a known one, causality of the network and of online WPE, the conservation laws of the corrected
 rollouts, and the C++ kernel against the numpy solver. GitHub Actions runs them on Linux and Windows; the two CUDA
@@ -188,6 +190,8 @@ Nothing is stored in the repository; scripts fetch or generate it into `data/` (
 | ACE Challenge corpus, single-microphone part (14 RIRs in seven rooms, 48 kHz) | Eaton, Gaubitch, Moore and Naylor 2016, [Zenodo](https://zenodo.org/records/6257551) | CC BY 4.0 | `scripts/fetch_measured_rirs.py --only ace` |
 | TAU-SRIR DB (impulse responses along paths in nine rooms, 24 kHz, 16.8 GB) | Politis, Adavanne and Virtanen, Audio Research Group at Tampere University, [Zenodo](https://zenodo.org/records/6408611), [paper](https://arxiv.org/abs/2006.01919) | experimental and non-commercial use only, with the copyright notice and credit; no audio made from it is in the repository | `scripts/fetch_tau_srir.py` |
 | RealMAN (real recordings of a standing and a moving loudspeaker, Mandarin, 48 kHz; 0.7 GB of it) | Yang et al. 2024, [Hugging Face](https://huggingface.co/datasets/AISHELL/RealMAN), [paper](https://arxiv.org/abs/2406.19959) | CC BY 4.0 (stated in the [authors' repository](https://github.com/Audio-WestlakeU/RealMAN)) | `scripts/fetch_realman.py` |
+| DPDFNet-8, weights (14.5 MB) | Rika et al. 2025, [Hugging Face](https://huggingface.co/Ceva-IP/DPDFNet), [paper](https://arxiv.org/abs/2512.16420) | Apache 2.0 | `scripts/fetch_published.py` |
+| UL-UNAS and GTCRN, weights and one example each (2.6 MB) | Rong et al. 2025 and 2024, [UL-UNAS](https://github.com/Xiaobin-Rong/ul-unas), [GTCRN](https://github.com/Xiaobin-Rong/gtcrn) | MIT | `scripts/fetch_published.py` |
 
 ## License
 

@@ -11,6 +11,7 @@ what it heard before (2.7). When the speaker changes position, the filter has to
 **Both leads last one second**: there the network stays ahead even of filters whose settings were chosen for the first seconds, by 0.4 to 0.9 dB. In the second one
 such a filter is level or ahead (2.15). When the speaker moves all the time, the filters lose about half of their gain or more. **The lead of the network is then one over filters with constant forgetting only**: in the simulation from 0.3 m/s on (2.10) and in real
 recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but not in seven measured rooms (2.11). Over a guided filter made for moving speakers it is 0.25 ± 0.29 dB in the real recordings, which is open (2.14).
+All this is shown for one design of network, trained on simulated rooms for this task. Three published networks, made against noise first, remove too little reverberation to be put in its place (2.16).
 These are the numbers of 2.13 to 2.15: up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
@@ -1613,3 +1614,49 @@ Limits of these numbers:
 - The test recordings are not new: the scores of the networks and of the filters of 2.13 on them were known, those of the new filters were not, and nothing was chosen on them.
 - The change of position is a jump at a known time. A person needs time to walk, and in 2.14 the network has no clear lead over a guided filter while somebody moves.
 - One microphone, no noise added, SI-SDR only, a target with the first 50 ms of the room, four test speakers, as in 2.6 to 2.9. Whether 0.4 to 1 dB in one second can be heard was not tested.
+
+## 2.16 Networks that others trained and published
+
+**Why.** Everything since 2.5 compares filters with one design of network, which I trained myself on my own simulated rooms, 12 minutes for each training. Whether "the first second belongs to the network" is true of networks or only of this one cannot be seen from that. So
+three ready-made networks were to meet the filters. **None of them removes enough reverberation to be an opponent. The question stays open.**
+
+**Method.** The rules were in [PLAN.md](../PLAN.md), and in the repository, before any weight file was downloaded. Wanted were networks for 16 kHz and one microphone that work frame by frame, were trained to remove late reverberation as well, and may be used freely:
+
+- *DPDFNet-8* ([code](https://github.com/ceva-ip/DPDFNet), [paper](https://arxiv.org/abs/2512.16420), 3.5 M parameters), trained with early reflections in the target, their length is not given
+- *UL-UNAS* ([code](https://github.com/Xiaobin-Rong/ul-unas), [paper](https://arxiv.org/abs/2503.00340), 0.17 M), target with the first 100 ms of the reflections
+- *GTCRN* ([code](https://github.com/Xiaobin-Rong/gtcrn), 0.05 M), trained on the same challenge data as UL-UNAS
+
+All three are made against noise first. They run with the authors' weights in ONNX Runtime, with their transform rebuilt in numpy (`awm.published`). On the 40 validation recordings of 2.15 (19 simulated rooms, 10 s from the start) a network had to gain at least 1.0 dB and wait for at most 64 ms.
+Only the best of those that pass would have met five filters on the test sets. Command: `scripts/published_network.py` (4 min), result file: `results/published_2_16.json`.
+
+**First, are they run correctly?**
+
+| Network | Waits for the input (ms) | Difference to the authors' own output (dB) | Dry speech with white noise, 5 dB before | Time needed, share of real time |
+|---|---|---|---|---|
+| DPDFNet-8 | 60.0 | no example published with the code | 16.0 dB | 0.37 |
+| UL-UNAS | 31.9 | -66 | 15.0 dB | 0.07 |
+| GTCRN | 31.9 | -71 | 14.6 dB | 0.05 |
+
+Yes. The two that come with an example give it back up to the rounding of 16-bit files, and all three do what they were made for: noise 5 dB below the speech goes down by another 10 dB. The waiting time is measured, by changing the input from one sample on and looking where the output first changes
+(mine: 32 ms). DPDFNet looks further ahead than the 40 ms I had read from its code. The output of none of them is delayed.
+
+**Result** (mean over 19 rooms, 95 % intervals with the t distribution, gain over the reverberant input):
+
+| Network | SI-SDR gain (dB) | Second 1 | Second 2 | STOI gain |
+|---|---|---|---|---|
+| DPDFNet-8 | -1.39 ± 1.16 | -4.34 | -0.63 | -0.023 ± 0.027 |
+| UL-UNAS | **+0.62 ± 0.34** | +0.00 | +0.63 | +0.019 ± 0.010 |
+| GTCRN | +0.40 ± 0.30 | -0.15 | +0.46 | +0.011 ± 0.007 |
+| My network, first training | +2.65 ± 0.45 | +2.08 | +2.90 | +0.047 ± 0.016 |
+
+By the rule, none is suitable: the best one stays below 1.0 dB, with the end of its interval at 0.95 dB. So no test set was touched, and no filter was set for them.
+
+What the numbers show:
+
+- **It is not the length of the early reflections.** Against targets with 100, 20, 5 and 1 ms of reflections instead of 50, none of the three gains more than 0.42 dB, and DPDFNet makes it worse against all of them. The targets of 20 ms and less were added after a trial on three recordings, STOI and the check with noise too.
+- **The network that is best against noise is the worst here.** DPDFNet lowers the SI-SDR most in the first second. Why was not examined.
+- **My network has a home advantage.** The validation rooms come from the simulator it was trained on, and the target is its own. The table says that the others cannot take its place in this comparison, not that it is the better network. With noise, which it has never heard, it was not run.
+
+What follows, by the rules: the lead in the first second is shown for **a network trained on simulated rooms for this task**, and for no other. A missing gain of networks made against noise says little about networks in general. That needs a stronger design trained on the same rooms (step 2.17 in the plan, an outline so far).
+
+Limits: 40 validation recordings, no noise, no measured room, one kind of measure for the decision (SI-SDR). Part of the speech behind DPDFNet, and probably behind the other two, comes from the same audiobooks as LibriSpeech. That could only have helped them.
