@@ -151,10 +151,24 @@ def test_both_phases_and_both_networks_draw_as_planned():
     assert draws(1, "short") != draws(1, "long") and draws(1, "short") != draws(2, "short")
 
 
-def test_16_bits_are_enough_for_the_stored_outputs():
+def test_16_bits_are_enough_for_the_stored_outputs(tmp_path):
     y = np.stack([syllables(1.0, seed=k) * 10.0**k for k in range(3)])
-    again = sn.unpack(sn.pack(y))
-    assert min(si_sdr(a, b) for a, b in zip(again, y)) > 70
+    sn.save_outputs(tmp_path / "outputs", y, inputs=y[:, ::1600])
+    assert min(si_sdr(sn.output(tmp_path / "outputs", i), y[i]) for i in range(3)) > 70
+    assert np.array_equal(np.load(tmp_path / "outputs.npz")["inputs"], y[:, ::1600])
+
+
+def test_a_guide_from_the_output_of_a_mask_is_that_mask_in_the_same_frames():
+    from awm.crn_numpy import apply_mask, stft
+
+    x = np.random.default_rng(0).standard_normal(FS).astype(np.float32)
+    mask = np.ones(stft(x).shape, dtype=np.float32)
+    mask[:, 60:] = 0.25
+    guide = sn.as_mask(apply_mask(mask, x), x)
+    n = min(guide.shape[1], mask.shape[1])
+    level = np.median(guide, axis=0)[:n]
+    assert np.allclose(level[5:57], 1, atol=0.02) and np.allclose(level[63 : n - 5], 0.25, atol=0.02)
+    assert 0.3 < level[59] < 1 and 0.25 < level[60] < 0.95  # the change lies between frame 59 and 60, not one frame off
 
 
 def test_who_goes_on_to_the_test_sets():
@@ -178,6 +192,24 @@ def test_the_four_questions():
     assert answers([1.0, 0.8, 0.5], {("mit", "c", "1"): (0.3, 0.4)}) == ["open", "confirmed", "open", 0, "confirmed"]
     assert answers([1.0, 0.8, 0.5], {("mit", "c", "2"): (-0.3, 0.1)}) == ["confirmed", "confirmed", "contradicted", 1, "confirmed"]
     assert answers([1.0], {("ace", "a", "1"): (-0.3, 0.1)})[1] == "contradicted"
+
+
+def test_three_guided_filters_and_a_shared_setting_is_scored_once():
+    chosen = {n: {"idea": sn.fs.KALMAN, "settings": {"taps": taps}} for n, taps in zip(sn.GUIDED.values(), (40, 10, 10))}
+    jobs, same = sn.jobs_of(chosen)
+    assert len(jobs) == 2 and same[sn.GUIDED[sn.ALONE]] == sn.GUIDED[sn.fs.EARLY] and {m for _, m, _ in jobs} == {sn.tc.TRACKING_DNN_WPE}
+
+
+def test_from_the_scores_to_the_four_answers():
+    """Made-up scores in 20 rooms: SpatialNet leads for three seconds after the start and for one after a change, and loses later."""
+    rng, rooms, summary = np.random.default_rng(0), np.repeat(np.arange(20), 2), {}
+    lead = {sn.fs.START: [1, 1, 1, 0, 0, 0, -1, -1, -1, -1], sn.fs.CHANGE: [0] * 10 + [1] + [0] * 9}
+    for name, (kind, *_) in sn.fs.SETS.items():
+        noise = lambda: 0.05 * rng.standard_normal((len(rooms), len(lead[kind])))
+        gains = {n: 2 + noise() for n in (*sn.BLIND, *sn.GUIDED.values())} | {sn.NETWORKS["spatialnet"]: 2 + noise() + lead[kind]}
+        summary[name] = sn.summarise(gains, rooms, kind)["online SpatialNet minus"]
+    assert all(len(s) == 5 for s in summary.values())
+    assert list(sn.verdict(summary).values()) == ["confirmed", "confirmed", "confirmed", 3, "contradicted"]
 
 
 SMALL = dict(num_layers=2, dim_hidden=16, dim_ffn=32, dim_squeeze=4)

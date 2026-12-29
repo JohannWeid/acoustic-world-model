@@ -2,19 +2,30 @@
 
     python scripts/stronger_network.py --enhance --sets val_start val_change --seeds 1 --device cuda --keep DIR    # where the networks were trained, a minute
     python scripts/stronger_network.py --choose --keep DIR --jobs 4 --out results/stronger_2_17_choice.json        # on the laptop
+    python scripts/stronger_network.py --tune start --keep DIR --jobs 5 --out results/stronger_2_17_settings_start.json    # also change
+    python scripts/stronger_network.py --enhance --networks spatialnet --sets val_start new mit move ace --seeds 1 2 3 4 --device cuda --keep DIR
+    python scripts/stronger_network.py --test new --keep DIR --jobs 5 --out results/stronger_2_17_new.json         # also mit, move, ace
+    python scripts/stronger_network.py --summarise --out results/stronger_2_17.json
 
 The rules are in PLAN.md, step 2.17. SpatialNet is too slow for the laptop's CPU, so its outputs are computed next to the training and stored (DIR/estimates, 16 bit, one scale for each recording); every score is
 computed from them here. --choose is the decision on the 40 validation recordings of step 2.15, with the first training of each network. SpatialNet goes on to the test sets only if it gains at least 0.5 dB more
 than our network after the same training and than the four networks of step 2.3; our network after the longer training only if it gains at least 0.2 dB more than those.
+
+--tune sets three filters guided by SpatialNet on the 40 validation recordings, with the grid of step 2.15 and its rule for the ends of the grid: for the whole recording, for the seconds 1 and 2 and for the
+first second alone. --test scores the four trainings and these filters on the recordings of step 2.15, where our networks and the two filters without a network have their scores already. Finished recordings
+are kept in <out>.partial, and the same command goes on from there. The guided filters see the finished output (`as_mask`), which knows up to 32 ms more than a filter frame may; with our network that is worth
+at most 0.06 dB to the filter on the validation recordings, and it is the filters that profit.
 """
 import argparse
 import json
 import os
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -26,10 +37,16 @@ import walking_speaker as ws  # noqa: E402
 from awm.audio import si_sdr_windows  # noqa: E402
 from awm.crn_numpy import enhance_numpy  # noqa: E402
 
-NETWORKS = {"spatialnet": "online SpatialNet", "ours": "our network, trained for longer"}
+NETWORKS = {"spatialnet": "online SpatialNet", "ours": "our network after the same training"}
 OLD = "our network of step 2.3, four trainings"
 STRONGER, WORTH_IT = 0.5, 0.2  # dB on the validation rooms
 VALIDATION = {"val_start": (fs.START, 40, fs.VALIDATION[fs.START]), "val_change": (fs.CHANGE, 40, fs.VALIDATION[fs.CHANGE])}
+TUNING = {fs.START: "val_start", fs.CHANGE: "val_change"}
+ALONE = "first second alone"
+GOALS = (fs.WHOLE, fs.EARLY, ALONE)
+GUIDED = {goal: f"guided by online SpatialNet, set for the {goal}" for goal in GOALS}
+BLIND = tuple(fs.NAMES["input", goal] for goal in (fs.WHOLE, fs.EARLY))  # scored in step 2.15
+SPANS = {**{str(s + 1): slice(s, s + 1) for s in range(10)}, "1 and 2": slice(0, 2), "3 to 10": slice(2, 10)}
 SETS = VALIDATION | {name: s[:3] for name, s in fs.SETS.items()}  # {name: (kind, recordings, dataset)}
 
 
@@ -40,14 +57,24 @@ def recording(name: str, i: int):
     return tc.recording(ds, i, 10) if kind == fs.START else pc.recordings(ds, i)[pc.MOVED]
 
 
-def pack(estimates: np.ndarray) -> dict:
-    """16 bit with one scale for each recording: the rounding is about 90 dB below the loudest sample."""
-    scale = np.abs(estimates).max(axis=1) / 32767
-    return {"estimates": np.round(estimates / scale[:, None]).astype(np.int16), "scale": scale}
+def save_outputs(stem: Path, outputs: np.ndarray, **more) -> None:
+    """All outputs of a network for a set, one after another in one FLAC file with 16 bit, and one scale for each recording: the rounding is about 90 dB below its loudest sample."""
+    scale = np.abs(outputs).max(axis=1) / 32767
+    sf.write(stem.with_suffix(".flac"), np.round(outputs / scale[:, None]).astype(np.int16).reshape(-1), 16000, subtype="PCM_16")
+    np.savez(stem.with_suffix(".npz"), scale=scale, samples=outputs.shape[1], **more)  # last, so that an interrupted run is noticed
 
 
-def unpack(stored) -> np.ndarray:
-    return stored["estimates"].astype(np.float64) * stored["scale"][:, None]
+def stem_of(keep, name: str, network: str, seed: int) -> Path:
+    return Path(keep) / "estimates" / f"{name}_{network}_seed{seed}"
+
+
+def output(stem: Path, i: int) -> np.ndarray:
+    """The stored output for recording i."""
+    about = np.load(stem.with_suffix(".npz"))
+    n = int(about["samples"])
+    with sf.SoundFile(stem.with_suffix(".flac")) as f:
+        f.seek(i * n)
+        return f.read(n, dtype="int16") * float(about["scale"][i])
 
 
 def enhance(args):
@@ -62,8 +89,8 @@ def enhance(args):
         n, inputs = args.n_items or SETS[name][1], None
         for network in args.networks:
             for seed in args.seeds:
-                out = folder / f"{name}_{network}_seed{seed}.npz"
-                if out.exists():
+                out = stem_of(args.keep, name, network, seed)
+                if out.with_suffix(".npz").exists() and out.with_suffix(".flac").exists():
                     print(f"{out.name} is there already")
                     continue
                 if inputs is None:
@@ -71,12 +98,8 @@ def enhance(args):
                 model, t0 = {"ours": load_model, "spatialnet": load_spatialnet}[network](args.keep / "runs" / f"{network}_2_17_seed{seed}.pt", args.device), time.time()
                 with torch.no_grad():
                     y = np.concatenate([model.enhance(torch.tensor(inputs[i : i + 2], device=args.device)).cpu().numpy() for i in range(0, n, 2)])
-                np.savez(out, **pack(y), inputs=inputs[:, ::1600])
+                save_outputs(out, y, inputs=inputs[:, ::1600])
                 print(f"{out.name}: {n} recordings, {time.time() - t0:.0f} s", flush=True)
-
-
-def estimates_of(keep: Path, name: str, network: str, seed: int) -> np.ndarray:
-    return unpack(np.load(keep / "estimates" / f"{name}_{network}_seed{seed}.npz"))
 
 
 def _old(i):
@@ -104,13 +127,13 @@ def choose(args):
     ds = fs.dataset(json.dumps({**SETS[name][2], "n_items": n}))
     rooms, gains = np.array([ds.draw(i)["room"] for i in range(n)]), {}
     for network, title in NETWORKS.items():
-        stored = np.load(args.keep / "estimates" / f"{name}_{network}_seed1.npz")
-        if not all(same_inputs(stored["inputs"], name, i) for i in range(n)):
+        stem, rows = stem_of(args.keep, name, network, 1), []
+        inputs = np.load(stem.with_suffix(".npz"))["inputs"]
+        if not all(same_inputs(inputs, name, i) for i in range(n)):
             sys.exit(f"{title}: the outputs belong to other recordings")
-        rows = []
-        for i, e in enumerate(unpack(stored)):
+        for i in range(n):
             x, y = recording(name, i)
-            rows.append(si_sdr_windows(e, y, 16000) - si_sdr_windows(x, y, 16000))
+            rows.append(si_sdr_windows(output(stem, i), y, 16000) - si_sdr_windows(x, y, 16000))
         gains[title] = np.array(rows)
     old = np.array(rr.run(_old, list(range(n)), args, ((), args.model, [1.0] * len(args.model), {})), dtype=float)  # (recordings, networks, seconds)
     gains[OLD] = old.mean(axis=1)
@@ -131,6 +154,142 @@ def show(result):
         print(f"online SpatialNet minus {title}: {cell(c['all'])}")
 
 
+# --- SpatialNet and the filters guided by it ---
+
+
+def as_mask(estimate: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """The mask (bins, frames) with which the guided filters of `awm.dereverb` see the power of any estimate. They multiply it with their own transform of x, frame t with column t - 1
+    (`dereverb._network_estimate`), so it is computed with that transform."""
+    from nara_wpe.utils import stft as wpe_stft
+
+    Y, D = (np.abs(wpe_stft(np.asarray(s, dtype=np.float64), size=512, shift=128)) for s in (x, estimate))
+    return (D / np.maximum(Y, 1e-12))[1:].T
+
+
+def levels(keep: Path, seeds) -> list[float]:
+    """The factor that brings each training's outputs to the level of the target, by the rule of step 2.6: least squares for each of the 40 validation recordings, then the median."""
+    out = []
+    for seed in seeds:
+        factors = []
+        for i in range(SETS["val_start"][1]):
+            e, y = output(stem_of(keep, "val_start", "spatialnet", seed), i), recording("val_start", i)[1]
+            factors.append(np.dot(e, y) / np.dot(e, e))
+        out.append(float(np.median(factors)))
+    return out
+
+
+def _score(i):
+    """{name: [gain per second for each training]} of recording i. `jobs`: [(name, method, settings)]."""
+    (name, keep, seeds), _, level, jobs = rr._state
+    (x, y), stems = recording(name, i), [stem_of(keep, name, "spatialnet", s) for s in seeds]
+    if not all(same_inputs(np.load(s.with_suffix(".npz"))["inputs"], name, i) for s in stems):
+        raise ValueError(f"{name}, recording {i}: the outputs belong to another recording")
+    seconds = (lambda e: si_sdr_windows(e, y, 16000)) if SETS[name][0] == fs.START else (lambda e: pc.windows(e, y, 16000))
+    base, estimates = seconds(x), [v * output(s, i) for v, s in zip(level, stems)]
+    masks = [as_mask(e, x).astype(np.float32) for e in estimates]
+    out = {NETWORKS["spatialnet"]: [seconds(e) for e in estimates], **{job: [seconds(tc.FILTERS[method](x, m, **settings)) for m in masks] for job, method, settings in jobs}}
+    return {job: [[None if np.isnan(v) else round(float(v), 4) for v in g - base] for g in gs] for job, gs in out.items()}
+
+
+def score_all(name, seeds, jobs, args, partial):
+    """{name: gains (recordings, trainings, seconds)} of a set, its rooms, and the level factors of the trainings."""
+    n, level = args.n_items or SETS[name][1], levels(args.keep, seeds)
+    head = json.dumps({"set": name, "seeds": list(seeds), "levels": level, "jobs": jobs, "n": n})
+    scores = rr.run(_score, list(range(n)), args, ((name, str(args.keep), list(seeds)), [], level, jobs), partial, head)
+    ds = fs.dataset(json.dumps({**SETS[name][2], "n_items": SETS[name][1]}))
+    return {job: np.array([s[job] for s in scores], dtype=float) for job in scores[0]}, np.array([ds.draw(i)["room"] for i in range(n)]), level
+
+
+def goals(gains, rooms, kind):
+    return {**fs.goals(gains, rooms, kind), ALONE: tc.curve(gains, rooms)["mean"][fs.FIRST[kind]]}
+
+
+def extension(rows, kind):
+    """One step beyond the grid for the best Kalman filter and the best constant forgetting of each goal, as in step 2.15."""
+    out = []
+    for goal in GOALS:
+        for idea in (fs.KALMAN, fs.CONSTANT):
+            for s in fs.beyond(kind, "network", fs.best(rows, "network", goal, idea)["settings"]):
+                if (idea, s) not in out:
+                    out.append((idea, s))
+    return out
+
+
+def tune(args):
+    kind = args.tune
+
+    def scored(options, partial):
+        gains, rooms, _ = score_all(TUNING[kind], [1], [(json.dumps([idea, s]), fs.filter_of("network", idea), s) for idea, s in options], args, partial)
+        row = lambda idea, s, g: {"weight": "network", "idea": idea, "settings": s, **goals(g, rooms, kind), "by_second": tc.curve(g, rooms)["mean"]}
+        return [row(idea, s, gains[json.dumps([idea, s])][:, 0]) for idea, s in options], row(NETWORKS["spatialnet"], {}, gains[NETWORKS["spatialnet"]][:, 0])
+
+    rows, network = scored([(idea, s) for w, idea, s in fs.grid(kind) if w == "network"], args.out.with_suffix(".partial"))
+    more, second = extension(rows, kind), args.out.with_name(args.out.stem + "_extension.partial")
+    if more:
+        print(f"the best lies at an end of the grid: {len(more)} settings more", flush=True)
+        rows += scored(more, second)[0]
+        second.unlink(missing_ok=True)
+    k = fs.FIRST[kind]
+    print("| filter | second 1 | second 2 | 1 and 2 | whole recording |\n|---|---|---|---|---|")
+    for title, r in {"": network, **{GUIDED[goal]: fs.best(rows, "network", goal) for goal in GOALS}}.items():
+        print(f"| {title}: {r['idea']} {r['settings']} | {r['by_second'][k]:+.2f} | {r['by_second'][k + 1]:+.2f} | {r[fs.EARLY]:+.2f} | {r[fs.WHOLE]:+.2f} |")
+    return {"args": tc.to_json(args), "chosen": {GUIDED[goal]: {q: fs.best(rows, "network", goal)[q] for q in ("idea", "settings")} for goal in GOALS}, "network": network, "scores": rows}
+
+
+def jobs_of(chosen):
+    """The three chosen filters; a setting that two of them share is scored once."""
+    jobs, same, seen = [], {}, {}
+    for name, c in chosen.items():
+        same[name] = seen.setdefault(json.dumps([c["idea"], c["settings"]]), name)
+        if same[name] == name:
+            jobs.append((name, fs.filter_of("network", c["idea"]), c["settings"]))
+    return jobs, same
+
+
+def test(args):
+    chosen = json.loads((fs.RESULTS / f"stronger_2_17_settings_{SETS[args.test][0]}.json").read_text(encoding="utf-8"))["chosen"]
+    jobs, same = jobs_of(chosen)
+    gains, rooms, level = score_all(args.test, args.seeds, jobs, args, args.out.with_suffix(".partial"))
+    rows = [{"method": name, "gain": [[[None if np.isnan(v) else v for v in s] for s in net] for net in g.tolist()]} for name, g in gains.items()]
+    return {"args": tc.to_json(args), "levels": level, "settings": chosen, "same as": same, "rooms": rooms.tolist(), "items": rows}
+
+
+def collect():
+    """The new scores next to the stored ones of step 2.15 on the same recordings, {set: (gains, rooms)}; gains are means over the four trainings, (recordings, seconds)."""
+    out = {}
+    for name, (old, rooms) in fs.collect().items():
+        r = json.loads((fs.RESULTS / f"stronger_2_17_{name}.json").read_text(encoding="utf-8"))
+        if r["rooms"] != np.array(rooms).tolist():
+            sys.exit(f"{name}: other recordings than in step 2.15")
+        new = {q["method"]: np.array(q["gain"], dtype=float) for q in r["items"]}
+        gains = {NETWORKS["spatialnet"]: new[NETWORKS["spatialnet"]], OLD: old[fs.NETWORK], **{n: old[n] for n in BLIND}, **{n: new[s] for n, s in r["same as"].items()}}
+        out[name] = {n: g.mean(axis=1) for n, g in gains.items()}, np.array(rooms)
+    return out
+
+
+def summarise(gains, rooms, kind):
+    """Curves of all methods and what SpatialNet is ahead of each, the seconds counted from the start or from the change of position."""
+    k, few = fs.FIRST[kind], pc.few(rooms)
+    shifted = lambda s: slice(k + s.start, k + s.stop)
+    minus = {n: {s: pc.paired(gains[NETWORKS["spatialnet"]], g, rooms, shifted(span)) for s, span in SPANS.items()} for n, g in gains.items() if n != NETWORKS["spatialnet"]}
+    return {"recordings": len(rooms), "rooms": len(np.unique(rooms)), "gain": {n: tc.curve(g, rooms, few) for n, g in gains.items()}, "online SpatialNet minus": minus}
+
+
+def show_test(result):
+    cell = lambda c: "{:+.2f} +- {:.2f}".format(*c[:2])
+    for name, s in result["summary"].items():
+        k = fs.FIRST[SETS[name][0]]
+        print(f"\n{fs.TITLES[name]}, {s['recordings']} recordings\n| gain in second | " + " | ".join(str(v + 1) for v in range(10)) + " |\n" + "|---" * 11 + "|")
+        for n, c in s["gain"].items():
+            print(f"| {n} | " + " | ".join(cell((c["mean"][k + v], c["half"][k + v])) for v in range(10)) + " |")
+        print("| online SpatialNet minus | second " + " | ".join(SPANS) + " |\n" + "|---" * (len(SPANS) + 1) + "|")
+        for n, d in s["online SpatialNet minus"].items():
+            print(f"| {n} | " + " | ".join(cell(d[q]) for q in SPANS) + " |")
+    print("\nby the rules:")
+    for question, answer in result["decision"].items():
+        print(f"  {question}: {answer}")
+
+
 def verdict(minus: dict) -> dict:
     """The four questions of the plan. minus: {set: {filter: {"1", "2", ..., "3 to 10": (mean, half width)}}}, the network minus each of its five filters."""
     ahead = lambda sets, when: ws.both(ws.answer(c[when]) for s in sets for c in minus[s].values())
@@ -147,7 +306,10 @@ def main():
     what = ap.add_mutually_exclusive_group(required=True)
     what.add_argument("--enhance", action="store_true")
     what.add_argument("--choose", action="store_true")
-    ap.add_argument("--keep", type=Path, required=True, help="the folder of train_stronger.py")
+    what.add_argument("--tune", choices=list(TUNING))
+    what.add_argument("--test", choices=list(fs.SETS))
+    what.add_argument("--summarise", action="store_true")
+    ap.add_argument("--keep", type=Path, default=Path("runs/step_2_17"), help="the folder of train_stronger.py")
     ap.add_argument("--sets", nargs="+", default=list(VALIDATION), choices=list(SETS))
     ap.add_argument("--networks", nargs="+", default=list(NETWORKS), choices=list(NETWORKS))
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
@@ -162,9 +324,19 @@ def main():
     if args.out is None:
         ap.error("--out is needed")
     os.environ.update({v: "1" for v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")})
-    result = choose(args)
-    show(result)
+    if args.choose:
+        result = choose(args)
+        show(result)
+    elif args.summarise:
+        warnings.filterwarnings("ignore", "Mean of empty slice|Degrees of freedom", RuntimeWarning)  # rooms whose recordings all pause in a second
+        result = {"summary": {n: summarise(g, rooms, SETS[n][0]) for n, (g, rooms) in collect().items()}}
+        opponents = (*BLIND, *GUIDED.values())
+        result["decision"] = verdict({n: {f: s["online SpatialNet minus"][f] for f in opponents} for n, s in result["summary"].items()})
+        show_test(result)
+    else:
+        result = tune(args) if args.tune else test(args)
     args.out.write_text(json.dumps(result), encoding="utf-8")
+    args.out.with_suffix(".partial").unlink(missing_ok=True)
     print(f"wrote {args.out}")
 
 

@@ -1,0 +1,62 @@
+{
+ "way": {
+  "precision": "bfloat16",
+  "compiled": true,
+  "lean": true
+ },
+ "speeds": {
+  "short": 7.329982402838886,
+  "long": 6.979172767044287
+ },
+ "speed": 7.239014740573668,
+ "hours": 36,
+ "tried": [
+  {
+   "precision": "float32",
+   "compiled": false,
+   "lean": true,
+   "speeds": {
+    "short": 3.6159443310992865,
+    "long": 3.431570736106615
+   },
+   "speed": 3.568018149202052
+  },
+  {
+   "precision": "float32",
+   "compiled": true,
+   "lean": true,
+   "speeds": {
+    "short": 4.9973283917389555,
+    "long": 4.4951235891664085
+   },
+   "speed": 4.861542904092308
+  },
+  {
+   "precision": "bfloat16",
+   "compiled": false,
+   "lean": true,
+   "speeds": {
+    "short": 4.487919848037156,
+    "long": 4.256310594838364
+   },
+   "speed": 4.427686163089713
+  },
+  {
+   "precision": "bfloat16",
+   "compiled": true,
+   "lean": true,
+   "speeds": {
+    "short": 7.2310712852723835,
+    "long": 6.874664996828988
+   },
+   "speed": 7.138549542450456
+  }
+ ],
+ "env": {
+  "python": "3.13.18",
+  "device": "cuda",
+  "torch": "2.14.1+cu130",
+  "workers": 2,
+  "gpu": "NVIDIA L4"
+ }
+}

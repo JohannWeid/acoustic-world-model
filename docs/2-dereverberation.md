@@ -1660,3 +1660,28 @@ What the numbers show:
 What follows, by the rules: the lead in the first second is shown for **a network trained on simulated rooms for this task**, and for no other. A missing gain of networks made against noise says little about networks in general. That needs a stronger design trained on the same rooms (step 2.17 in the plan).
 
 Limits: 40 validation recordings, no noise, no measured room, one kind of measure for the decision (SI-SDR). Part of the speech behind DPDFNet, and probably behind the other two, comes from the same audiobooks as LibriSpeech. That could only have helped them.
+
+## 2.17 A stronger network (not finished)
+
+**Why.** All leads of the network in this document belong to one small design. A reviewer will ask whether one second is a property of networks or of this one. So a second design is trained on the same kind of rooms and has to meet the same filters. **Up to now it is only shown that it is stronger. No test recording has been scored.**
+
+**The other network** is online SpatialNet ([Quan and Li 2024](https://arxiv.org/abs/2403.07675), the authors' code, retention variant): 8 layers, 1.8 M parameters with 257 frequency bins, complex output instead of a mask. It was made for several microphones, here it gets one. It waits for 31.6 ms of the input (measured), like mine,
+but needs far more computing: 48 G operations per second of audio, and on six threads of the laptop it ran 3.6 times slower than real time. So it is no candidate for a small device, it is a test of the claim.
+
+**Both networks got the same training**, by rules that were in the repository before it: 36 h of audio from 1000 new simulated rooms and the 251 speakers of LibriSpeech `train-clean-100`, in the same order, first pieces of 4 s, then recordings of 20 s with the state kept. The amount follows from a trial: it is what SpatialNet gets through
+in 5 h on an L4 GPU (4.8 h in the end, validation included; mine took 9 minutes). Command: `scripts/train_stronger.py`, notebook: `notebooks/colab_stronger.ipynb`.
+
+**Is it stronger?** 40 validation recordings of 10 s in 19 simulated rooms (`scripts/stronger_network.py --choose`, `results/stronger_2_17_choice.json`; gain in SI-SDR, means over rooms, 95 % intervals with the t distribution):
+
+| Network | Gain over 10 s (dB) | Second 1 | Second 2 |
+|---|---|---|---|
+| Online SpatialNet, first training | **+3.56 ± 0.50** | +2.18 | +3.74 |
+| My network after the same training | +2.56 ± 0.48 | +1.97 | +2.76 |
+| My network of 2.3, mean of four trainings | +2.61 ± 0.47 | +2.07 | +2.80 |
+
+Yes, by 1.01 ± 0.20 and 0.95 ± 0.19 dB, and over my network after the same training in each of the 19 rooms. The rule asked for 0.5 dB. Two things stand out:
+
+- **In the first second it is hardly better**: +0.21 ± 0.36 and +0.11 ± 0.35 dB, which is open. The whole gain comes from the second one on, where it is about 1 dB.
+- **More data does nothing for my network.** With six times the rooms, eight times the speakers and long recordings, but only 36 instead of 33 h of audio, it is level with the old trainings (-0.05 dB). More hours did little either (2.7, 117 h). So its design is the more likely limit. It therefore does not go to the test sets, and its scores of 2.15 stay.
+
+Next, by the plan: three more trainings of SpatialNet, three filters guided by it, and the test recordings of 2.15.
