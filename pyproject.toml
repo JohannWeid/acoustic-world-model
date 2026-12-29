@@ -11,6 +11,7 @@ plot = ["matplotlib"]
 rl = ["gymnasium"]
 kernels = ["cmake", "pybind11"]
 measured = ["h5py"]
+published = ["onnxruntime"]
 dev = ["pytest"]
 
 [build-system]
