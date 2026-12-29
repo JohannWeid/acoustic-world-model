@@ -1666,7 +1666,7 @@ Limits: 40 validation recordings, no noise, no measured room, one kind of measur
 **Why.** All leads of the network in this document belong to one small design. A reviewer will ask whether one second is a property of networks or of this one. So a second design is trained on the same kind of rooms and has to meet the same filters. **Up to now it is only shown that it is stronger. No test recording has been scored.**
 
 **The other network** is online SpatialNet ([Quan and Li 2024](https://arxiv.org/abs/2403.07675), the authors' code, retention variant): 8 layers, 1.8 M parameters with 257 frequency bins, complex output instead of a mask. It was made for several microphones, here it gets one. It waits for 31.6 ms of the input (measured), like mine,
-but needs far more computing: 48 G operations per second of audio, and on six threads of the laptop it ran 3.6 times slower than real time. So it is no candidate for a small device, it is a test of the claim.
+but needs far more computing: 48 G operations per second of audio. One thread of the laptop needs 5.6 s for a second of audio, against 0.10 s for my network (`--time`, `results/stronger_2_17_time.json`). So it is no candidate for a small device, it is a test of the claim.
 
 **Both networks got the same training**, by rules that were in the repository before it: 36 h of audio from 1000 new simulated rooms and the 251 speakers of LibriSpeech `train-clean-100`, in the same order, first pieces of 4 s, then recordings of 20 s with the state kept. The amount follows from a trial: it is what SpatialNet gets through
 in 5 h on an L4 GPU (4.8 h in the end, validation included; mine took 9 minutes). Command: `scripts/train_stronger.py`, notebook: `notebooks/colab_stronger.ipynb`.
@@ -1684,4 +1684,15 @@ Yes, by 1.01 ± 0.20 and 0.95 ± 0.19 dB, and over my network after the same tra
 - **In the first second it is hardly better**: +0.21 ± 0.36 and +0.11 ± 0.35 dB, which is open. The whole gain comes from the second one on, where it is about 1 dB.
 - **More data does nothing for my network.** With six times the rooms, eight times the speakers and long recordings, but only 36 instead of 33 h of audio, it is level with the old trainings (-0.05 dB). More hours did little either (2.7, 117 h). So its design is the more likely limit. It therefore does not go to the test sets, and its scores of 2.15 stay.
 
-Next, by the plan: three more trainings of SpatialNet, three filters guided by it, and the test recordings of 2.15.
+**The filters it has to meet** are the two without a network from 2.15 and three guided by SpatialNet itself, each set anew on the validation recordings (`--tune`, 94 settings for the start, 39 for the change of position). All that were chosen are Kalman filters. On the recordings they were set on:
+
+| Gain (dB) | Start: second 1 | second 2 | second 3 | seconds 1 to 10 | After a change: second 1 | second 2 | second 3 |
+|---|---|---|---|---|---|---|---|
+| Online SpatialNet | +2.18 | +3.74 | +3.68 | +3.56 | +3.09 | +3.72 | +2.86 |
+| Guided filter, set for the whole recording | +0.92 | +3.01 | +3.57 | +3.62 | +1.74 | +2.82 | +3.09 |
+| set for the seconds 1 and 2 | +1.50 | +3.04 | +3.42 | +3.38 | +2.09 | +3.14 | +2.65 |
+| set for the first second alone | +1.60 | +2.67 | +2.83 | +2.64 | +2.22 | +2.99 | +2.31 |
+
+Here SpatialNet is ahead of its filters in the second second as well, by 0.7 and 0.6 dB. My own network lost that second at the start, and after a change it was open (2.15, on the test recordings). These are the recordings on which the filters were chosen, without intervals, so it is a hint and no result.
+
+Next, by the plan: three more trainings of SpatialNet, then the test recordings of 2.15.

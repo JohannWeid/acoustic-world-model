@@ -3,6 +3,7 @@
     python scripts/stronger_network.py --enhance --sets val_start val_change --seeds 1 --device cuda --keep DIR    # where the networks were trained, a minute
     python scripts/stronger_network.py --choose --keep DIR --jobs 4 --out results/stronger_2_17_choice.json        # on the laptop
     python scripts/stronger_network.py --tune start --keep DIR --jobs 5 --out results/stronger_2_17_settings_start.json    # also change
+    python scripts/stronger_network.py --time --out results/stronger_2_17_time.json    # time of both networks on one CPU thread, 10 min
     python scripts/stronger_network.py --enhance --networks spatialnet --sets val_start new mit move ace --seeds 1 2 3 4 --device cuda --keep DIR
     python scripts/stronger_network.py --test new --keep DIR --jobs 5 --out results/stronger_2_17_new.json         # also mit, move, ace
     python scripts/stronger_network.py --summarise --out results/stronger_2_17.json
@@ -66,6 +67,33 @@ def save_outputs(stem: Path, outputs: np.ndarray, **more) -> None:
 
 def stem_of(keep, name: str, network: str, seed: int) -> Path:
     return Path(keep) / "estimates" / f"{name}_{network}_seed{seed}"
+
+
+def cpu_time(args) -> dict:
+    """How long each network needs for the first 10 s of validation recordings on one CPU thread, as a share of their length. The whole recording at once, so frame by frame it would be more."""
+    import platform
+
+    import torch
+
+    from awm.models import load_model
+    from awm.process import no_power_throttling
+    from awm.spatialnet import load_spatialnet
+
+    no_power_throttling()
+    torch.set_num_threads(1)
+    out = {"cpu": platform.processor(), "torch": torch.__version__, "recordings": args.n_items or 3, "share of real time": {}}
+    for network, title in NETWORKS.items():
+        model, shares = {"ours": load_model, "spatialnet": load_spatialnet}[network](args.keep / "runs" / f"{network}_2_17_seed1.pt"), []
+        for i in range(out["recordings"]):
+            x = torch.tensor(recording("val_start", i)[0][None], dtype=torch.float32)
+            with torch.no_grad():
+                model.enhance(x[:, :16000])
+                t0 = time.perf_counter()
+                model.enhance(x)
+            shares.append((time.perf_counter() - t0) / (x.shape[1] / 16000))
+        out["share of real time"][title] = shares
+        print(f"{title}: {float(np.median(shares)):.2f} s for a second of audio ({', '.join(f'{s:.2f}' for s in shares)})", flush=True)
+    return out
 
 
 def output(stem: Path, i: int) -> np.ndarray:
@@ -309,6 +337,7 @@ def main():
     what.add_argument("--tune", choices=list(TUNING))
     what.add_argument("--test", choices=list(fs.SETS))
     what.add_argument("--summarise", action="store_true")
+    what.add_argument("--time", action="store_true")
     ap.add_argument("--keep", type=Path, default=Path("runs/step_2_17"), help="the folder of train_stronger.py")
     ap.add_argument("--sets", nargs="+", default=list(VALIDATION), choices=list(SETS))
     ap.add_argument("--networks", nargs="+", default=list(NETWORKS), choices=list(NETWORKS))
@@ -334,7 +363,7 @@ def main():
         result["decision"] = verdict({n: {f: s["online SpatialNet minus"][f] for f in opponents} for n, s in result["summary"].items()})
         show_test(result)
     else:
-        result = tune(args) if args.tune else test(args)
+        result = tune(args) if args.tune else cpu_time(args) if args.time else test(args)
     args.out.write_text(json.dumps(result), encoding="utf-8")
     args.out.with_suffix(".partial").unlink(missing_ok=True)
     print(f"wrote {args.out}")

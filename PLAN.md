@@ -417,6 +417,8 @@ carries information up to 8 kHz. Two steps, in this order:
         The three are set anew on the 40 validation recordings with the grid of 2.15 and its rule for the ends of the grid, guided by the first training. Output after the update.
         Added on 29.12.2026, before any test recording was scored: the filters see the power of the finished output, brought to the level of the target by one factor for each training (rule of 2.6). A finished output knows up to 32 ms more than a filter frame may. With our network, where both ways exist, that changes the filters by
         +0.04 and -0.06 dB on the 40 validation recordings, so it is left as it is. If it helps anybody, it helps the filters.
+        Set on 29.12.2026, before the other trainings and before any output for a test recording existed (`results/stronger_2_17_settings_{start,change}.json`). All six are Kalman filters with 3 power frames; taps, regularisation and drift: start 40, 100, -65 dB (whole recording), 20, 300, -55 dB (seconds 1 and 2),
+        10, 300, -45 dB (first second alone); change of position 40, 1000, -55 dB, 20, 1000, -45 dB and 10, 1000, -45 dB.
   - [ ] Test: the recordings of 2.15, all paired. Start: 600 in the 40 new rooms, 300 on MIT. Change of position: 300 in 40 simulated rooms, 150 on ACE (six rooms, t distribution). Scores are the mean of the four trainings.
   - [ ] Decision, paired over rooms, 95 % intervals; ahead means at least 0.2 dB with the interval above 0, *confirmed*, *contradicted*, *open* as in 2.11:
         1. *The first second of a recording belongs to the stronger network too* if it is ahead of all five filters on the new rooms and on MIT.
