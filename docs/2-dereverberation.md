@@ -1657,6 +1657,6 @@ What the numbers show:
 - **The network that is best against noise is the worst here.** DPDFNet lowers the SI-SDR most in the first second. Why was not examined.
 - **My network has a home advantage.** The validation rooms come from the simulator it was trained on, and the target is its own. The table says that the others cannot take its place in this comparison, not that it is the better network. With noise, which it has never heard, it was not run.
 
-What follows, by the rules: the lead in the first second is shown for **a network trained on simulated rooms for this task**, and for no other. A missing gain of networks made against noise says little about networks in general. That needs a stronger design trained on the same rooms (step 2.17 in the plan, an outline so far).
+What follows, by the rules: the lead in the first second is shown for **a network trained on simulated rooms for this task**, and for no other. A missing gain of networks made against noise says little about networks in general. That needs a stronger design trained on the same rooms (step 2.17 in the plan).
 
 Limits: 40 validation recordings, no noise, no measured room, one kind of measure for the decision (SI-SDR). Part of the speech behind DPDFNet, and probably behind the other two, comes from the same audiobooks as LibriSpeech. That could only have helped them.
