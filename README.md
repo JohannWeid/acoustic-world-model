@@ -185,6 +185,7 @@ Nothing is stored in the repository; scripts fetch or generate it into `data/` (
 |---|---|---|---|
 | Simulated RIRs | this solver | - | `scripts/generate_rirs.py` |
 | LibriSpeech `dev-clean` (2703 utterances, 40 speakers, 16 kHz) | Panayotov et al. 2015, [openslr.org/12](https://www.openslr.org/12) | CC BY 4.0 | `scripts/fetch_librispeech.py` |
+| LibriSpeech `train-clean-100` (251 speakers, 6.4 GB; only for the training of step 2.17) | Panayotov et al. 2015, [openslr.org/12](https://www.openslr.org/12) | CC BY 4.0 | `scripts/fetch_librispeech.py --subset train-clean-100` |
 | AIR, Aachen Impulse Response database 1.4 (binaural RIRs, 48 kHz) | Jeub, Schaefer and Vary 2009, [RWTH Aachen IKS](https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database) | MIT (licence file in the archive) | `scripts/fetch_measured_rirs.py` |
 | MIT IR Survey (270 audio files of everyday places, 32 kHz) | Traer and McDermott 2016, [mcdermottlab.mit.edu](https://mcdermottlab.mit.edu/Reverb/IR_Survey.html) | none stated by the authors; mirrors list CC BY 4.0 | `scripts/fetch_measured_rirs.py` |
 | ACE Challenge corpus, single-microphone part (14 RIRs in seven rooms, 48 kHz) | Eaton, Gaubitch, Moore and Naylor 2016, [Zenodo](https://zenodo.org/records/6257551) | CC BY 4.0 | `scripts/fetch_measured_rirs.py --only ace` |
@@ -192,6 +193,7 @@ Nothing is stored in the repository; scripts fetch or generate it into `data/` (
 | RealMAN (real recordings of a standing and a moving loudspeaker, Mandarin, 48 kHz; 0.7 GB of it) | Yang et al. 2024, [Hugging Face](https://huggingface.co/datasets/AISHELL/RealMAN), [paper](https://arxiv.org/abs/2406.19959) | CC BY 4.0 (stated in the [authors' repository](https://github.com/Audio-WestlakeU/RealMAN)) | `scripts/fetch_realman.py` |
 | DPDFNet-8, weights (14.5 MB) | Rika et al. 2025, [Hugging Face](https://huggingface.co/Ceva-IP/DPDFNet), [paper](https://arxiv.org/abs/2512.16420) | Apache 2.0 | `scripts/fetch_published.py` |
 | UL-UNAS and GTCRN, weights and one example each (2.6 MB) | Rong et al. 2025 and 2024, [UL-UNAS](https://github.com/Xiaobin-Rong/ul-unas), [GTCRN](https://github.com/Xiaobin-Rong/gtcrn) | MIT | `scripts/fetch_published.py` |
+| Online SpatialNet, code (five files, 47 kB; step 2.17) | Quan and Li 2024, [GitHub](https://github.com/Audio-WestlakeU/NBSS), [paper](https://arxiv.org/abs/2403.07675) | MIT | `scripts/fetch_spatialnet.py` |
 
 ## License
 

@@ -116,10 +116,13 @@ def train(
     decay: bool = True,
     workers: int = 0,
     report=print,
+    clip: float = 5.0,
+    fall: range | None = None,
+    val_batch: int | None = None,
 ) -> dict:
     """Train on the recordings epochs.start * per_epoch ... epochs.stop * per_epoch, one block per epoch.
 
-    decay: the learning rate falls from `lr` to 0 along a cosine over these epochs; otherwise it stays.
+    decay: the learning rate falls from `lr` to 0 along a cosine over these epochs, or over the epochs `fall` of which these are a part; otherwise it stays.
     state_file: written after every epoch. If it exists, training goes on from there. On a CPU the result is the same as without
         the interruption (tests/test_long_training.py); a GPU adds its own rounding from run to run.
     Returns the last state: "model" and "optimizer" after the last epoch, "best_model" by validation, "history"."""
@@ -139,25 +142,29 @@ def train(
     first = state["epoch"] * per_epoch
     loader = torch.utils.data.DataLoader(
         recordings, batch_size=batch, sampler=range(first, epochs.stop * per_epoch), num_workers=workers, drop_last=True)
-    per_epoch_steps, steps = per_epoch // batch, len(epochs) * (per_epoch // batch)
+    per_epoch_steps = per_epoch // batch
     if per_epoch % batch:
         raise ValueError("an epoch must be a whole number of batches")
+    fall = epochs if fall is None else fall
+    before, fall_steps = (epochs.start - fall.start) * per_epoch_steps, len(fall) * per_epoch_steps
     model.train()
     losses, t0 = [], time.time()
     for step, (dry, index) in enumerate(loader, start=(state["epoch"] - epochs.start) * per_epoch_steps):
         for group in opt.param_groups:
-            group["lr"] = cosine(step, steps, lr) if decay else lr
+            group["lr"] = cosine(before + step, fall_steps, lr) if decay else lr
         x, y = reverb(dry, index)
         loss = piece_loss(enhance(model, x, piece, forget), y, piece)
         opt.zero_grad()
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), clip)
         opt.step()
         losses.append(loss.detach())
         if (step + 1) % per_epoch_steps:
             continue
         train_score = -float(torch.stack(losses).mean())  # waits for the GPU, so the time below is right
-        gains = validate(model, *val, piece, batch)
+        if not np.isfinite(train_score):  # before anything is saved
+            raise FloatingPointError(f"the loss broke down in epoch {epochs.start + (step + 1) // per_epoch_steps}")
+        gains = validate(model, *val, piece, val_batch or batch)
         score, seconds = float(np.mean(gains)), time.time() - t0
         epoch = epochs.start + (step + 1) // per_epoch_steps
         state["history"].append({"epoch": epoch, "train_si_sdr": train_score, "val_gain": score,
