@@ -8,6 +8,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import check_training_rooms as rooms_check  # noqa: E402
 import stronger_network as sn  # noqa: E402
 import train_stronger as ts  # noqa: E402
 from awm import spatialnet  # noqa: E402
@@ -210,6 +211,29 @@ def test_from_the_scores_to_the_four_answers():
         summary[name] = sn.summarise(gains, rooms, kind)["online SpatialNet minus"]
     assert all(len(s) == 5 for s in summary.values())
     assert list(sn.verdict(summary).values()) == ["confirmed", "confirmed", "confirmed", 3, "contradicted"]
+
+
+def test_gains_by_how_reverberant_the_input_is():
+    """Made-up scores: SpatialNet is 1 dB better where the input is reverberant and 2 dB worse where it is nearly dry; a group from two rooms is left out."""
+    rng, rooms = np.random.default_rng(0), np.repeat(np.arange(30), 4)
+    before = np.tile([0.0, 7.0, 20.0, 20.0], 30)
+    before[(before == 7) & (rooms > 1)] = 0.0
+    ours = 1 + 0.05 * rng.standard_normal((120, 20))
+    better = ours + np.where(before > 15, -2.0, 1.0)[:, None]
+    rows = sn.by_input({sn.NETWORKS["spatialnet"]: better, sn.OLD: ours}, rooms, before, 10)
+    assert [(r["from"], r["to"], r["recordings"], r["rooms"]) for r in rows] == [(None, 5.0, 58, 30), (15.0, None, 60, 30)]
+    np.testing.assert_allclose([r["online SpatialNet minus our network"][0] for r in rows], [1, -2], atol=1e-9)
+
+
+def test_training_rooms_are_compared_as_means_over_rooms():
+    """Three recordings of one room weigh as much as one of another."""
+    s = rooms_check.summary([[1, 5, 1, 1, 1], [1, 5, 1, 1, 1], [1, 5, 1, 1, 1], [2, 9, 3, 2, 1]])
+    assert s["rooms"] == 2 and s["input"][0] == 7 and [s[n][0] for n in rooms_check.NETWORKS] == [2, 1.5, 1]
+    assert s["online SpatialNet"][1] == pytest.approx(12.706 * 2 / 2**0.5 / 2**0.5, rel=1e-3)  # t distribution, one degree of freedom
+    # SpatialNet is ahead by 2 dB in its training rooms (room 1 counts once, not three times) and by 1 dB elsewhere, ours by 0.5 dB in both
+    training, validation = [[1, 5, 4, 1.5, 1]] * 3 + [[2, 5, 2, 1.5, 1]], [[1, 5, 2, 1.5, 1], [2, 5, 3, 2.5, 2]]
+    r = rooms_check.remembered({"training rooms": training, "validation rooms": validation})
+    assert [round(m, 9) for m, _ in r.values()] == [1, 0] and r["online SpatialNet"][1] == pytest.approx(1.96) and r["our network after the same training"][1] == 0
 
 
 SMALL = dict(num_layers=2, dim_hidden=16, dim_ffn=32, dim_squeeze=4)

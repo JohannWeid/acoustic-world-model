@@ -11,7 +11,8 @@ what it heard before (2.7). When the speaker changes position, the filter has to
 **Both leads last one second**: there the network stays ahead even of filters whose settings were chosen for the first seconds, by 0.4 to 0.9 dB. In the second one
 such a filter is level or ahead (2.15). When the speaker moves all the time, the filters lose about half of their gain or more. **The lead of the network is then one over filters with constant forgetting only**: in the simulation from 0.3 m/s on (2.10) and in real
 recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but not in seven measured rooms (2.11). Over a guided filter made for moving speakers it is 0.25 ± 0.29 dB in the real recordings, which is open (2.14).
-All this is shown for one design of network, trained on simulated rooms for this task. Three published networks, made against noise first, remove too little reverberation to be put in its place (2.16).
+**How much of this belongs to networks in general?** A second design, stronger in simulated rooms by 1.3 dB and trained on simulated rooms as well, also leads in the first second after a change of position, but at the start of a recording only in simulated rooms: on the measured MIT places it gains nothing in the first second (2.17).
+So the lead at the start is one of my network, not of networks. Three published networks, made against noise first, remove too little reverberation to be compared (2.16).
 These are the numbers of 2.13 to 2.15: up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
 of the network.
 
@@ -1661,9 +1662,10 @@ What follows, by the rules: the lead in the first second is shown for **a networ
 
 Limits: 40 validation recordings, no noise, no measured room, one kind of measure for the decision (SI-SDR). Part of the speech behind DPDFNet, and probably behind the other two, comes from the same audiobooks as LibriSpeech. That could only have helped them.
 
-## 2.17 A stronger network (not finished)
+## 2.17 A stronger network
 
-**Why.** All leads of the network in this document belong to one small design. A reviewer will ask whether one second is a property of networks or of this one. So a second design is trained on the same kind of rooms and has to meet the same filters. **Up to now it is only shown that it is stronger. No test recording has been scored.**
+**Why.** All leads of the network in this document belong to one small design. A reviewer will ask whether one second is a property of networks or of this one. So a second design is trained on the same kind of rooms and has to meet the same filters.
+**The answer: half of it.** The first second after a change of position belongs to the stronger network too. The first second of a recording does not: in simulated rooms it leads there, on the measured MIT places it does not. All rules were in the repository before the training, the settings of the filters before any test recording was scored.
 
 **The other network** is online SpatialNet ([Quan and Li 2024](https://arxiv.org/abs/2403.07675), the authors' code, retention variant): 8 layers, 1.8 M parameters with 257 frequency bins, complex output instead of a mask. It was made for several microphones, here it gets one. It waits for 31.6 ms of the input (measured), like mine,
 but needs far more computing: 48 G operations per second of audio. One thread of the laptop needs 5.6 s for a second of audio, against 0.10 s for my network (`--time`, `results/stronger_2_17_time.json`). So it is no candidate for a small device, it is a test of the claim.
@@ -1693,6 +1695,65 @@ Yes, by 1.01 ± 0.20 and 0.95 ± 0.19 dB, and over my network after the same tra
 | set for the seconds 1 and 2 | +1.50 | +3.04 | +3.42 | +3.38 | +2.09 | +3.14 | +2.65 |
 | set for the first second alone | +1.60 | +2.67 | +2.83 | +2.64 | +2.22 | +2.99 | +2.31 |
 
-Here SpatialNet is ahead of its filters in the second second as well, by 0.7 and 0.6 dB. My own network lost that second at the start, and after a change it was open (2.15, on the test recordings). These are the recordings on which the filters were chosen, without intervals, so it is a hint and no result.
+Here SpatialNet is ahead of its filters in the second second as well, by 0.7 and 0.6 dB. These are the recordings on which the filters were chosen, without intervals, so it is a hint and no result.
 
-Next, by the plan: three more trainings of SpatialNet, then the test recordings of 2.15.
+**The test** uses the recordings of 2.15 and four trainings of SpatialNet (`notebooks/colab_stronger_tests.ipynb`, then `--test` and `--summarise`; `results/stronger_2_17.json`). The first training was the weakest: after it the gain on the validation recordings of the training was +3.70 dB, after the others +4.19, +4.09 and +4.18 dB.
+In the last quarter it still rose by 0.13 to 0.24 dB, so with more training SpatialNet might get a little better.
+
+![Gain in SI-SDR per second of both networks and three filters, at the start and around a change of position, in simulated and in measured rooms](../results/stronger_2_17.svg)
+
+Online SpatialNet minus the others in dB, positive means that it is ahead (means over rooms and four trainings, 95 % intervals, ACE with the t distribution). "Best filter" is the one of the five that comes closest or is ahead:
+
+| Recordings | Against | Second 1 | Second 2 | Seconds 3 to 10 |
+|---|---|---|---|---|
+| Start, 40 simulated rooms (600) | best filter | **+0.84 ± 0.10** | **+0.40 ± 0.11** | -0.23 ± 0.15 |
+| | my network | +0.31 ± 0.15 | +1.03 ± 0.15 | +1.48 ± 0.14 |
+| Start, 139 places, MIT (300) | best filter | -0.21 ± 0.18 | -0.81 ± 0.20 | -1.62 ± 0.20 |
+| | my network | **-0.83 ± 0.22** | -0.14 ± 0.20 | +0.42 ± 0.16 |
+| Change, 40 simulated rooms (300) | best filter | **+1.52 ± 0.42** | +1.10 ± 0.46 | +0.62 ± 0.47 |
+| | my network | +0.44 ± 0.20 | +0.52 ± 0.19 | +1.03 ± 0.17 |
+| Change, 6 rooms, ACE (150) | best filter | **+0.69 ± 0.34** | -0.29 ± 0.39 | -0.58 ± 0.59 |
+| | my network | -0.08 ± 0.40 | -0.05 ± 0.27 | +0.67 ± 0.17 |
+
+By the rules of the plan (ahead of all five filters by at least 0.2 dB, in simulated and in measured rooms):
+
+1. *The first second of a recording belongs to the stronger network too*: **contradicted**, by MIT. There SpatialNet gains -0.02 ± 0.38 dB in the first second, my network +0.81 ± 0.22 dB. The filter set for this one second is narrowly ahead of it (0.21 ± 0.18 dB), the two set for the first seconds are level.
+2. *The first second after a change of position belongs to it too*: **confirmed**.
+3. *It keeps the lead for longer*: **contradicted**, again by MIT. In the simulated rooms alone it would hold: two seconds at the start.
+4. *It does not need the filter at all*: **contradicted**. From the third second on a filter that it guides is ahead of it, by 0.23 dB in the simulation and by 1.62 dB on MIT.
+
+So the plan's last case applies: **the lead at the start of a recording is a matter of the design, not a property of networks.** Only the one after a change of position is shown for two designs. The smallest leads there are 0.86 ± 0.43 (simulated) and 0.66 ± 0.31 dB (ACE) for my network and 1.52 ± 0.42 and 0.69 ± 0.34 dB for SpatialNet.
+Had I tested in simulated rooms only, I would have written that a stronger network leads for two seconds.
+
+**What happens on MIT?** This was looked at after the results and was not planned (`--look`, `results/stronger_2_17_look.json`). It is no fault of the calculation: all four trainings agree (-0.17 to +0.12 dB), and outputs computed again on the laptop differ from those of the GPU only by rounding (78 to 81 dB below the output, three recordings).
+What differs is how reverberant the recordings are. In the first second the input has an SI-SDR of 5.1 dB in the simulated rooms and of 13.7 dB on MIT (medians). By that number, gain in the first second:
+
+| SI-SDR of the input | Simulated: SpatialNet | my network | MIT: SpatialNet | my network |
+|---|---|---|---|---|
+| below 5 dB | +2.76 ± 0.32 | +2.29 ± 0.28 | +2.35 ± 0.83 | +1.62 ± 0.61 |
+| 5 to 10 dB | +2.68 ± 0.36 | +2.21 ± 0.34 | +1.91 ± 0.45 | +1.55 ± 0.35 |
+| 10 to 15 dB | +0.91 ± 0.69 | +1.04 ± 0.40 | +0.63 ± 0.33 | +1.05 ± 0.24 |
+| above 15 dB | -0.05 ± 0.70 | +0.41 ± 0.44 | **-1.52 ± 0.54** | +0.32 ± 0.36 |
+
+- **Where there is reverberation to remove, SpatialNet is the better one, in measured rooms as well.** Below 10 dB it is ahead of my network in both sets.
+- **It makes recordings worse that are nearly dry**, and on MIT 235 of 298 have more than 10 dB. My network on average does not. A mask that stays near 1 leaves the input alone, while SpatialNet puts out a new spectrum; that may be the reason, but it was not tested. How much of the loss comes from measured rooms being different
+  cannot be separated here, because the simulated set has only 41 recordings above 15 dB.
+
+**Two more things from the same look:**
+
+- **The first second stays with my network even if the stronger one guides the filter.** Over the three filters guided by SpatialNet it leads there by at least 0.53 ± 0.18 (simulated) and 0.62 ± 0.24 dB (MIT), after a change of position by 1.08 ± 0.53 and 0.76 ± 0.51 dB (ACE).
+- **A stronger network is the better guide later on, but hardly in measured rooms.** Filters set for the whole recording gain, in the seconds 3 to 10, 0.42 ± 0.09 dB more with SpatialNet than with my network in the simulated rooms, 0.13 ± 0.07 dB on MIT, 0.57 ± 0.13 dB after a change of position in the simulation and 0.00 ± 0.11 dB on ACE.
+
+**Do the networks remember their training rooms?** There is no sign of it. New pieces of 4 s with the validation speakers (`scripts/check_training_rooms.py`, `results/training_rooms_2_17.json`, 150 for each group of rooms, first training of each network, gain in dB as mean over rooms):
+
+| | 137 of the 1000 training rooms | 20 validation rooms |
+|---|---|---|
+| online SpatialNet | +3.28 ± 0.22 | +3.13 ± 0.51 |
+| my network after the same training | +2.59 ± 0.19 | +2.47 ± 0.40 |
+| my network of step 2.3, trained in other rooms | +2.63 ± 0.19 | +2.57 ± 0.39 |
+
+All three gain a little more in the first group, also the network that was never trained in it. Measured against that one, SpatialNet is 0.08 ± 0.19 dB better in its own rooms and my network 0.05 ± 0.05 dB, so more than about 0.3 dB is ruled out. The training speakers were not checked: their recordings are only on the
+rented GPU.
+
+**What this does not show.** It is one more design with one recipe, not all networks. SpatialNet was made for several microphones and trained in its paper with far more audio. Both networks were trained on simulated rooms only; whether SpatialNet would keep the first second on MIT after training with measured or with drier rooms is open.
+Only SI-SDR was measured, there is no noise, and the test recordings were used before (2.15). Moving speakers were not part of this step.

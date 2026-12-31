@@ -313,8 +313,8 @@ def show(result):
             print(f"    {s}: " + "; ".join(f"{n}: {v}" for n, v in each.items()))
 
 
-def plot(summary, path):
-    """Gain per second around the start and around the change of position."""
+def plot(summary, path, lines=None, until=5):
+    """Gain per second around the start and around the change of position. `lines`: (method, label, colour, line style, marker, its filling); the default is the figure of step 2.15."""
     import matplotlib
 
     matplotlib.use("svg")  # the Agg backend's DLL is blocked on the development laptop
@@ -323,13 +323,13 @@ def plot(summary, path):
     ink, ink2, line, orange, blue = "#191919", "#666666", "#e5e5e5", "#f47230", "#257de0"
     plt.rcParams.update({"font.size": 9, "font.family": "sans-serif", "svg.fonttype": "none", "svg.hashsalt": "awm", "axes.edgecolor": ink2, "axes.labelcolor": ink,
                          "xtick.color": ink2, "ytick.color": ink2, "axes.spines.top": False, "axes.spines.right": False})
-    lines = ((NETWORK, "mask network", orange, "-", "o", orange), (NAMES["input", WHOLE], "filter without network, set for the whole recording", blue, "-", "o", blue),
+    lines = lines or ((NETWORK, "mask network", orange, "-", "o", orange), (NAMES["input", WHOLE], "filter without network, set for the whole recording", blue, "-", "o", blue),
              (NAMES["input", EARLY], "the same, set for the first seconds", blue, ":", "o", "white"), (NAMES["network", WHOLE], "filter guided by the network, set for the whole recording", blue, "-", "s", blue),
              (NAMES["network", EARLY], "the same, set for the first seconds", blue, ":", "s", "white"))
     fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.6), sharey=True)
     for ax, name in zip(axes.flat, SETS):
         kind = SETS[name][0]
-        seconds = np.arange(0 if kind == START else -2, 5)
+        seconds = np.arange(0 if kind == START else -2, until)
         ax.axhline(0, color=ink2, lw=0.8)
         ax.grid(axis="y", color=line, lw=0.8)
         ax.set_axisbelow(True)

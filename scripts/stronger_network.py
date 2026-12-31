@@ -6,7 +6,8 @@
     python scripts/stronger_network.py --time --out results/stronger_2_17_time.json    # time of both networks on one CPU thread, 10 min
     python scripts/stronger_network.py --enhance --networks spatialnet --sets val_start new mit move ace --seeds 1 2 3 4 --device cuda --keep DIR
     python scripts/stronger_network.py --test new --keep DIR --jobs 5 --out results/stronger_2_17_new.json         # also mit, move, ace
-    python scripts/stronger_network.py --summarise --out results/stronger_2_17.json
+    python scripts/stronger_network.py --summarise --out results/stronger_2_17.json --figure results/stronger_2_17.svg
+    python scripts/stronger_network.py --look --out results/stronger_2_17_look.json    # added after the results, 5 min
 
 The rules are in PLAN.md, step 2.17. SpatialNet is too slow for the laptop's CPU, so its outputs are computed next to the training and stored (DIR/estimates, 16 bit, one scale for each recording); every score is
 computed from them here. --choose is the decision on the 40 validation recordings of step 2.15, with the first training of each network. SpatialNet goes on to the test sets only if it gains at least 0.5 dB more
@@ -16,6 +17,9 @@ than our network after the same training and than the four networks of step 2.3;
 first second alone. --test scores the four trainings and these filters on the recordings of step 2.15, where our networks and the two filters without a network have their scores already. Finished recordings
 are kept in <out>.partial, and the same command goes on from there. The guided filters see the finished output (`as_mask`), which knows up to 32 ms more than a filter frame may; with our network that is worth
 at most 0.06 dB to the filter on the validation recordings, and it is the filters that profit.
+
+--look was added after the results, to understand them: the gain in the first second by how reverberant its input is, our network against the filters guided by SpatialNet, those against the filters guided by
+our network, and a few outputs of the GPU computed again on the CPU.
 """
 import argparse
 import json
@@ -47,6 +51,7 @@ ALONE = "first second alone"
 GOALS = (fs.WHOLE, fs.EARLY, ALONE)
 GUIDED = {goal: f"guided by online SpatialNet, set for the {goal}" for goal in GOALS}
 BLIND = tuple(fs.NAMES["input", goal] for goal in (fs.WHOLE, fs.EARLY))  # scored in step 2.15
+EDGES = (-np.inf, 5.0, 10.0, 15.0, np.inf)  # dB, SI-SDR of the input in the first second
 SPANS = {**{str(s + 1): slice(s, s + 1) for s in range(10)}, "1 and 2": slice(0, 2), "3 to 10": slice(2, 10)}
 SETS = VALIDATION | {name: s[:3] for name, s in fs.SETS.items()}  # {name: (kind, recordings, dataset)}
 
@@ -303,6 +308,14 @@ def summarise(gains, rooms, kind):
     return {"recordings": len(rooms), "rooms": len(np.unique(rooms)), "gain": {n: tc.curve(g, rooms, few) for n, g in gains.items()}, "online SpatialNet minus": minus}
 
 
+def plot(summary, path):
+    """The figure of step 2.15 with both networks and three of the five filters (the other two are in the tables)."""
+    black, orange, blue = "#191919", "#f47230", "#257de0"
+    fs.plot(summary, path, ((NETWORKS["spatialnet"], "online SpatialNet", black, "-", "D", black), (OLD, "mask network of step 2.3", orange, "-", "o", orange),
+                            (BLIND[0], "filter without network, set for the whole recording", blue, "-", "o", blue), (GUIDED[fs.WHOLE], "filter guided by SpatialNet, set for the whole recording", blue, "-", "s", blue),
+                            (GUIDED[fs.EARLY], "the same, set for the first seconds", blue, ":", "s", "white")))
+
+
 def show_test(result):
     cell = lambda c: "{:+.2f} +- {:.2f}".format(*c[:2])
     for name, s in result["summary"].items():
@@ -329,6 +342,65 @@ def verdict(minus: dict) -> dict:
             "4. it does not need the filter at all": ahead(start, "3 to 10")}
 
 
+def by_input(gains, rooms, before, k):
+    """Gains in second k for the recordings whose input there has an SI-SDR `before` within each pair of EDGES, and SpatialNet minus our network."""
+    out = []
+    for low, high in zip(EDGES[:-1], EDGES[1:]):
+        m = (before >= low) & (before < high)
+        if len(np.unique(rooms[m])) < 3:
+            continue  # no interval worth the name
+        few = pc.few(rooms[m])
+        one = lambda g: [float(v[0]) for v in tc.interval(tc.by_room(g[m][:, [k]], rooms[m]), few)]
+        out.append({"from": None if np.isinf(low) else low, "to": None if np.isinf(high) else high, "recordings": int(m.sum()), "rooms": len(np.unique(rooms[m])),
+                    "gain": {n: one(g) for n, g in gains.items()}, "online SpatialNet minus our network": one(gains[NETWORKS["spatialnet"]] - gains[OLD])})
+    return out
+
+
+def _before(job):
+    """SI-SDR of the input in the first second of recording i, counted from the start or the change of position."""
+    name, i = job
+    x, y = recording(name, i)
+    kind = SETS[name][0]
+    return float((si_sdr_windows(x, y, 16000) if kind == fs.START else pc.windows(x, y, 16000))[fs.FIRST[kind]])
+
+
+def again(keep: Path, name="mit", items=(0, 100, 200), seconds=3) -> list[float]:
+    """How far the stored outputs of the GPU (first training) are from the same network on this CPU, in dB below the output. The network is causal, so the beginning of a recording is enough."""
+    import torch
+
+    from awm.spatialnet import load_spatialnet
+
+    model, stem, out = load_spatialnet(keep / "runs" / "spatialnet_2_17_seed1.pt"), stem_of(keep, name, "spatialnet", 1), []
+    for i in items:
+        x = torch.tensor(recording(name, i)[0][None, : seconds * 16000], dtype=torch.float32)
+        with torch.no_grad():
+            y = model.enhance(x)[0].numpy()[: (seconds - 1) * 16000]
+        out.append(float(10 * np.log10(np.sum((output(stem, i)[: len(y)] - y) ** 2) / np.sum(y**2))))
+    return out
+
+
+def look(args):
+    out, first = {"GPU against CPU, dB": again(args.keep)}, fs.collect()
+    print("outputs of the GPU against this CPU: " + ", ".join(f"{v:.0f} dB" for v in out["GPU against CPU, dB"]), flush=True)
+    for name, (gains, rooms) in collect().items():
+        k, n = fs.FIRST[SETS[name][0]], len(rooms)
+        with rr.ProcessPoolExecutor(args.jobs) as pool:
+            before = np.array(list(pool.map(_before, [(name, i) for i in range(n)], chunksize=10)))
+        pair = lambda a, b, span: pc.paired(a, b, rooms, span)
+        ours = {q: first[name][0][fs.NAMES["network", q]].mean(axis=1) for q in (fs.WHOLE, fs.EARLY)}  # the filters guided by our network
+        out[name] = {"input in the first second, quartiles": np.nanquantile(before, [0.25, 0.5, 0.75]).tolist(), "by input": by_input(gains, rooms, before, k),
+                     "our network minus": {f: pair(gains[OLD], gains[f], slice(k, k + 1)) for f in GUIDED.values()},
+                     "guided by SpatialNet minus guided by our network": {q: {s: pair(gains[GUIDED[q]], g, slice(k + v.start, k + v.stop)) for s, v in SPANS.items() if s in ("1", "2", "3 to 10")} for q, g in ours.items()}}
+        cell = lambda c: "{:+.2f} +- {:.2f}".format(*c[:2])
+        print(f"\n{fs.TITLES[name]}, input in the first second {out[name]['input in the first second, quartiles'][1]:.1f} dB (median)\n| input (dB) | recordings, rooms | SpatialNet | ours | difference |\n|---|---|---|---|---|")
+        for b in out[name]["by input"]:
+            print(f"| {b['from']} to {b['to']} | {b['recordings']}, {b['rooms']} | {cell(b['gain'][NETWORKS['spatialnet']])} | {cell(b['gain'][OLD])} | {cell(b['online SpatialNet minus our network'])} |")
+        print("our network minus, second 1: " + "; ".join(f"{f}: {cell(c)}" for f, c in out[name]["our network minus"].items()))
+        for q, d in out[name]["guided by SpatialNet minus guided by our network"].items():
+            print(f"filter set for the {q}, guided by SpatialNet minus by our network: " + "; ".join(f"second {s}: {cell(c)}" for s, c in d.items()), flush=True)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
@@ -338,6 +410,7 @@ def main():
     what.add_argument("--test", choices=list(fs.SETS))
     what.add_argument("--summarise", action="store_true")
     what.add_argument("--time", action="store_true")
+    what.add_argument("--look", action="store_true")
     ap.add_argument("--keep", type=Path, default=Path("runs/step_2_17"), help="the folder of train_stronger.py")
     ap.add_argument("--sets", nargs="+", default=list(VALIDATION), choices=list(SETS))
     ap.add_argument("--networks", nargs="+", default=list(NETWORKS), choices=list(NETWORKS))
@@ -347,6 +420,7 @@ def main():
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--figure", type=Path, default=None, help="with --summarise")
     args = ap.parse_args()
     if args.enhance:
         return enhance(args)
@@ -362,8 +436,10 @@ def main():
         opponents = (*BLIND, *GUIDED.values())
         result["decision"] = verdict({n: {f: s["online SpatialNet minus"][f] for f in opponents} for n, s in result["summary"].items()})
         show_test(result)
+        if args.figure:
+            plot(result["summary"], args.figure)
     else:
-        result = tune(args) if args.tune else cpu_time(args) if args.time else test(args)
+        result = tune(args) if args.tune else cpu_time(args) if args.time else look(args) if args.look else test(args)
     args.out.write_text(json.dumps(result), encoding="utf-8")
     args.out.with_suffix(".partial").unlink(missing_ok=True)
     print(f"wrote {args.out}")
