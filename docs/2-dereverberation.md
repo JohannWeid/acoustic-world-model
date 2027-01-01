@@ -1722,8 +1722,22 @@ By the rules of the plan (ahead of all five filters by at least 0.2 dB, in simul
 3. *It keeps the lead for longer*: **contradicted**, again by MIT. In the simulated rooms alone it would hold: two seconds at the start.
 4. *It does not need the filter at all*: **contradicted**. From the third second on a filter that it guides is ahead of it, by 0.23 dB in the simulation and by 1.62 dB on MIT.
 
-So the plan's last case applies: **the lead at the start of a recording is a matter of the design, not a property of networks.** Only the one after a change of position is shown for two designs. The smallest leads there are 0.86 ± 0.43 (simulated) and 0.66 ± 0.31 dB (ACE) for my network and 1.52 ± 0.42 and 0.69 ± 0.34 dB for SpatialNet.
+So the plan's last case applies: **the lead at the start of a recording is a matter of the design, not a property of networks.** Only the one after a change of position is shown for two designs. The smallest leads there are 0.86 ± 0.43 (simulated) and 0.66 ± 0.31 dB (ACE) for my network and 1.52 ± 0.42 and 0.69 ± 0.34 dB for SpatialNet (0.60 on ACE after the check below).
 Had I tested in simulated rooms only, I would have written that a stronger network leads for two seconds.
+
+**A check added later: are the guided filters treated fairly?** SpatialNet has no mask, so the filters it guides see the power of its finished output. While preparing step 2.18 I found that in real recordings of moving speakers a filter loses about 0.2 dB by that. So the three filters ran on all four test sets once more, guided by my network (first training),
+once by its mask and once by its finished output (`--guide`, 1.5 h, `results/stronger_2_17_guide.json`). What they lose by the finished output in the first second (dB, negative means a gain):
+
+| Filter set for | Start, simulated | Start, MIT | Change, simulated | Change, ACE |
+|---|---|---|---|---|
+| the whole recording | -0.08 ± 0.04 | -0.15 ± 0.05 | -0.04 ± 0.08 | **+0.18 ± 0.05** |
+| the seconds 1 and 2 | +0.03 ± 0.05 | -0.14 ± 0.06 | -0.10 ± 0.08 | **+0.09 ± 0.04** |
+| the first second alone | +0.03 ± 0.04 | -0.13 ± 0.05 | -0.04 ± 0.08 | **+0.16 ± 0.05** |
+
+- **The four answers stay if the losses are taken off the lead** (and gains are not credited, the rule of 2.18). The smallest lead after a change of position on ACE falls from 0.69 to **0.60 ± 0.34 dB**, and that is the number to quote. In the simulated rooms it stays at 1.52 dB.
+- **On MIT the finished output helps the filters, by 0.13 to 0.15 dB.** If that is taken into account as well, SpatialNet is level with the best filter in the first second of a recording (-0.08 ± 0.18 dB): *open* instead of *contradicted*. A lead is not shown there either way, and SpatialNet itself still gains nothing in that second.
+
+The loss was measured with my network. How large it is with SpatialNet cannot be measured, because there is no mask to compare with.
 
 **What happens on MIT?** This was looked at after the results and was not planned (`--look`, `results/stronger_2_17_look.json`). It is no fault of the calculation: all four trainings agree (-0.17 to +0.12 dB), and outputs computed again on the laptop differ from those of the GPU only by rounding (78 to 81 dB below the output, three recordings).
 What differs is how reverberant the recordings are. In the first second the input has an SI-SDR of 5.1 dB in the simulated rooms and of 13.7 dB on MIT (medians). By that number, gain in the first second:

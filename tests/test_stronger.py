@@ -195,6 +195,17 @@ def test_the_four_questions():
     assert answers([1.0], {("ace", "a", "1"): (-0.3, 0.1)})[1] == "contradicted"
 
 
+def test_what_guided_filters_lose_by_the_finished_output_is_taken_off_the_lead():
+    minus = {s: {f: {w: (0.5, 0.2) for w in sn.SPANS} for f in (*sn.BLIND, *sn.GUIDED.values())} for s in ("new", "mit", "move", "ace")}
+    loss = {s: {f: {**dict.fromkeys(sn.SPANS, [0.0, 0.1]), "1": [0.4 if s == "ace" else -0.3, 0.1]} for f in sn.GUIDED.values()} for s in minus}
+    less = sn.without_loss(minus, loss)
+    guided, blind = sn.GUIDED[sn.fs.WHOLE], sn.BLIND[0]
+    assert less["ace"][guided]["1"] == (pytest.approx(0.1), 0.2) and less["ace"][blind] == minus["ace"][blind]
+    assert less["new"][guided]["1"] == (0.5, 0.2)  # a gain is not credited
+    question = "2. the first second after a change of position belongs to it"
+    assert sn.verdict(minus)[question] == "confirmed" and sn.verdict(less)[question] == "open"
+
+
 def test_three_guided_filters_and_a_shared_setting_is_scored_once():
     chosen = {n: {"idea": sn.fs.KALMAN, "settings": {"taps": taps}} for n, taps in zip(sn.GUIDED.values(), (40, 10, 10))}
     jobs, same = sn.jobs_of(chosen)

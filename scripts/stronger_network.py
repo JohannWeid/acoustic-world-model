@@ -8,6 +8,7 @@
     python scripts/stronger_network.py --test new --keep DIR --jobs 5 --out results/stronger_2_17_new.json         # also mit, move, ace
     python scripts/stronger_network.py --summarise --out results/stronger_2_17.json --figure results/stronger_2_17.svg
     python scripts/stronger_network.py --look --out results/stronger_2_17_look.json    # added after the results, 5 min
+    python scripts/stronger_network.py --guide --jobs 5 --out results/stronger_2_17_guide.json    # added with step 2.18: what the finished output costs the guided filters, 1.5 h
 
 The rules are in PLAN.md, step 2.17. SpatialNet is too slow for the laptop's CPU, so its outputs are computed next to the training and stored (DIR/estimates, 16 bit, one scale for each recording); every score is
 computed from them here. --choose is the decision on the 40 validation recordings of step 2.15, with the first training of each network. SpatialNet goes on to the test sets only if it gains at least 0.5 dB more
@@ -16,10 +17,13 @@ than our network after the same training and than the four networks of step 2.3;
 --tune sets three filters guided by SpatialNet on the 40 validation recordings, with the grid of step 2.15 and its rule for the ends of the grid: for the whole recording, for the seconds 1 and 2 and for the
 first second alone. --test scores the four trainings and these filters on the recordings of step 2.15, where our networks and the two filters without a network have their scores already. Finished recordings
 are kept in <out>.partial, and the same command goes on from there. The guided filters see the finished output (`as_mask`), which knows up to 32 ms more than a filter frame may; with our network that is worth
-at most 0.06 dB to the filter on the validation recordings, and it is the filters that profit.
+at most 0.06 dB to the filter on the validation recordings. On the test sets it is more, in both directions, see --guide.
 
 --look was added after the results, to understand them: the gain in the first second by how reverberant its input is, our network against the filters guided by SpatialNet, those against the filters guided by
 our network, and a few outputs of the GPU computed again on the CPU.
+
+--guide was added after the results, too: in step 2.18 it turned out that in real recordings a guided filter can lose by the finished output. It runs the three filters of this step on all test sets with our network
+(first training) as the guide, once with its mask and once with its finished output, and takes what they lose off the lead of SpatialNet, as step 2.18 does.
 """
 import argparse
 import json
@@ -40,7 +44,7 @@ import real_recordings as rr  # noqa: E402
 import time_course as tc  # noqa: E402
 import walking_speaker as ws  # noqa: E402
 from awm.audio import si_sdr_windows  # noqa: E402
-from awm.crn_numpy import enhance_numpy  # noqa: E402
+from awm.crn_numpy import enhance_numpy, mask_numpy  # noqa: E402
 
 NETWORKS = {"spatialnet": "online SpatialNet", "ours": "our network after the same training"}
 OLD = "our network of step 2.3, four trainings"
@@ -401,6 +405,48 @@ def look(args):
     return out
 
 
+def _guided(i):
+    """{filter: {guide: gain per second}} of recording i, guided by the mask of our network and by its finished output."""
+    name, (net,), (level,), jobs = rr._state
+    x, y = recording(name, i)
+    seconds = (lambda e: si_sdr_windows(e, y, 16000)) if SETS[name][0] == fs.START else (lambda e: pc.windows(e, y, 16000))
+    guides, base = {"mask": level * mask_numpy(net, x), "finished output": as_mask(level * enhance_numpy(net, x), x)}, seconds(x)
+    return {job: {g: (seconds(tc.FILTERS[method](x, m.astype(np.float32), **settings)) - base).tolist() for g, m in guides.items()} for job, method, settings in jobs}
+
+
+def without_loss(minus: dict, loss: dict) -> dict:
+    """The leads of `verdict` less what each guided filter loses by the finished output in the same seconds. A gain is not credited."""
+    off = lambda s, f, when: max(0.0, loss[s][f][when][0]) if f in loss[s] else 0.0
+    return {s: {f: {when: (m - off(s, f, when), h) for when, (m, h) in c.items()} for f, c in filters.items()} for s, filters in minus.items()}
+
+
+def guide(args):
+    stored = json.loads((fs.RESULTS / "position_change_2_8_test.json").read_text(encoding="utf-8"))["args"]
+    level = dict(zip((m.replace("\\", "/") for m in stored["model"]), stored["levels"]))["runs/crn_2_3.pt"]
+    out = {"args": tc.to_json(args), "level": level, "loss": {}, "rooms": {}, "items": {}}
+    for name in fs.SETS:
+        kind, total, spec = SETS[name]
+        n, k = args.n_items or total, fs.FIRST[kind]
+        jobs, same = jobs_of(json.loads((fs.RESULTS / f"stronger_2_17_settings_{kind}.json").read_text(encoding="utf-8"))["chosen"])
+        found = rr.run(_guided, list(range(n)), args, (name, [Path("runs/crn_2_3.pt")], [level], jobs), args.out.with_name(f"{args.out.stem}_{name}.partial"), json.dumps({"set": name, "jobs": jobs, "n": n}))
+        ds = fs.dataset(json.dumps({**spec, "n_items": total}))
+        rooms, gain = np.array([ds.draw(i)["room"] for i in range(n)]), lambda f, g: np.array([q[same[f]][g] for q in found], dtype=float)
+        out["loss"][name] = {f: {s: pc.paired(gain(f, "mask"), gain(f, "finished output"), rooms, slice(k + v.start, k + v.stop)) for s, v in SPANS.items()} for f in GUIDED.values()}
+        out["rooms"][name], out["items"][name] = rooms.tolist(), [{f: {g: [None if np.isnan(v) else round(v, 4) for v in c] for g, c in q.items()} for f, q in item.items()} for item in found]
+        print(f"\n{fs.TITLES[name]}, {n} recordings\n| a guided filter loses by the finished output (dB) | second 1 | second 2 | 3 to 10 |\n|---|---|---|---|")
+        for f, c in out["loss"][name].items():
+            print(f"| {f} | " + " | ".join("{:+.2f} +- {:.2f}".format(*c[s]) for s in ("1", "2", "3 to 10")) + " |", flush=True)
+    summary = json.loads((fs.RESULTS / "stronger_2_17.json").read_text(encoding="utf-8"))["summary"]
+    minus = {n: {f: s["online SpatialNet minus"][f] for f in (*BLIND, *GUIDED.values())} for n, s in summary.items()}
+    less = without_loss(minus, out["loss"])
+    out["decision"], out["decision without the loss"] = verdict(minus), verdict(less)
+    out["smallest lead in second 1"] = {n: {"as decided": min(c["1"] for c in minus[n].values()), "without the loss": min(c["1"] for c in less[n].values())} for n in minus}
+    print("\nsmallest lead in second 1, as decided and without the loss: " + "; ".join(f"{n}: " + ", ".join("{:+.2f} +- {:.2f}".format(*c) for c in v.values()) for n, v in out["smallest lead in second 1"].items()))
+    for question, answer in out["decision"].items():
+        print(f"  {question}: {answer}; without the loss: {out['decision without the loss'][question]}")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group(required=True)
@@ -411,6 +457,7 @@ def main():
     what.add_argument("--summarise", action="store_true")
     what.add_argument("--time", action="store_true")
     what.add_argument("--look", action="store_true")
+    what.add_argument("--guide", action="store_true")
     ap.add_argument("--keep", type=Path, default=Path("runs/step_2_17"), help="the folder of train_stronger.py")
     ap.add_argument("--sets", nargs="+", default=list(VALIDATION), choices=list(SETS))
     ap.add_argument("--networks", nargs="+", default=list(NETWORKS), choices=list(NETWORKS))
@@ -439,9 +486,10 @@ def main():
         if args.figure:
             plot(result["summary"], args.figure)
     else:
-        result = tune(args) if args.tune else cpu_time(args) if args.time else look(args) if args.look else test(args)
+        result = tune(args) if args.tune else cpu_time(args) if args.time else look(args) if args.look else guide(args) if args.guide else test(args)
     args.out.write_text(json.dumps(result), encoding="utf-8")
-    args.out.with_suffix(".partial").unlink(missing_ok=True)
+    for partial in (args.out.with_suffix(".partial"), *(args.out.with_name(f"{args.out.stem}_{n}.partial") for n in fs.SETS if args.guide)):
+        partial.unlink(missing_ok=True)
     print(f"wrote {args.out}")
 
 
