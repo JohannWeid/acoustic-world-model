@@ -256,8 +256,8 @@ def show(result):
     print("target estimated with 0.25 s instead: " + "; ".join(f"network minus {n}, {g} {cell(q['network minus'][n]['late'])}" for g, q in result["summary, window of 0.25 s"].items() for n in (OWN, NET)))
 
 
-def plot(summary, path):
-    """Gain of the network, the filters of step 2.13 and the new ones, in real recordings and on TAU-SRIR."""
+def plot(summary, path, lines=None):
+    """Gain of the network, the filters of step 2.13 and the new ones, in real recordings and on TAU-SRIR. `lines`: other methods, (name, label, colour, line, marker, its filling, shift)."""
     import matplotlib
 
     matplotlib.use("svg")  # the Agg backend's DLL is blocked on the development laptop
@@ -268,8 +268,8 @@ def plot(summary, path):
                          "xtick.color": ink2, "ytick.color": ink2, "axes.spines.top": False, "axes.spines.right": False})
     panels = (("Real recordings (RealMAN)", {g: f"RealMAN, {g}" for g in rr.SPEED}, "movement of the loudspeaker"),
               ("Speech through measured impulse responses (TAU-SRIR)", {f"{v:g}": f"TAU-SRIR, {v:g} m/s" for v in ws.SPEEDS}, "speed of the speaker (m/s)"))
-    lines = ((NETWORK, "mask network", orange, "-", "o", orange, -0.12), (tc.WPE, "online WPE, constant forgetting", blue, ":", "o", "white", -0.06), (OWN, "tracking WPE (Kalman filter)", blue, "-", "o", blue, 0.0),
-             (tc.DNN_WPE, "DNN-WPE, constant forgetting", blue, ":", "s", "white", 0.06), (NET, "tracking DNN-WPE (Kalman filter)", blue, "-", "s", blue, 0.12))
+    lines = lines or ((NETWORK, "mask network", orange, "-", "o", orange, -0.12), (tc.WPE, "online WPE, constant forgetting", blue, ":", "o", "white", -0.06), (OWN, "tracking WPE (Kalman filter)", blue, "-", "o", blue, 0.0),
+                      (tc.DNN_WPE, "DNN-WPE, constant forgetting", blue, ":", "s", "white", 0.06), (NET, "tracking DNN-WPE (Kalman filter)", blue, "-", "s", blue, 0.12))
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.3), sharey=True, gridspec_kw={"width_ratios": [3, 4]})
     for ax, (title, labels, below) in zip(axes, panels):
         ax.axhline(0, color=ink2, lw=0.8)
