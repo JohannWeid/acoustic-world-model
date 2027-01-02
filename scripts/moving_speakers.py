@@ -497,7 +497,7 @@ def main():
     else:
         result = tune(args) if args.tune else guide(args) if args.guide else again(args) if args.again else test(args)
     args.out.write_text(json.dumps(result), encoding="utf-8")
-    for partial in (args.out.with_suffix(".partial"), *args.out.parent.glob(f"{args.out.stem}_*.partial")):
+    for partial in (args.out.with_suffix(".partial"), *(args.out.parent.glob(f"{args.out.stem}_*.partial") if args.guide or args.tune else ())):
         partial.unlink(missing_ok=True)
     print(f"wrote {args.out}")
 

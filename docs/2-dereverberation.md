@@ -11,6 +11,7 @@ what it heard before (2.7). When the speaker changes position, the filter has to
 **Both leads last one second**: there the network stays ahead even of filters whose settings were chosen for the first seconds, by 0.4 to 0.9 dB. In the second one
 such a filter is level or ahead (2.15). When the speaker moves all the time, the filters lose about half of their gain or more. **The lead of the network is then one over filters with constant forgetting only**: in the simulation from 0.3 m/s on (2.10) and in real
 recordings of a moving loudspeaker, by 0.83 dB over online WPE and 0.42 dB over the guided filter (2.12), but not in seven measured rooms (2.11). Over a guided filter made for moving speakers it is 0.25 ± 0.29 dB in the real recordings, which is open (2.14).
+**A lead for a moving speaker exists, but it takes a stronger network.** Online SpatialNet, trained in the same way and 56 times as slow on a CPU, is ahead of all six filters, by at least 0.85 ± 0.27 dB in the real recordings and 0.65 ± 0.34 dB in the seven measured rooms from 0.3 m/s on (2.18).
 **How much of this belongs to networks in general?** A second design, stronger in simulated rooms by 1.3 dB and trained on simulated rooms as well, also leads in the first second after a change of position, but at the start of a recording only in simulated rooms: on the measured MIT places it gains nothing in the first second (2.17).
 So the lead at the start is one of my network, not of networks. Three published networks, made against noise first, remove too little reverberation to be compared (2.16).
 These are the numbers of 2.13 to 2.15: up to 2.12 both filters were weaker than they could be, and the leads of the network over them too large. The conclusions hold for [four trainings](#four-trainings-instead-of-one)
@@ -1454,7 +1455,7 @@ By the rules of the plan:
 | Decides nothing: slow recordings of RealMAN | confirmed | open | open |
 | Decides nothing: TAU-SRIR at 0.1 m/s | open | contradicted | **the guided filter is ahead**, by 0.68 ± 0.45 dB |
 
-**So the lead of the network over a speaker who keeps moving is one over filters with constant forgetting.** Against the better of the two new filters it is 0.25 ± 0.29 dB in the brisk recordings, and no lead can be claimed.
+**So the lead of the network over a speaker who keeps moving is one over filters with constant forgetting.** Against the better of the two new filters it is 0.25 ± 0.29 dB in the brisk recordings, and no lead can be claimed. A stronger network does have one ([2.18](#218-the-stronger-network-with-moving-speakers)).
 
 What the numbers show:
 
@@ -1770,4 +1771,101 @@ All three gain a little more in the first group, also the network that was never
 rented GPU.
 
 **What this does not show.** It is one more design with one recipe, not all networks. SpatialNet was made for several microphones and trained in its paper with far more audio. Both networks were trained on simulated rooms only; whether SpatialNet would keep the first second on MIT after training with measured or with drier rooms is open.
-Only SI-SDR was measured, there is no noise, and the test recordings were used before (2.15). Moving speakers were not part of this step.
+Only SI-SDR was measured, there is no noise, and the test recordings were used before (2.15). Moving speakers follow in [2.18](#218-the-stronger-network-with-moving-speakers).
+
+## 2.18 The stronger network with moving speakers
+
+**Why.** For my network the question of 2.12 ended open: when a loudspeaker moves briskly through real rooms, it is 0.25 ± 0.29 dB ahead of the best filter made for moving speakers (2.14). Online SpatialNet is the stronger network (2.17), so it got the same recordings and the same opponents.
+**The answer: a network can lead while the speaker keeps moving, but it takes the stronger one.** It is ahead of all six filters in the real recordings, by at least 0.85 ± 0.27 dB, and in seven other measured rooms, by at least 1.08 ± 0.29 dB at 1.0 m/s and 0.65 ± 0.34 dB at 0.3 m/s.
+
+**Method.** The rules were in [PLAN.md](../PLAN.md), and in the repository, before SpatialNet had heard a moving speaker. Nothing was trained. The four trainings of 2.17 ran over the recordings of 2.14: RealMAN (real recordings of a loudspeaker, Mandarin) and LibriSpeech through the measured impulse responses of TAU-SRIR.
+The seconds 11 to 20 count. Six filters are the opponents: online WPE and the Kalman filter without a network, the same two guided by my network, all four with their stored scores of 2.13 and 2.14, and the same two guided by SpatialNet.
+
+```bash
+python scripts/moving_speakers.py --pack --jobs 4                                                        # 7 min, then notebooks/colab_moving.ipynb (3.8 h on a T4)
+python scripts/moving_speakers.py --guide --jobs 5 --out results/moving_2_18_guide.json                  # 30 min
+python scripts/moving_speakers.py --tune --jobs 5 --out results/moving_2_18_settings.json                # 1.4 h
+python scripts/moving_speakers.py --test realman --jobs 5 --out results/moving_2_18_realman.json         # 1.3 h
+python scripts/moving_speakers.py --test tau --jobs 5 --out results/moving_2_18_tau.json                 # 0.9 h
+python scripts/moving_speakers.py --summarise --out results/moving_2_18.json --figure results/moving_2_18.svg
+```
+
+**Two safeguards for the filters that SpatialNet guides.** SpatialNet has no mask, so these filters see the power of its finished output. A rehearsal with my network, where both exist, showed that a filter loses about 0.2 dB by that in the brisk recordings. This was found before any score of SpatialNet, and the plan was extended:
+
+- The guide gets an exponent of 1, 1.5, 2 or 3, which makes its gaps deep again. It is chosen on the validation recordings like the other settings (40 recordings of 2.10, for each speed) and is worth at most 0.11 dB there.
+- What a filter still loses at the chosen exponent, measured with my network, is taken off the lead of SpatialNet over it. Gains are not credited.
+
+### Result
+
+SI-SDR gain in dB in the seconds 11 to 20, means over rooms with 95 % intervals (t distribution), four trainings averaged:
+
+| RealMAN, real recordings | Standing, 150 in 13 rooms | Slow, 92 in 8 rooms | Brisk, 149 in 13 rooms |
+|---|---|---|---|
+| Online SpatialNet | +3.06 ± 0.48 | **+2.67 ± 0.55** | **+2.52 ± 0.32** |
+| My network | +1.96 ± 0.36 | +2.13 ± 0.46 | +1.92 ± 0.28 |
+| Online WPE (2.13) | +2.81 ± 0.30 | +1.46 ± 0.29 | +1.09 ± 0.19 |
+| Tracking WPE (2.14) | +2.99 ± 0.31 | +1.39 ± 0.28 | +1.03 ± 0.19 |
+| DNN-WPE, guided by my network (2.13) | +2.83 ± 0.33 | +2.04 ± 0.42 | +1.50 ± 0.21 |
+| Tracking DNN-WPE, guided by my network (2.14) | +3.23 ± 0.31 | +2.03 ± 0.34 | +1.67 ± 0.23 |
+| DNN-WPE, guided by SpatialNet | +3.40 ± 0.40 | +1.89 ± 0.43 | +1.33 ± 0.24 |
+| Tracking DNN-WPE, guided by SpatialNet | **+3.57 ± 0.37** | +1.88 ± 0.37 | +1.53 ± 0.26 |
+| SpatialNet minus online WPE, paired | +0.25 ± 0.48 | +1.21 ± 0.48 | +1.43 ± 0.31 |
+| SpatialNet minus tracking WPE, paired | +0.07 ± 0.46 | +1.29 ± 0.52 | +1.48 ± 0.32 |
+| SpatialNet minus DNN-WPE, guided by my network, paired | +0.23 ± 0.60 | +0.64 ± 0.45 | +1.02 ± 0.22 |
+| SpatialNet minus tracking DNN-WPE, guided by my network, paired | -0.17 ± 0.48 | +0.64 ± 0.44 | +0.85 ± 0.27 |
+| SpatialNet minus DNN-WPE, guided by SpatialNet, paired | -0.34 ± 0.46 | +0.78 ± 0.42 | +1.19 ± 0.33 |
+| SpatialNet minus tracking DNN-WPE, guided by SpatialNet, paired | -0.51 ± 0.37 | +0.79 ± 0.41 | +0.98 ± 0.25 |
+| Taken off the last two, for the finished output | 0.00, 0.00 | 0.11, 0.13 | 0.19, 0.08 |
+| **Smallest lead over the six filters after that** | **-0.51 ± 0.37** | **+0.64 ± 0.45** | **+0.85 ± 0.27** |
+| SpatialNet minus my network, paired | +1.10 ± 0.23 | +0.55 ± 0.20 | +0.60 ± 0.15 |
+
+| TAU-SRIR, 140 recordings in 7 measured rooms | 0 m/s | 0.1 m/s | 0.3 m/s | 1.0 m/s |
+|---|---|---|---|---|
+| Online SpatialNet | +2.83 ± 0.25 | **+2.58 ± 0.27** | **+2.46 ± 0.30** | **+2.41 ± 0.29** |
+| My network | +1.38 ± 0.25 | +1.33 ± 0.25 | +1.28 ± 0.22 | +1.24 ± 0.22 |
+| Online WPE (2.13) | +2.82 ± 0.56 | +1.85 ± 0.26 | +1.31 ± 0.22 | +0.93 ± 0.21 |
+| Tracking WPE (2.14) | +3.10 ± 0.60 | +1.71 ± 0.25 | +1.21 ± 0.21 | +0.97 ± 0.21 |
+| DNN-WPE, guided by my network (2.13) | +2.42 ± 0.59 | +2.23 ± 0.26 | +1.69 ± 0.20 | +1.09 ± 0.19 |
+| Tracking DNN-WPE, guided by my network (2.14) | +2.88 ± 0.56 | +2.02 ± 0.28 | +1.50 ± 0.22 | +1.15 ± 0.18 |
+| DNN-WPE, guided by SpatialNet | +3.56 ± 0.72 | +2.42 ± 0.28 | +1.57 ± 0.26 | +0.93 ± 0.22 |
+| Tracking DNN-WPE, guided by SpatialNet | **+3.72 ± 0.57** | +2.36 ± 0.28 | +1.81 ± 0.24 | +1.28 ± 0.19 |
+| SpatialNet minus online WPE, paired | +0.02 ± 0.65 | +0.72 ± 0.44 | +1.15 ± 0.41 | +1.48 ± 0.39 |
+| SpatialNet minus tracking WPE, paired | -0.27 ± 0.69 | +0.87 ± 0.44 | +1.25 ± 0.41 | +1.44 ± 0.39 |
+| SpatialNet minus DNN-WPE, guided by my network, paired | +0.41 ± 0.69 | +0.35 ± 0.43 | +0.77 ± 0.30 | +1.32 ± 0.37 |
+| SpatialNet minus tracking DNN-WPE, guided by my network, paired | -0.05 ± 0.65 | +0.56 ± 0.46 | +0.96 ± 0.41 | +1.26 ± 0.35 |
+| SpatialNet minus DNN-WPE, guided by SpatialNet, paired | -0.73 ± 0.81 | +0.16 ± 0.41 | +0.90 ± 0.43 | +1.48 ± 0.39 |
+| SpatialNet minus tracking DNN-WPE, guided by SpatialNet, paired | -0.88 ± 0.65 | +0.22 ± 0.42 | +0.65 ± 0.34 | +1.13 ± 0.29 |
+| Taken off the last two, for the finished output | 0.00, 0.00 | 0.03, 0.00 | 0.01, 0.00 | 0.09, 0.05 |
+| **Smallest lead over the six filters after that** | **-0.88 ± 0.65** | **+0.13 ± 0.41** | **+0.65 ± 0.34** | **+1.08 ± 0.29** |
+| SpatialNet minus my network, paired | +1.46 ± 0.18 | +1.24 ± 0.17 | +1.19 ± 0.18 | +1.16 ± 0.18 |
+
+![SI-SDR gain of both networks and three Kalman filters, in real recordings with a standing, a slow and a brisk loudspeaker, and in seven measured rooms against the speed of the speaker](../results/moving_2_18.svg)
+
+By the rules of the plan (ahead by at least 0.2 dB with the interval above 0, over each of the six filters):
+
+| Question | Answer |
+|---|---|
+| 1. Can a network lead while the speaker moves briskly (RealMAN)? | **confirmed**, over each of the six filters |
+| 2. Does that hold in other measured rooms (TAU-SRIR at 1.0 and 0.3 m/s)? | **confirmed**, over each of the six at both speeds |
+| 3. Does it lead when the movement is slow (RealMAN slow, TAU-SRIR at 0.1 m/s)? | **open**: confirmed in the slow recordings of RealMAN, at 0.1 m/s open over DNN-WPE and over both filters that SpatialNet guides |
+| 4. Does movement cost the stronger network more than mine (TAU-SRIR, 1.0 minus 0 m/s)? | **confirmed**: -0.43 ± 0.12 against -0.13 ± 0.07 dB, difference -0.29 ± 0.15 dB |
+
+The answers are the same without the correction for the finished output.
+
+What the numbers show:
+
+- **The lead is not carried by a few rooms or one training.** In the brisk recordings SpatialNet is ahead of each filter in all 13 rooms and in 89 to 97 % of the recordings, at 0.3 and 1.0 m/s in all seven rooms. Over the closest filter the four trainings lead by 0.80 to 0.89 dB, and the median second gives +0.88 ± 0.25 dB.
+- **It is even ahead of an upper limit.** In 2.14 the best of twelve filters was chosen in every second with the target known. The first training of SpatialNet is 0.48 ± 0.31 dB ahead of that in the brisk recordings; in the slow ones it is open (+0.27 ± 0.44 dB). Those twelve filters run without a network or with mine, none with SpatialNet.
+- **If nobody moves, the filter is ahead.** The Kalman filter guided by SpatialNet leads it by 0.51 ± 0.37 (RealMAN) and 0.88 ± 0.65 dB (TAU-SRIR). From 0 to 1.0 m/s that filter falls from +3.72 to +1.28 dB, SpatialNet from +2.83 to +2.41 dB.
+- **A better network is not a better guide for a moving speaker.** In the slow and brisk recordings of RealMAN the filters guided by SpatialNet gain 0.14 to 0.18 dB less than those guided by my network; what they lose by the finished output is of that size. On TAU-SRIR the Kalman filter gains 0.13 to 0.34 dB more with SpatialNet while the speaker moves.
+- **Nothing here looks like MIT** (2.17), where nearly dry recordings cost SpatialNet its lead. In the brisk recordings it is ahead of my network by 1.09 ± 0.48 dB below 5 dB of input SI-SDR and by 0.59 ± 0.16 dB between 5 and 10 dB. Above 10 dB there are only 11 recordings in four rooms (+0.21 ± 0.71 dB).
+- **My network keeps its answer of 2.14.** It is ahead of the filters that SpatialNet guides by 0.60 ± 0.36 and 0.39 ± 0.30 dB in the brisk recordings, so the one it is not clearly ahead of is still the Kalman filter that it guides itself (0.25 ± 0.29 dB).
+- With a target estimated with a longer window (0.25 instead of 0.15 s, see 2.12), no lead of SpatialNet changes by more than 0.07 dB. No second of SpatialNet is more than 5 dB worse than the input.
+
+Limits of these numbers:
+
+- **The stronger network is expensive.** It needs 56 times the computing time of mine, and the laptop takes 5.6 s on one thread for a second of audio (2.17). There it cannot run in real time, a filter without a network can.
+- **It is one design with one recipe**, and my small network does not show this lead. So it says that a network can lead, not that networks do.
+- The recordings are not new: the scores of my network and of four of the filters on them were known, those of SpatialNet and its filters were not.
+- The filters were told the speed, which helps them. Their settings come from simulated rooms, which may hurt them (2.14). The loss by the finished output was measured with my network; with SpatialNet it cannot be measured.
+- Both networks were trained with speakers who stand still, in simulated rooms. RealMAN moves a loudspeaker, not a person, and its target is estimated. One microphone, no noise added, SI-SDR only. Whether leads of this size are audible was not tested.
